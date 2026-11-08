@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LanguagePicker } from '../components/LanguagePicker';
 import { PrivacyPromise } from '../components/PrivacyPromise';
 import { Button, Chip, Field, T, Toggle } from '../components/ui';
-import { isUsernameTaken, saveProfile } from '../lib/api';
+import { isUsernameTaken, redeemInvite, saveProfile } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { GENDERS, type Gender } from '../lib/gender';
 import { INTERESTS } from '../lib/interests';
+import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 
 
@@ -28,6 +29,7 @@ export default function Onboarding() {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [inviteCode, setInviteCode] = useState('');
   // New people see our privacy promise first, then set up their profile.
   const [promised, setPromised] = useState(false);
 
@@ -85,6 +87,12 @@ export default function Onboarding() {
         show_age: showAge,
       });
       await refreshProfile();
+      if (inviteCode.length === 6) {
+        // A wrong code shouldn't block sign-up; just say so.
+        await redeemInvite(inviteCode).catch((e) =>
+          Alert.alert('Invite code', `${e instanceof Error ? e.message : 'That code didn’t work.'} You can try again from Profile → Invite friends.`),
+        );
+      }
       router.replace('/(tabs)');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
@@ -156,6 +164,23 @@ export default function Onboarding() {
               <T variant="small" muted>Let people in People message you directly. Turn off to get call requests only. You can change this anytime.</T>
             </View>
             <Toggle accessibilityLabel="Chat button on my card" value={cardChats} onValueChange={setCardChats} />
+          </View>
+
+          <View style={{ gap: 6 }}>
+            <T variant="label">Invited by a friend? (optional)</T>
+            <TextInput
+              accessibilityLabel="Friend's invite code"
+              value={inviteCode}
+              onChangeText={(v) => setInviteCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+              placeholder="Their 6-letter code"
+              placeholderTextColor={colors.muted}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              style={{
+                minHeight: 48, borderRadius: 14, paddingHorizontal: 14, backgroundColor: colors.card,
+                fontFamily: fonts.bodySemi, fontSize: 16, letterSpacing: inviteCode ? 3 : 0, color: colors.text,
+              }}
+            />
           </View>
 
           <Pressable

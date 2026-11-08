@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { CreditsSheet } from '../components/CreditsSheet';
-import { getCredits } from './api';
+import { getCredits, getMyInvite } from './api';
 import { useAuth } from './auth';
-import type { Credits } from './types';
+import type { Credits, Invite } from './types';
 
 type CreditsState = {
   credits: Credits | null;
@@ -12,6 +12,11 @@ type CreditsState = {
   openSheet: (reason?: string) => void;
   /** Resolves true if the caller can start a call; otherwise opens the sheet. */
   ensureCanCall: () => Promise<boolean>;
+  /** Invite code, friends joined and Owl Pass. */
+  invite: Invite | null;
+  refreshInvite: () => Promise<void>;
+  /** Owl Pass: unlimited calls and no ads until it runs out. */
+  hasPass: boolean;
 };
 
 const CreditsContext = createContext<CreditsState>({
@@ -19,6 +24,9 @@ const CreditsContext = createContext<CreditsState>({
   refresh: async () => null,
   openSheet: () => {},
   ensureCanCall: async () => true,
+  invite: null,
+  refreshInvite: async () => {},
+  hasPass: false,
 });
 
 export const MIN_SECONDS_TO_CALL = 60;
@@ -27,6 +35,8 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
   const { session, profile } = useAuth();
   const [credits, setCredits] = useState<Credits | null>(null);
   const [sheet, setSheet] = useState<{ open: boolean; reason?: string }>({ open: false });
+  const [invite, setInvite] = useState<Invite | null>(null);
+  const [hasPass, setHasPass] = useState(false);
   const signedIn = !!session && !!profile;
 
   const refresh = useCallback(async () => {
@@ -51,6 +61,26 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [refresh]);
 
+  const refreshInvite = useCallback(async () => {
+    if (!signedIn) return;
+    try {
+      const inv = await getMyInvite();
+      setInvite(inv);
+      setHasPass(!!inv?.pass_until && new Date(inv.pass_until).getTime() > Date.now());
+    } catch {
+      // Older database without invites, or offline: just no pass.
+    }
+  }, [signedIn]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refreshInvite();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') refreshInvite();
+    });
+    return () => sub.remove();
+  }, [refreshInvite]);
+
   const openSheet = useCallback((reason?: string) => setSheet({ open: true, reason }), []);
 
   const ensureCanCall = useCallback(async () => {
@@ -63,7 +93,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
   }, [credits, openSheet, refresh]);
 
   return (
-    <CreditsContext.Provider value={{ credits, refresh, openSheet, ensureCanCall }}>
+    <CreditsContext.Provider value={{ credits, refresh, openSheet, ensureCanCall, invite, refreshInvite, hasPass }}>
       {children}
       {signedIn ? (
         <CreditsSheet

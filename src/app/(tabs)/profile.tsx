@@ -21,7 +21,7 @@ export default function ProfileScreen() {
   const { scrollY, onScroll } = useCollapsingTitle();
   const tabSpace = useTabBarSpace(20);
   const { profile, refreshProfile } = useAuth();
-  const { credits, openSheet } = useCredits();
+  const { credits, openSheet, invite, hasPass } = useCredits();
   const [topics, setTopics] = useState<FeedTopic[]>([]);
   const [open, setOpen] = useState(profile?.open_to_calls ?? false);
   const [uploading, setUploading] = useState<ProfileImageKind | null>(null);
@@ -218,10 +218,28 @@ export default function ProfileScreen() {
         >
           <Icon name="phone" size={22} color={colors.accentText} />
           <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">{credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
-            <T variant="small" muted>15 free every day · watch an ad for more</T>
+            <T variant="label">{hasPass ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
+            <T variant="small" muted>{hasPass ? 'Owl Pass is on · no ads' : '15 free every day · watch an ad for more'}</T>
           </View>
-          <T variant="label" style={{ color: colors.accentText }}>Get more</T>
+          {hasPass ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Invite friends and get Owl Pass"
+          onPress={() => router.push('/invite')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
+        >
+          <Text style={{ fontSize: 22 }}>🦉</Text>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="label">Invite friends</T>
+            <T variant="small" muted>
+              {invite
+                ? `${invite.friends_joined % invite.friends_per_pass} of ${invite.friends_per_pass} joined · get ${invite.pass_days} days of Owl Pass`
+                : 'Invite 3 friends, get 3 days of Owl Pass'}
+            </T>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
 
         <View style={{ flexDirection: 'row', gap: 8 }}>

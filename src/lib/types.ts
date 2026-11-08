@@ -109,6 +109,18 @@ export type Credits = {
   ad_seconds: number;
 };
 
+export type Invite = {
+  code: string;
+  friends_joined: number;
+  friends_per_pass: number;
+  pass_days: number;
+  pass_until: string | null;
+  passes_earned: number;
+  max_passes: number;
+  can_redeem: boolean;
+  invited_by: string | null;
+};
+
 export type Message = {
   id: string;
   conversation_id: string;

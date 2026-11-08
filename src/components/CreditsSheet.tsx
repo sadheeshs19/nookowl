@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { useRewardedAd } from 'react-native-google-mobile-ads';
@@ -103,6 +104,21 @@ export function CreditsSheet({
           </T>
         ) : null}
         {message ? <T style={{ textAlign: 'center' }}>{message}</T> : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            onClose();
+            router.push('/invite');
+          }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.surface }}
+        >
+          <Text style={{ fontSize: 20 }}>🦉</Text>
+          <View style={{ flex: 1 }}>
+            <T variant="label">Invite 3 friends</T>
+            <T variant="small" muted>Get 3 days of unlimited calls and no ads</T>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.muted} />
+        </Pressable>
         <Button kind="ghost" title="Done" onPress={onClose} />
       </SafeAreaView>
     </Modal>
@@ -112,10 +128,11 @@ export function CreditsSheet({
 export function CreditsPill({ seconds, onPress }: { seconds: number | null | undefined; onPress: () => void }) {
   const { colors } = useTheme();
   const low = (seconds ?? 0) < 120;
+  // 4 hours or more means an Owl Pass is on.
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${Math.floor((seconds ?? 0) / 60)} call minutes left. Get more`}
+      accessibilityLabel={(seconds ?? 0) >= 14400 ? 'Unlimited call minutes with Owl Pass' : `${Math.floor((seconds ?? 0) / 60)} call minutes left. Get more`}
       onPress={onPress}
       style={{
         minHeight: 36,
@@ -129,7 +146,7 @@ export function CreditsPill({ seconds, onPress }: { seconds: number | null | und
     >
       <Icon name="phone" size={15} color={low ? colors.warnFg : colors.text} />
       <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: low ? colors.warnFg : colors.text }}>
-        {seconds == null ? '…' : `${Math.floor(seconds / 60)} min`}
+        {seconds == null ? '…' : seconds >= 14400 ? 'Unlimited' : `${Math.floor(seconds / 60)} min`}
       </Text>
     </Pressable>
   );

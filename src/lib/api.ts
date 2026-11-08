@@ -3,7 +3,7 @@ import type {
   Call,
   CallRequest,
   Conversation,
-  Credits,
+  Credits, Invite,
   ConversationListItem,
   AdminReport,
   FeedTopic,
@@ -240,6 +240,16 @@ export async function getAgoraToken(
 export async function getCredits(): Promise<Credits> {
   const rows = check(await supabase.rpc('get_credits')) as Credits[];
   return rows[0];
+}
+
+export async function getMyInvite(): Promise<Invite> {
+  const rows = check(await supabase.rpc('get_my_invite')) as Invite[];
+  return rows[0];
+}
+
+/** Uses a friend's invite code. Returns the friend's nickname. */
+export async function redeemInvite(code: string): Promise<string> {
+  return check(await supabase.rpc('redeem_invite', { p_code: code.trim().toUpperCase() })) as string;
 }
 
 export async function claimAdReward(): Promise<Credits> {
