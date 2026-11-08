@@ -12,10 +12,10 @@ type CreditsState = {
   openSheet: (reason?: string) => void;
   /** Resolves true if the caller can start a call; otherwise opens the sheet. */
   ensureCanCall: () => Promise<boolean>;
-  /** Invite code, friends joined and Owl Pass. */
+  /** Invite code, friends joined and Owl Plus. */
   invite: Invite | null;
   refreshInvite: () => Promise<void>;
-  /** Owl Pass: unlimited calls and no ads until it runs out. */
+  /** Owl Plus: unlimited calls and no ads until it runs out. */
   hasPass: boolean;
 };
 

@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'mic'
@@ -29,6 +29,7 @@ export type IconName =
   | 'check'
   | 'camera'
   | 'owl'
+  | 'owlPlus'
   | 'female'
   | 'male'
   | 'nonbinary'
@@ -159,6 +160,18 @@ export function Icon({
           <Circle {...common} cx={9.5} cy={11} r={1.8} />
           <Circle {...common} cx={14.5} cy={11} r={1.8} />
           <Path {...common} d="M11.2 14.2L12 15.4l.8-1.2" />
+        </>
+      )}
+      {name === 'owlPlus' && (
+        <>
+          {/* The hoot owl, a little smaller and to the left, with a plus by its ear. */}
+          <G transform="translate(-2.52 2.32) scale(0.92)">
+            <Path {...common} strokeWidth={strokeWidth / 0.92} d="M6 4l2.5 3h7L18 4v9a6 6 0 0 1-12 0z" />
+            <Circle {...common} strokeWidth={strokeWidth / 0.92} cx={9.5} cy={11} r={1.8} />
+            <Circle {...common} strokeWidth={strokeWidth / 0.92} cx={14.5} cy={11} r={1.8} />
+            <Path {...common} strokeWidth={strokeWidth / 0.92} d="M11.2 14.2L12 15.4l.8-1.2" />
+          </G>
+          <Path {...common} strokeWidth={strokeWidth + 0.3} d="M19.6 2.4v4.4M17.4 4.6h4.4" />
         </>
       )}
       {name === 'camera' && (

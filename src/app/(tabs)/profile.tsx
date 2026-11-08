@@ -6,6 +6,7 @@ import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
+import { OwlPlusMark } from '../../components/OwlPlusMark';
 import { Avatar, Button, Card, Empty, T, Toggle } from '../../components/ui';
 import { deleteTopic, getFeed, isAdmin, setOpenToCalls, setProfileImage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -219,24 +220,24 @@ export default function ProfileScreen() {
           <Icon name="phone" size={22} color={colors.accentText} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{hasPass ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
-            <T variant="small" muted>{hasPass ? 'Owl Pass is on · no ads' : '15 free every day · watch an ad for more'}</T>
+            <T variant="small" muted>{hasPass ? 'Owl Plus is on · no ads' : '15 free every day · watch an ad for more'}</T>
           </View>
           {hasPass ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Invite friends and get Owl Pass"
+          accessibilityLabel="Invite friends and get Owl Plus"
           onPress={() => router.push('/invite')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
         >
-          <Text style={{ fontSize: 22 }}>🦉</Text>
+          <OwlPlusMark size={30} color={colors.accent} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">Invite friends</T>
             <T variant="small" muted>
               {invite
-                ? `${invite.friends_joined % invite.friends_per_pass} of ${invite.friends_per_pass} joined · get ${invite.pass_days} days of Owl Pass`
-                : 'Invite 3 friends, get 3 days of Owl Pass'}
+                ? `${invite.friends_joined % invite.friends_per_pass} of ${invite.friends_per_pass} joined · get ${invite.pass_days} days of Owl Plus`
+                : 'Invite 3 friends, get 3 days of Owl Plus'}
             </T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />

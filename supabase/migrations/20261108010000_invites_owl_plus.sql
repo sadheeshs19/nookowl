@@ -1,7 +1,7 @@
--- Invite friends -> Owl Pass.
+-- Invite friends -> Owl Plus.
 -- Every person gets a short invite code. A new person can enter one code during
 -- their first week. Every 3 friends who join with your code give you 3 days of
--- Owl Pass: unlimited call minutes and no ads. Rewards are capped so fake
+-- Owl Plus: unlimited call minutes and no ads. Rewards are capped so fake
 -- accounts can't farm endless passes.
 
 alter table public.credits add column if not exists pass_until timestamptz;
@@ -28,7 +28,7 @@ create or replace function public.invite_settings()
 returns table (friends_per_pass int, pass_days int, max_passes int, invite_window_days int)
 language sql immutable as $$ select 3, 3, 10, 7 $$;
 
--- Is this person's Owl Pass active right now?
+-- Is this person's Owl Plus active right now?
 create or replace function public.has_owl_pass(uid uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select coalesce((select pass_until > now() from public.credits where user_id = uid), false);
@@ -158,12 +158,12 @@ begin
     update public.credits c
       set pass_until = greatest(coalesce(c.pass_until, now()), now()) + make_interval(days => s.pass_days)
       where c.user_id = inviter;
-    perform public.send_push(inviter, 'You earned an Owl Pass! 🦉',
+    perform public.send_push(inviter, 'You unlocked Owl Plus! 🦉',
       format('%s friends joined with your code. Enjoy %s days of unlimited calls and no ads.', n, s.pass_days),
       jsonb_build_object('type', 'owl_pass'));
   else
     perform public.send_push(inviter, 'A friend joined Nooks Owl 🦉',
-      format('%s joined with your code. %s more for your next Owl Pass.',
+      format('%s joined with your code. %s more for 3 more days of Owl Plus.',
              public.username_of(me), s.friends_per_pass - (n % s.friends_per_pass)),
       jsonb_build_object('type', 'invite'));
   end if;
