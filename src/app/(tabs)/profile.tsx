@@ -179,6 +179,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="heading">{profile.username}</T>
+              {hasPass ? <OwlPlusMark size={20} color={colors.accent} /> : null}
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
             </View>
             <T variant="small" muted>
@@ -217,7 +218,7 @@ export default function ProfileScreen() {
           onPress={() => openSheet()}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
         >
-          <Icon name="phone" size={22} color={colors.accentText} />
+          {hasPass ? <OwlPlusMark size={26} color={colors.accent} /> : <Icon name="phone" size={22} color={colors.accentText} />}
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{hasPass ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
             <T variant="small" muted>{hasPass ? 'Owl Plus is on · no ads' : '15 free every day · watch an ad for more'}</T>
