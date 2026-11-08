@@ -2,21 +2,19 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Animated, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTabBarSpace } from '../../components/GlassTabBar';
-import { Icon } from '../../components/icons';
-import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle';
-import { RowSkeletons } from '../../components/Skeleton';
-import { Avatar, Button, Empty, PressableScale, T } from '../../components/ui';
-import { findRoomByCode, joinRoom, listLiveRooms, type LiveRoom } from '../../lib/api';
-import { haptic } from '../../lib/haptics';
-import { useRealtime } from '../../lib/useRealtime';
-import { fonts } from '../../theme/colors';
-import { useTheme } from '../../theme/ThemeProvider';
+import { Icon } from '../components/icons';
+import { CompactTitleBar, useCollapsingTitle } from '../components/LargeTitle';
+import { RowSkeletons } from '../components/Skeleton';
+import { Avatar, Button, Empty, PressableScale, T } from '../components/ui';
+import { findRoomByCode, joinRoom, listLiveRooms, type LiveRoom } from '../lib/api';
+import { haptic } from '../lib/haptics';
+import { useRealtime } from '../lib/useRealtime';
+import { fonts } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
 
 export default function Rooms() {
   const { colors } = useTheme();
   const { scrollY, onScroll } = useCollapsingTitle();
-  const tabSpace = useTabBarSpace(20);
   const [rooms, setRooms] = useState<LiveRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -96,12 +94,17 @@ export default function Rooms() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="back" color={colors.text} />
+        </Pressable>
+      </View>
       <Animated.FlatList
         data={rooms}
         keyExtractor={(r) => r.id}
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 12, paddingBottom: tabSpace }}
+        contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 12, paddingBottom: 40 }}
         ListHeaderComponent={header}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={colors.accent} colors={[colors.accent]} />}
         ListEmptyComponent={

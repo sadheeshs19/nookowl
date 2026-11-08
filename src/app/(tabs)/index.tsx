@@ -6,6 +6,7 @@ import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
+import { LiveRoomsStrip } from '../../components/LiveRoomsStrip';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
@@ -122,6 +123,8 @@ export default function Topics() {
           </Pressable>
         ) : null}
       </View>
+
+      {q ? null : <LiveRoomsStrip />}
 
       <View style={{ gap: 8 }}>
         <T variant="caps" muted>Trending</T>
