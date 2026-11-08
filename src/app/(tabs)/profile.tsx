@@ -7,6 +7,7 @@ import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { OwlPlusMark } from '../../components/OwlPlusMark';
+import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, T, Toggle } from '../../components/ui';
 import { deleteTopic, getFeed, isAdmin, setOpenToCalls, setProfileImage } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -139,10 +140,13 @@ export default function ProfileScreen() {
             {profile.cover_path ? (
               <Image source={{ uri: profileImageUrl(profile.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
             ) : (
-              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                <Icon name="camera" size={22} color={colors.muted} />
-                <T variant="small" muted>Add a cover image</T>
-              </View>
+              <>
+                <NightCover seed={profile.id} />
+                <View style={{ position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.16)' }}>
+                  <Icon name="camera" size={14} color="#FFFFFF" />
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: '#FFFFFF' }}>Change cover</Text>
+                </View>
+              </>
             )}
             {uploading === 'cover' ? (
               <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.overlay }}>

@@ -6,6 +6,7 @@ import { PersonCardSkeleton } from '../../components/Skeleton';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
+import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Empty, T, PressableScale } from '../../components/ui';
 import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
@@ -181,7 +182,9 @@ export default function People() {
               <View style={{ alignSelf: 'stretch', marginHorizontal: -22, height: 130, backgroundColor: colors.surface }}>
                 {current.cover_path ? (
                   <Image source={{ uri: profileImageUrl(current.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-                ) : null}
+                ) : (
+                  <NightCover seed={current.id} />
+                )}
               </View>
               <Pressable
                 accessibilityRole="button"

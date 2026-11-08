@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Animated, Image, Pressable, ScrollView, Text,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
+import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, T } from '../../components/ui';
 import { block, getFeed, getOrStartConversation, getProfileView, report, sendCallRequest } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -146,7 +147,9 @@ export default function UserProfile() {
           <Animated.View style={{ height: 150, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.fill, opacity: enter }}>
             {person.cover_path ? (
               <Image source={{ uri: profileImageUrl(person.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-            ) : null}
+            ) : (
+              <NightCover seed={person.id} />
+            )}
           </Animated.View>
           <Animated.View
             style={{
