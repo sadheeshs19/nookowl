@@ -1,6 +1,7 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { requireOptionalNativeModule } from 'expo';
+import type { ComponentType } from 'react';
+import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
 
 /** Height of the floating tab island. */
@@ -39,39 +40,43 @@ export function useIslandStyle() {
     backgroundColor: 'transparent',
     overflow: 'hidden' as const,
     elevation: Platform.OS === 'android' ? 8 : 0,
-    shadowColor: '#100C30',
+    shadowColor: '#000',
     shadowOpacity: isDark ? 0.45 : 0.3,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 6 },
   };
 }
 
-/** Tab colours on the night-blue island. */
-export const ISLAND_TINT = { active: '#FFB067', inactive: 'rgba(235,232,255,0.62)' };
+/** Tab colours on the frosted black island. */
+export const ISLAND_TINT = { active: '#FFB067', inactive: 'rgba(255,255,255,0.62)' };
 
-// A few faint stars, fixed so they never move between tabs.
-const STARS = [
-  [0.1, 0.18, 0.9, 0.5], [0.3, 0.8, 0.8, 0.4], [0.52, 0.14, 1, 0.55],
-  [0.69, 0.76, 0.8, 0.45], [0.83, 0.22, 0.7, 0.4], [0.94, 0.62, 0.8, 0.35],
-];
+// Real blur needs a native part that older test builds of the app don't have.
+// Without it we draw a nearly solid black glass instead.
+let BlurView: ComponentType<ViewProps & { intensity?: number; tint?: string }> | null = null;
+if (Platform.OS === 'ios' && requireOptionalNativeModule('ExpoBlur')) {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    BlurView = require('expo-blur').BlurView;
+  } catch {
+    BlurView = null;
+  }
+}
 
-/** The night-blue island behind the tab icons, with a few faint stars. */
+/** Frosted black glass: blurs whatever scrolls behind it. Used for the logo bar and the tab island. */
+export function FrostedBlack() {
+  if (BlurView) {
+    return (
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <BlurView intensity={70} tint="systemChromeMaterialDark" style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(18,18,18,0.55)' }]} />
+      </View>
+    );
+  }
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(24,24,24,0.94)' }]} />;
+}
+
+/** The frosted black island behind the tab icons. */
 export function GlassBackground() {
   if (!USE_ISLAND) return null;
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="island" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#1C1B3C" />
-            <Stop offset="1" stopColor="#13122A" />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#island)" />
-        {STARS.map(([x, y, r, o], i) => (
-          <Circle key={i} cx={`${x * 100}%`} cy={`${y * 100}%`} r={r} fill="#FFFFFF" opacity={o} />
-        ))}
-      </Svg>
-    </View>
-  );
+  return <FrostedBlack />;
 }

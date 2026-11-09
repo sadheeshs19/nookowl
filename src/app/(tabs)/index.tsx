@@ -3,12 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Alert, Pressable, RefreshControl, Text, TextInput, View, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { NightCover } from '../../components/NightCover';
 import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
-import { useTabBarSpace } from '../../components/GlassTabBar';
+import { FrostedBlack, useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
 import { Button, Chip, Empty, T } from '../../components/ui';
@@ -25,8 +24,10 @@ export default function Topics() {
   const { scrollY, onScroll } = useCollapsingTitle();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(20);
+  // Height of the frosted logo bar; the list scrolls underneath it.
+  const barHeight = insets.top + 52;
 
-  // The logo bar is a night sky, so the clock and battery need to be white here.
+  // The logo bar is frosted black, so the clock and battery need to be white here.
   useFocusEffect(
     useCallback(() => {
       setStatusBarStyle('light');
@@ -173,25 +174,13 @@ export default function Topics() {
 
   return (
     <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: colors.bg }}>
-      {/* Logo bar: a small night sky behind the Nooks logo, reaching up behind the clock. */}
-      <View
-        style={{
-          paddingHorizontal: 20,
-          paddingTop: insets.top + 6,
-          paddingBottom: 12,
-          zIndex: 2,
-          overflow: 'hidden',
-        }}
-      >
-        <NightCover seed="nooks-home" />
-        <NestLogo color="#FFFFFF" />
-      </View>
       <Animated.FlatList
         data={topics}
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyExtractor={(t) => t.id}
-        contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: tabSpace }}
+        contentContainerStyle={{ padding: 20, paddingTop: barHeight + 20, gap: 12, paddingBottom: tabSpace }}
+        scrollIndicatorInsets={{ top: barHeight - insets.top }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
         refreshControl={
@@ -199,6 +188,7 @@ export default function Topics() {
             refreshing={refreshing}
             tintColor={Platform.OS === 'ios' ? 'transparent' : colors.accent}
             colors={[colors.accent]}
+            progressViewOffset={barHeight}
             onRefresh={async () => {
               setRefreshing(true);
               await load(query);
@@ -235,7 +225,24 @@ export default function Topics() {
           )
         }
       />
-      <OwlPull scrollY={scrollY} refreshing={refreshing} top={insets.top + 56} />
+      <OwlPull scrollY={scrollY} refreshing={refreshing} top={barHeight + 4} />
+
+      {/* Logo bar: frosted black glass behind the Nooks logo, reaching up behind the clock. Posts scroll under it. */}
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: barHeight,
+          paddingHorizontal: 20,
+          paddingTop: insets.top + 6,
+          zIndex: 2,
+        }}
+      >
+        <FrostedBlack />
+        <NestLogo color="#FFFFFF" />
+      </View>
     </SafeAreaView>
   );
 }
