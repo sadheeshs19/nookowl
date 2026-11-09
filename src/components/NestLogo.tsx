@@ -34,12 +34,12 @@ export function NestIcon({ size = 36 }: { size?: number }) {
 }
 
 /** "Nooks" with the nest, for the top of the home screen. */
-export function NestLogo({ size = 34 }: { size?: number }) {
+export function NestLogo({ size = 34, color }: { size?: number; color?: string }) {
   const { colors } = useTheme();
   return (
     <View accessible accessibilityRole="header" accessibilityLabel="Nooks" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <NestIcon size={size} />
-      <Text style={{ fontFamily: fonts.display, fontSize: size * 0.8, letterSpacing: -0.5, color: colors.text }}>Nooks</Text>
+      <Text style={{ fontFamily: fonts.display, fontSize: size * 0.8, letterSpacing: -0.5, color: color ?? colors.text }}>Nooks</Text>
     </View>
   );
 }

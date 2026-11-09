@@ -1,7 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Alert, Pressable, RefreshControl, Text, TextInput, View, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { NightCover } from '../../components/NightCover';
 import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
@@ -19,9 +21,18 @@ import { useTheme } from '../../theme/ThemeProvider';
 const DEFAULT_TAGS = ['LanguageExchange', 'CantSleep', 'Cricket', 'Careers', 'Running', 'JustChat'];
 
 export default function Topics() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { scrollY, onScroll } = useCollapsingTitle();
+  const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(20);
+
+  // The logo bar is a night sky, so the clock and battery need to be white here.
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle(isDark ? 'light' : 'dark');
+    }, [isDark]),
+  );
   const { session } = useAuth();
   const me = session?.user.id;
   const [query, setQuery] = useState('');
@@ -161,15 +172,21 @@ export default function Topics() {
   );
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8, backgroundColor: colors.bg, zIndex: 2 }}>
-        <NestLogo />
-        <Animated.View
-          style={{
-            position: 'absolute', left: 0, right: 0, bottom: 0, height: 0.5, backgroundColor: colors.border2,
-            opacity: scrollY.interpolate({ inputRange: [0, 16], outputRange: [0, 1], extrapolate: 'clamp' }),
-          }}
-        />
+    <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: colors.bg }}>
+      {/* Logo bar: a small night sky behind the Nooks logo, reaching up behind the clock. */}
+      <View
+        style={{
+          paddingHorizontal: 20,
+          paddingTop: insets.top + 6,
+          paddingBottom: 12,
+          zIndex: 2,
+          overflow: 'hidden',
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+        }}
+      >
+        <NightCover seed="nooks-home" />
+        <NestLogo color="#FFFFFF" />
       </View>
       <Animated.FlatList
         data={topics}
@@ -220,7 +237,7 @@ export default function Topics() {
           )
         }
       />
-      <OwlPull scrollY={scrollY} refreshing={refreshing} top={50} />
+      <OwlPull scrollY={scrollY} refreshing={refreshing} top={insets.top + 56} />
     </SafeAreaView>
   );
 }
