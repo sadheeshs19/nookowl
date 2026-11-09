@@ -181,8 +181,6 @@ export default function Topics() {
           paddingBottom: 12,
           zIndex: 2,
           overflow: 'hidden',
-          borderBottomLeftRadius: 24,
-          borderBottomRightRadius: 24,
         }}
       >
         <NightCover seed="nooks-home" />
