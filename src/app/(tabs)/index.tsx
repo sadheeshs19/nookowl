@@ -7,7 +7,7 @@ import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
-import { FrostedBlack, useTabBarSpace } from '../../components/GlassTabBar';
+import { GlossyBlack, useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
 import { Button, Chip, Empty, T } from '../../components/ui';
@@ -24,10 +24,10 @@ export default function Topics() {
   const { scrollY, onScroll } = useCollapsingTitle();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(20);
-  // Height of the frosted logo bar; the list scrolls underneath it.
+  // Height of the logo bar; the list scrolls underneath it.
   const barHeight = insets.top + 52;
 
-  // The logo bar is frosted black, so the clock and battery need to be white here.
+  // The logo bar is glossy black, so the clock and battery need to be white here.
   useFocusEffect(
     useCallback(() => {
       setStatusBarStyle('light');
@@ -227,7 +227,7 @@ export default function Topics() {
       />
       <OwlPull scrollY={scrollY} refreshing={refreshing} top={barHeight + 4} />
 
-      {/* Logo bar: frosted black glass behind the Nooks logo, reaching up behind the clock. Posts scroll under it. */}
+      {/* Logo bar: glossy black with a warm glow behind the Nooks logo, reaching up behind the clock. Posts scroll under it. */}
       <View
         style={{
           position: 'absolute',
@@ -240,7 +240,7 @@ export default function Topics() {
           zIndex: 2,
         }}
       >
-        <FrostedBlack />
+        <GlossyBlack kind="bar" />
         <NestLogo color="#FFFFFF" />
       </View>
     </SafeAreaView>
