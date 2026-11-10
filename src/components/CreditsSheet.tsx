@@ -113,7 +113,7 @@ export function CreditsSheet({
           }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.surface }}
         >
-          <OwlPlusMark size={30} color={colors.accent} />
+          <OwlPlusMark size={30} />
           <View style={{ flex: 1 }}>
             <T variant="label">Invite 3 friends</T>
             <T variant="small" muted>Get 3 days of Owl Plus: unlimited calls, no ads</T>

@@ -9,7 +9,7 @@ import { Button, PressableScale, T } from '../components/ui';
 import { redeemInvite } from '../lib/api';
 import { useCredits } from '../lib/credits';
 import { haptic } from '../lib/haptics';
-import { fonts } from '../theme/colors';
+import { fonts, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 
 const ANDROID_LINK = 'https://play.google.com/store/apps/details?id=com.nooksowl.app';
@@ -89,7 +89,7 @@ export default function InviteFriends() {
           <>
             {hasPass ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.accent }}>
-                <OwlPlusMark size={40} color="rgba(255,255,255,0.22)" />
+                <OwlPlusMark size={40} color={withAlpha(colors.onAccent, 0.18)} iconColor={colors.onAccent} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.onAccent }}>Owl Plus is on</Text>
                   <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.onAccent, opacity: 0.9 }}>

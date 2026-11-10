@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { voiceNoteUrl } from '../lib/api';
 import { clock } from '../lib/format';
+import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './icons';
 import { T } from './ui';
@@ -36,8 +37,8 @@ export function VoiceNote({ path, durationMs, mine }: { path: string; durationMs
   const total = durationMs / 1000;
   const progress = status.duration ? status.currentTime / status.duration : 0;
   const fg = mine ? colors.onAccent : colors.text;
-  const played = mine ? '#FFFFFF' : colors.accentText;
-  const rest = mine ? 'rgba(255,255,255,0.45)' : colors.dashed;
+  const played = mine ? colors.onAccent : colors.accentText;
+  const rest = mine ? withAlpha(colors.onAccent, 0.45) : colors.dashed;
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: 230 }}>
@@ -52,13 +53,13 @@ export function VoiceNote({ path, durationMs, mine }: { path: string; durationMs
           borderRadius: 20,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: mine ? 'rgba(255,255,255,0.22)' : colors.accent,
+          backgroundColor: mine ? withAlpha(colors.onAccent, 0.22) : colors.accent,
         }}
       >
         {!url ? (
-          <ActivityIndicator color={mine ? '#FFFFFF' : colors.onAccent} />
+          <ActivityIndicator color={colors.onAccent} />
         ) : (
-          <Icon name={status.playing ? 'pause' : 'play'} size={16} color={mine ? '#FFFFFF' : colors.onAccent} />
+          <Icon name={status.playing ? 'pause' : 'play'} size={16} color={colors.onAccent} />
         )}
       </Pressable>
       <Svg width={130} height={28} viewBox="0 0 130 28">

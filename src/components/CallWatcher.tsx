@@ -142,7 +142,7 @@ export function CallWatcher() {
         </View>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Button kind="danger" title="Decline" style={{ flex: 1, minHeight: 60 }} onPress={decline} icon={<Icon name="hangup" color="#FFFFFF" />} />
-          <Button title="Answer" style={{ flex: 1, minHeight: 60, backgroundColor: colors.online }} onPress={answer} icon={<Icon name="phone" color="#FFFFFF" />} />
+          <Button title="Answer" color="#FFFFFF" style={{ flex: 1, minHeight: 60, backgroundColor: colors.online }} onPress={answer} icon={<Icon name="phone" color="#FFFFFF" />} />
         </View>
       </SafeAreaView>
     </Modal>

@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 import { Icon } from './icons';
 
-/** The Owl Plus badge: a white owl-plus on the clay accent, in a soft rounded square. */
-export function OwlPlusMark({ size = 28, color = '#C2410C' }: { size?: number; color?: string }) {
+/** The Owl Plus badge: a white owl-plus on Nooks orange, in a soft rounded square (same in every theme). */
+export function OwlPlusMark({ size = 28, color = '#C2410C', iconColor = '#FFFFFF' }: { size?: number; color?: string; iconColor?: string }) {
   return (
     <View
       accessibilityElementsHidden
@@ -16,7 +16,7 @@ export function OwlPlusMark({ size = 28, color = '#C2410C' }: { size?: number; c
         justifyContent: 'center',
       }}
     >
-      <Icon name="owlPlus" size={size * 0.72} color="#FFFFFF" strokeWidth={size < 24 ? 2.2 : 2} />
+      <Icon name="owlPlus" size={size * 0.72} color={iconColor} strokeWidth={size < 24 ? 2.2 : 2} />
     </View>
   );
 }

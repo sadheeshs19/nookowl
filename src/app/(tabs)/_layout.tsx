@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useEffect, useState } from 'react';
 import { Icon, type IconName } from '../../components/icons';
-import { GlassBackground, ISLAND_TINT, USE_ISLAND, useIslandStyle } from '../../components/GlassTabBar';
+import { GlassBackground, TAB_OFF, USE_ISLAND, useIslandStyle } from '../../components/GlassTabBar';
 import { getCallRequests, listConversations, listHootsForMe } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useRealtime } from '../../lib/useRealtime';
@@ -65,8 +65,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: USE_ISLAND ? ISLAND_TINT.active : colors.accentText,
-        tabBarInactiveTintColor: USE_ISLAND ? ISLAND_TINT.inactive : colors.muted,
+        tabBarActiveTintColor: USE_ISLAND ? colors.tabOn : colors.accentText,
+        tabBarInactiveTintColor: USE_ISLAND ? TAB_OFF : colors.muted,
         tabBarStyle: island,
         tabBarBackground: USE_ISLAND ? () => <GlassBackground /> : undefined,
         tabBarLabelStyle: { fontFamily: fonts.bodySemi, fontSize: 11 },

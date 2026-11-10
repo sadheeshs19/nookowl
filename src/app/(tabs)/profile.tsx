@@ -183,7 +183,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="heading">{profile.username}</T>
-              {hasPass ? <OwlPlusMark size={20} color={colors.accent} /> : null}
+              {hasPass ? <OwlPlusMark size={20} /> : null}
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
             </View>
             <T variant="small" muted>
@@ -236,7 +236,7 @@ export default function ProfileScreen() {
           onPress={() => router.push('/invite')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
         >
-          <OwlPlusMark size={30} color={colors.accent} />
+          <OwlPlusMark size={30} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">Invite friends</T>
             <T variant="small" muted>

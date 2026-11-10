@@ -92,7 +92,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: { value: bo
         haptic.select();
         onValueChange(v);
       }}
-      trackColor={{ true: colors.accent, false: colors.toggleOff }}
+      trackColor={{ true: colors.toggleOn, false: colors.toggleOff }}
       thumbColor="#FFFFFF"
       ios_backgroundColor={colors.toggleOff}
     />
@@ -159,7 +159,7 @@ export function Button({
   const { colors } = useTheme();
   const bg =
     kind === 'primary' ? colors.accent : kind === 'danger' ? colors.danger : 'transparent';
-  const fg = color ?? (kind === 'primary' || kind === 'danger' ? colors.onAccent : colors.text);
+  const fg = color ?? (kind === 'primary' ? colors.onAccent : kind === 'danger' ? '#FFFFFF' : colors.text);
   return (
     <PressableScale
       accessibilityRole="button"
