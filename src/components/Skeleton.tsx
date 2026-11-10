@@ -1,22 +1,30 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, View, type DimensionValue } from 'react-native';
+import { cardEdge } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
+import { useReduceMotion } from '../lib/useReduceMotion';
 
 // One shared pulse so every placeholder on screen breathes together.
 const Pulse = createContext<Animated.Value | null>(null);
 
 function PulseProvider({ children }: { children: ReactNode }) {
   const [v] = useState(() => new Animated.Value(0));
+  const still = useReduceMotion();
   useEffect(() => {
+    if (still) {
+      v.setValue(0.6);
+      return;
+    }
+    // A slow, soft breath rather than a quick blink.
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(v, { toValue: 1, duration: 750, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(v, { toValue: 0, duration: 750, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [v]);
+  }, [v, still]);
   return <Pulse.Provider value={v}>{children}</Pulse.Provider>;
 }
 
@@ -28,7 +36,7 @@ export function Bone({ w = '100%', h = 14, r = 7, style }: { w?: DimensionValue;
     <Animated.View
       style={[
         { width: w, height: h, borderRadius: r, backgroundColor: colors.fill },
-        pulse ? { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) } : null,
+        pulse ? { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) } : null,
         style,
       ]}
     />
@@ -42,7 +50,7 @@ export function TopicSkeletons({ count = 3 }: { count?: number }) {
     <PulseProvider>
       <View style={{ gap: 12 }}>
         {Array.from({ length: count }, (_, i) => (
-          <View key={i} style={{ borderRadius: 20, padding: 16, gap: 12, backgroundColor: colors.card }}>
+          <View key={i} style={{ borderRadius: 22, padding: 16, gap: 12, backgroundColor: colors.card, ...cardEdge(colors) }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Bone w={40} h={40} r={20} />
               <View style={{ flex: 1, gap: 6 }}>

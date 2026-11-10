@@ -74,7 +74,7 @@ export default function InviteFriends() {
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 18 }} keyboardShouldPersistTaps="handled">
         <Animated.View style={{ alignItems: 'center', gap: 12, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
-          <View style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: '#FFF1E6', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: colors.avatarBg, alignItems: 'center', justifyContent: 'center' }}>
             <NestIcon size={86} />
           </View>
           <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 33, color: colors.text, textAlign: 'center' }}>

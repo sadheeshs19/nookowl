@@ -135,7 +135,7 @@ export function BookOwlSplash({ onDone }: { onDone: () => void }) {
     <Animated.View
       accessible
       accessibilityLabel="Nooks Owl"
-      style={[StyleSheet.absoluteFill, styles.root, { backgroundColor: isDark ? '#0A0E1F' : '#FFF8F3' }, rootStyle]}
+      style={[StyleSheet.absoluteFill, styles.root, { backgroundColor: isDark ? '#161412' : '#FFF8F3' }, rootStyle]}
     >
       <View style={{ width: size, height: size }}>
         {/* bookcase */}
@@ -225,8 +225,8 @@ export function BookOwlSplash({ onDone }: { onDone: () => void }) {
       </View>
 
       <Animated.View style={[{ alignItems: 'center', marginTop: 18, gap: 4 }, wordStyle]}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 40, letterSpacing: -0.8, color: isDark ? '#F3F4F6' : '#16181D' }}>Nooks</Text>
-        <Text style={{ fontFamily: fonts.body, fontSize: 15, color: isDark ? '#A6ACC8' : '#5B6070' }}>Find your people. Talk about anything.</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 40, letterSpacing: -0.8, color: isDark ? '#ECE5DC' : '#231E1A' }}>Nooks</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 15, color: isDark ? '#A69C91' : '#6A6159' }}>Find your people. Talk about anything.</Text>
       </Animated.View>
     </Animated.View>
   );

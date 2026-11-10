@@ -112,7 +112,7 @@ export default function TopicComments() {
               backgroundColor: colors.fill,
               paddingHorizontal: 16,
               fontFamily: fonts.body,
-              fontSize: 15,
+              fontSize: 16,
               color: colors.text,
             }}
           />

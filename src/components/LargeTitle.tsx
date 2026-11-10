@@ -28,7 +28,7 @@ export function CompactTitleBar({
   /** Shown instead of the title text (e.g. the logo). */
   children?: ReactNode;
 }) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const opacity = scrollY.interpolate({ inputRange: [showAfter - 12, showAfter + 8], outputRange: [0, 1], extrapolate: 'clamp' });
   const lift = scrollY.interpolate({ inputRange: [showAfter - 12, showAfter + 8], outputRange: [6, 0], extrapolate: 'clamp' });
   return (
@@ -37,7 +37,7 @@ export function CompactTitleBar({
       style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: 44,
         alignItems: 'center', justifyContent: 'center',
-        backgroundColor: isDark ? 'rgba(10,14,31,0.96)' : 'rgba(242,242,247,0.96)',
+        backgroundColor: `${colors.bg}F5`,
         opacity,
       }}
     >

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { haptic } from '../lib/haptics';
-import { fonts } from '../theme/colors';
+import { cardEdge, fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon, type IconName } from './icons';
 
@@ -16,13 +16,15 @@ export function Group({ title, footer, children }: { title?: string; footer?: st
           {title}
         </Text>
       ) : null}
-      <View style={{ borderRadius: 14, backgroundColor: colors.card, overflow: 'hidden' }}>
-        {rows.map((row, i) => (
-          <View key={i}>
-            {i > 0 ? <View style={{ height: 0.5, backgroundColor: colors.border2, marginLeft: 58 }} /> : null}
-            {row}
-          </View>
-        ))}
+      <View style={{ borderRadius: 16, backgroundColor: colors.card, ...cardEdge(colors) }}>
+        <View style={{ borderRadius: 16, overflow: 'hidden' }}>
+          {rows.map((row, i) => (
+            <View key={i}>
+              {i > 0 ? <View style={{ height: 0.5, backgroundColor: colors.border2, marginLeft: 58 }} /> : null}
+              {row}
+            </View>
+          ))}
+        </View>
       </View>
       {footer ? <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.muted, marginHorizontal: 16 }}>{footer}</Text> : null}
     </View>

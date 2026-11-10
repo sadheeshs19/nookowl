@@ -14,7 +14,7 @@ import { Button, Chip, Empty, T } from '../../components/ui';
 import { getFeed, getOrStartConversation, getTrendingTags, setLiked } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { FeedTopic } from '../../lib/types';
-import { fonts } from '../../theme/colors';
+import { cardEdge, fonts } from '../../theme/colors';
 import { useTheme } from '../../theme/ThemeProvider';
 
 const DEFAULT_TAGS = ['LanguageExchange', 'CantSleep', 'Cricket', 'Careers', 'Running', 'JustChat'];
@@ -116,10 +116,12 @@ export default function Topics() {
             height: 48,
             borderRadius: 14,
             backgroundColor: colors.card,
+            borderWidth: 0.5,
+            borderColor: colors.border2,
             paddingLeft: 44,
             paddingRight: 44,
             fontFamily: fonts.body,
-            fontSize: 15,
+            fontSize: 16,
             color: colors.text,
           }}
         />
@@ -152,6 +154,7 @@ export default function Topics() {
           minHeight: 52,
           borderRadius: 16,
           backgroundColor: colors.card,
+          ...cardEdge(colors),
           flexDirection: 'row',
           alignItems: 'center',
           gap: 10,

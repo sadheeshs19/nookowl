@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { fonts } from '../theme/colors';
+import { cardEdge, fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { cardStyle } from '../lib/cardStyles';
 import type { FeedTopic } from '../lib/types';
@@ -61,7 +61,7 @@ export function TopicCard({
   const meta = [topic.city, topic.languages.slice(0, 2).join(', ')].filter(Boolean).join(' · ');
 
   return (
-    <View style={{ borderRadius: 22, padding: 16, gap: 12, backgroundColor: colors.card }}>
+    <View style={{ borderRadius: 22, padding: 16, gap: 12, backgroundColor: colors.card, ...cardEdge(colors) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable
           accessibilityRole="button"
@@ -93,7 +93,8 @@ export function TopicCard({
             flex: 1,
             fontFamily: fonts.displaySemi,
             fontSize: styled ? 23 : 20,
-            lineHeight: styled ? 29 : 25,
+            lineHeight: styled ? 30 : 26,
+            letterSpacing: -0.1,
             color: styled ? '#FFFFFF' : colors.text,
           }}
         >
@@ -109,7 +110,7 @@ export function TopicCard({
       ) : null}
 
       {topic.last_comment_body ? (
-        <Text style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted }} numberOfLines={2}>
+        <Text style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: colors.muted }} numberOfLines={2}>
           <Text style={{ fontFamily: fonts.bodySemi, color: colors.text }}>{topic.last_comment_username} </Text>
           {topic.last_comment_body}
         </Text>

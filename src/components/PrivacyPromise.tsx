@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, Text, View } from 'react-native';
 import { haptic } from '../lib/haptics';
+import { useReduceMotion } from '../lib/useReduceMotion';
 import { fonts } from '../theme/colors';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { BANNER_H, BANNER_W, LibraryBanner } from './LibraryBanner';
@@ -24,6 +25,7 @@ export function PrivacyPromise({ visible, onContinue }: { visible: boolean; onCo
   const [parts] = useState(() => Array.from({ length: PARTS }, () => new Animated.Value(0)));
   const [float] = useState(() => new Animated.Value(0));
   const [glow] = useState(() => new Animated.Value(0));
+  const still = useReduceMotion();
 
   useEffect(() => {
     if (!visible) return;
@@ -50,14 +52,16 @@ export function PrivacyPromise({ visible, onContinue }: { visible: boolean; onCo
     const pulse = breathe(glow, 3200);
 
     intro.start();
-    bob.start();
-    pulse.start();
+    if (!still) {
+      bob.start();
+      pulse.start();
+    }
     return () => {
       intro.stop();
       bob.stop();
       pulse.stop();
     };
-  }, [card, parts, float, glow, visible]);
+  }, [card, parts, float, glow, visible, still]);
 
   const rise = (i: number, distance = 14) => ({
     opacity: parts[i],

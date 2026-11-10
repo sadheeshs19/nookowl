@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReduceMotion } from '../lib/useReduceMotion';
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 /** Night colours used by the call screen and welcome screen (always dark). */
@@ -27,9 +28,13 @@ function makeStars(n: number, seed: number) {
 }
 const LAYERS = [makeStars(26, 7), makeStars(22, 19), makeStars(18, 43)];
 
-function useLoop(duration: number, delay = 0) {
+function useLoop(duration: number, delay = 0, still = false) {
   const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
+    if (still) {
+      v.setValue(0.6);
+      return;
+    }
     const anim = Animated.loop(
       Animated.sequence([
         Animated.delay(delay),
@@ -39,7 +44,7 @@ function useLoop(duration: number, delay = 0) {
     );
     anim.start();
     return () => anim.stop();
-  }, [v, duration, delay]);
+  }, [v, duration, delay, still]);
   return v;
 }
 
@@ -49,10 +54,11 @@ function useLoop(duration: number, delay = 0) {
  */
 export function NightSky({ moon = false, glow = false }: { moon?: boolean; glow?: boolean }) {
   const { width, height } = useWindowDimensions();
-  const t1 = useLoop(2600);
-  const t2 = useLoop(3400, 900);
-  const t3 = useLoop(3000, 1700);
-  const drift = useLoop(9000);
+  const still = useReduceMotion();
+  const t1 = useLoop(2600, 0, still);
+  const t2 = useLoop(3400, 900, still);
+  const t3 = useLoop(3000, 1700, still);
+  const drift = useLoop(9000, 0, still);
   const twinkles = [t1, t2, t3];
 
   return (

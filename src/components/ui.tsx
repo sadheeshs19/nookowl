@@ -15,7 +15,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { fonts } from '../theme/colors';
+import { cardEdge, fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { initial } from '../lib/format';
 import { profileImageUrl } from '../lib/images';
@@ -124,10 +124,11 @@ export function T({
 }
 
 const variants = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 34 },
-  heading: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26 },
-  topic: { fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 25 },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21 },
+  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36, letterSpacing: -0.4 },
+  heading: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.2 },
+  topic: { fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 26 },
+  // 16pt with roomy line spacing: easy to read for a long time.
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
   label: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20 },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   caps: { fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase' },
@@ -229,7 +230,8 @@ export function Field({ label, hint, ...props }: TextInputProps & { label: strin
           {
             minHeight: 48,
             borderRadius: 14,
-            borderWidth: 0,
+            borderWidth: 0.5,
+            borderColor: colors.border2,
             backgroundColor: colors.card,
             paddingHorizontal: 14,
             fontFamily: fonts.body,
@@ -273,7 +275,7 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return (
     <View
       style={[
-        { borderRadius: 20, padding: 16, gap: 12, backgroundColor: colors.card },
+        { borderRadius: 20, padding: 16, gap: 12, backgroundColor: colors.card, ...cardEdge(colors) },
         style,
       ]}
     >

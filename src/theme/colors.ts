@@ -31,71 +31,102 @@ export type ThemeColors = {
   segmentOn: string;
   /** Switch track when off. */
   toggleOff: string;
+  /** Background of my own chat bubbles (a calmer orange in dark mode). */
+  bubbleMine: string;
+  /** Soft shadow under cards in light mode ('transparent' in dark mode, where a hairline edge does the job). */
+  shadow: string;
 };
 
+/*
+ * Built for long, comfortable use:
+ * - Light ("paper"): a warm ivory page with soft-white cards and warm near-black ink,
+ *   instead of cold grey and pure white, so there's less glare.
+ * - Dark ("lamplight"): warm charcoal with warm off-white text, instead of pure black
+ *   and pure white, so text doesn't glow or smear at night.
+ * Every text colour keeps at least 5:1 contrast on its background (WCAG AA is 4.5:1).
+ */
 export const light: ThemeColors = {
-  bg: '#F2F2F7',
-  card: '#FFFFFF',
-  surface: '#F2F2F7',
-  chatBg: '#F2F2F7',
-  border: 'rgba(60,60,67,0.12)',
-  border2: 'rgba(60,60,67,0.2)',
-  dashed: '#9AA0AE',
-  text: '#16181D',
-  muted: '#5B6070',
+  bg: '#F6F2EC',
+  card: '#FFFDF9',
+  surface: '#F0EBE3',
+  chatBg: '#F6F2EC',
+  border: 'rgba(70,50,30,0.10)',
+  border2: 'rgba(70,50,30,0.17)',
+  dashed: '#A3998D',
+  text: '#231E1A',
+  muted: '#6A6159',
   accent: '#C2410C',
-  accentText: '#C2410C',
+  accentText: '#B53D0B',
   onAccent: '#FFFFFF',
-  avatarBg: '#FDEBE2',
+  avatarBg: '#F7E3D4',
   avatarFg: '#9A3412',
   online: '#15803D',
   like: '#DC2626',
   danger: '#DC2626',
-  chipOnBg: '#16181D',
-  chipOnFg: '#FFFFFF',
-  noticeBg: '#FDF2EC',
+  chipOnBg: '#231E1A',
+  chipOnFg: '#FFFDF9',
+  noticeBg: '#FAEEE3',
   noticeFg: '#7C2D12',
-  warnBg: '#FEF3C7',
+  warnBg: '#FBF0D3',
   warnFg: '#78350F',
-  callBg: '#F2F2F7',
-  callPanel: '#FFFFFF',
-  overlay: 'rgba(0,0,0,0.4)',
-  fill: 'rgba(118,118,128,0.12)',
-  segmentOn: '#FFFFFF',
-  toggleOff: '#E3E3E8',
+  callBg: '#F6F2EC',
+  callPanel: '#FFFDF9',
+  overlay: 'rgba(30,20,10,0.42)',
+  fill: 'rgba(110,88,64,0.10)',
+  segmentOn: '#FFFDF9',
+  toggleOff: '#E6E0D7',
+  bubbleMine: '#C2410C',
+  shadow: '#5A3A1E',
 };
 
 export const dark: ThemeColors = {
-  bg: '#0A0E1F',
-  card: '#151A30',
-  surface: '#1E2440',
-  chatBg: '#080B19',
-  border: 'rgba(130,140,200,0.22)',
-  border2: 'rgba(130,140,200,0.34)',
-  dashed: '#5B6070',
-  text: '#F3F4F6',
-  muted: '#A6ACC8',
+  bg: '#161412',
+  card: '#201D1A',
+  surface: '#2A2622',
+  chatBg: '#12100F',
+  border: 'rgba(255,235,210,0.08)',
+  border2: 'rgba(255,235,210,0.15)',
+  dashed: '#6E655C',
+  text: '#ECE5DC',
+  muted: '#A69C91',
   accent: '#C2410C',
-  accentText: '#FB923C',
+  accentText: '#F0965A',
   onAccent: '#FFFFFF',
-  avatarBg: '#2B2140',
-  avatarFg: '#FDBA8C',
-  online: '#4ADE80',
-  like: '#F87171',
-  danger: '#EF4444',
-  chipOnBg: '#F3F4F6',
-  chipOnFg: '#16181D',
-  noticeBg: '#2A1C24',
-  noticeFg: '#FDBA8C',
-  warnBg: '#3A2E10',
-  warnFg: '#FDE68A',
-  callBg: '#0A0E1F',
-  callPanel: '#151A30',
+  avatarBg: '#3A2A20',
+  avatarFg: '#F5BE96',
+  online: '#5BC98A',
+  like: '#F27C7C',
+  danger: '#EF5B5B',
+  chipOnBg: '#ECE5DC',
+  chipOnFg: '#201D1A',
+  noticeBg: '#2E231C',
+  noticeFg: '#F5BE96',
+  warnBg: '#33291A',
+  warnFg: '#F1D48A',
+  callBg: '#161412',
+  callPanel: '#201D1A',
   overlay: 'rgba(0,0,0,0.6)',
-  fill: 'rgba(130,140,200,0.16)',
-  segmentOn: '#3A4170',
-  toggleOff: '#2A3052',
+  fill: 'rgba(255,235,210,0.08)',
+  segmentOn: '#3A3531',
+  toggleOff: '#3A3531',
+  bubbleMine: '#A8441A',
+  shadow: 'transparent',
 };
+
+/**
+ * The soft edge every card gets: a hairline border, plus a faint warm shadow in light mode.
+ * Cards stay low-contrast against the page (less glare) but still read clearly as cards.
+ */
+export function cardEdge(c: ThemeColors) {
+  return {
+    borderWidth: 0.5,
+    borderColor: c.border,
+    shadowColor: c.shadow,
+    shadowOpacity: c.shadow === 'transparent' ? 0 : 0.07,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+  };
+}
 
 export const fonts = {
   display: 'BricolageGrotesque_700Bold',

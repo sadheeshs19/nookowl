@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
+import { useReduceMotion } from '../lib/useReduceMotion';
 import { NightSky } from './NightSky';
 import { OwlBody } from './OwlSplash';
 
@@ -7,7 +8,9 @@ import { OwlBody } from './OwlSplash';
 export function OwlHero({ height = 260 }: { height?: number }) {
   const [bob] = useState(() => new Animated.Value(0));
   const [tilt] = useState(() => new Animated.Value(0));
+  const still = useReduceMotion();
   useEffect(() => {
+    if (still) return;
     const a = Animated.loop(
       Animated.sequence([
         Animated.timing(bob, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
@@ -29,7 +32,7 @@ export function OwlHero({ height = 260 }: { height?: number }) {
       a.stop();
       b.stop();
     };
-  }, [bob, tilt]);
+  }, [bob, tilt, still]);
   return (
     <View style={{ height, borderRadius: 28, overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end' }}>
       <NightSky moon />
