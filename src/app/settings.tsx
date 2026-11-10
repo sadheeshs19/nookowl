@@ -4,7 +4,6 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Group, Row, TILE } from '../components/Grouped';
 import { Icon } from '../components/icons';
-import { ThemePicker } from '../components/ThemePicker';
 import { Chip, Segmented, T, Toggle } from '../components/ui';
 import { deleteMyAccount, setAllowCardChats, setGender, setPrivateProfile, setShowAge, setWhoCanCall } from '../lib/api';
 import { GENDERS, WHO_CAN_CALL, type Gender, type WhoCanCall } from '../lib/gender';
@@ -163,14 +162,11 @@ export default function SettingsScreen() {
           <Row icon="card" tint={TILE.teal} title="Edit bio, city and languages" onPress={() => router.push('/edit-profile')} />
         </Group>
 
-        <Group title="Theme" footer="All themes are free, and each has a light and a dark version.">
-          <View style={{ padding: 14 }}>
-            <ThemePicker />
-          </View>
+        <Group title="Appearance and sound">
           <Row
             icon="moon"
             tint={TILE.purple}
-            title="Light or dark"
+            title="Theme"
             below={
               <Segmented<ThemePreference>
                 value={preference}
@@ -183,9 +179,6 @@ export default function SettingsScreen() {
               />
             }
           />
-        </Group>
-
-        <Group title="Sound">
           <Row
             icon="speaker"
             tint={TILE.pink}
