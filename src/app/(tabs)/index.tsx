@@ -1,13 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Alert, Pressable, RefreshControl, Text, TextInput, View, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { BlurTargetView } from 'expo-blur';
 import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
-import { BarBackground, useTabBarSpace } from '../../components/GlassTabBar';
+import { GlassTopBackground, useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
 import { Button, Chip, Empty, T } from '../../components/ui';
@@ -20,20 +20,15 @@ import { useTheme } from '../../theme/ThemeProvider';
 const DEFAULT_TAGS = ['LanguageExchange', 'CantSleep', 'Cricket', 'Careers', 'Running', 'JustChat'];
 
 export default function Topics() {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { scrollY, onScroll } = useCollapsingTitle();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(20);
   // Height of the logo bar; the list scrolls underneath it.
   const barHeight = insets.top + 52;
 
-  // The logo bar is always a deep colour, so the clock and battery need to be white here.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle(isDark ? 'light' : 'dark');
-    }, [isDark]),
-  );
+  // What the glass logo bar blurs on Android.
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { session } = useAuth();
   const me = session?.user.id;
   const [query, setQuery] = useState('');
@@ -177,6 +172,7 @@ export default function Topics() {
 
   return (
     <SafeAreaView edges={[]} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
       <Animated.FlatList
         data={topics}
         onScroll={onScroll}
@@ -228,9 +224,10 @@ export default function Topics() {
           )
         }
       />
+      </BlurTargetView>
       <OwlPull scrollY={scrollY} refreshing={refreshing} top={barHeight + 4} />
 
-      {/* Logo bar: the theme's solid bar colour behind the Nooks logo, reaching up behind the clock. Posts scroll under it. */}
+      {/* Logo bar: frosted glass behind the Nooks logo, reaching up behind the clock. Posts scroll under it, blurred. */}
       <View
         style={{
           position: 'absolute',
@@ -243,8 +240,8 @@ export default function Topics() {
           zIndex: 2,
         }}
       >
-        <BarBackground />
-        <NestLogo color="#FFFFFF" />
+        <GlassTopBackground blurTarget={blurTarget} />
+        <NestLogo color={colors.text} />
       </View>
     </SafeAreaView>
   );

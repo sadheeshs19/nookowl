@@ -1,3 +1,5 @@
+import { BlurView } from 'expo-blur';
+import type { ComponentRef, RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
@@ -75,6 +77,37 @@ export const TAB_OFF = 'rgba(255,255,255,0.6)';
 export function BarBackground() {
   const { colors } = useTheme();
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bar }]} />;
+}
+
+/**
+ * Frosted glass behind the logo bar: white glass in light mode, smoky glass in dark mode,
+ * with a hairline at the bottom edge. Content scrolling underneath shows through, blurred.
+ * On Android, pass `blurTarget` (a ref to the BlurTargetView wrapping the scrolling content),
+ * since Android can only blur views inside a BlurTargetView.
+ */
+export function GlassTopBackground({ blurTarget }: { blurTarget?: RefObject<ComponentRef<typeof View> | null> }) {
+  const { colors, isDark } = useTheme();
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <BlurView
+        style={StyleSheet.absoluteFill}
+        tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
+        intensity={isDark ? 70 : 80}
+        blurMethod="dimezisBlurViewSdk31Plus"
+        blurTarget={blurTarget}
+      />
+      {/* A little extra white so it reads as glass even where Android can't blur. */}
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: isDark ? 'rgba(32,29,26,0.55)' : 'rgba(255,253,249,0.6)' },
+        ]}
+      />
+      <View
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.border2 }}
+      />
+    </View>
+  );
 }
 
 /** The island behind the tab icons. */
