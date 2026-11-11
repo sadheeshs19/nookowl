@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useInterstitialAd } from 'react-native-google-mobile-ads';
-import { interstitialAdUnitId, markFullScreenAdShown, shouldShowAfterCallAd } from '../../lib/ads';
+import { interstitialAdUnitId, markFullScreenAdShown, shouldShowAfterCallAd, useInterstitialAd } from '../../lib/ads';
 import { Alert, Animated, Easing, Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NightSky, NIGHT } from '../../components/NightSky';

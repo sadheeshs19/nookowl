@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { useRewardedAd } from 'react-native-google-mobile-ads';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { markFullScreenAdShown, rewardedAdUnitId } from '../lib/ads';
+import { markFullScreenAdShown, rewardedAdUnitId, useRewardedAd } from '../lib/ads';
 import { claimAdReward } from '../lib/api';
 import type { Credits } from '../lib/types';
 import { fonts } from '../theme/colors';

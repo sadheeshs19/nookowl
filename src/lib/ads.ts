@@ -1,5 +1,40 @@
-import { Platform } from 'react-native';
-import mobileAds, { AdsConsent, TestIds } from 'react-native-google-mobile-ads';
+import { Platform, TurboModuleRegistry } from 'react-native';
+import type * as GoogleAds from 'react-native-google-mobile-ads';
+
+/**
+ * Whether this build of the app includes Google's ads native code. A development build
+ * made before ads were added (or without them) doesn't, and importing the library there
+ * crashes on start. So the library is only loaded when it's really there; otherwise ads
+ * are quietly off and everything else works.
+ */
+export const ADS_AVAILABLE = TurboModuleRegistry.get('RNGoogleMobileAdsModule') != null;
+
+const ads: typeof GoogleAds | null = ADS_AVAILABLE
+  ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('react-native-google-mobile-ads')
+  : null;
+
+type RewardedAd = ReturnType<typeof GoogleAds.useRewardedAd>;
+type InterstitialAd = ReturnType<typeof GoogleAds.useInterstitialAd>;
+
+/** Stand-in when ads aren't in this build: never loads, so callers show "no ad available". */
+const NO_AD = {
+  status: 'error',
+  earnedReward: false,
+  load: () => {},
+  show: () => {},
+  retry: () => {},
+} as unknown as RewardedAd & InterstitialAd;
+
+/** Google's rewarded-ad hook, or a stand-in that never loads when ads aren't in this build. */
+export const useRewardedAd: typeof GoogleAds.useRewardedAd = ads
+  ? ads.useRewardedAd
+  : ((() => NO_AD) as unknown as typeof GoogleAds.useRewardedAd);
+
+/** Google's interstitial-ad hook, or a stand-in that never loads when ads aren't in this build. */
+export const useInterstitialAd: typeof GoogleAds.useInterstitialAd = ads
+  ? ads.useInterstitialAd
+  : ((() => NO_AD) as unknown as typeof GoogleAds.useInterstitialAd);
 
 /**
  * Rewarded ad unit for "watch an ad, get call minutes".
@@ -23,7 +58,7 @@ export function rewardedAdUnitId(): string {
     Platform.OS === 'ios'
       ? process.env.EXPO_PUBLIC_ADMOB_REWARDED_IOS || UNITS.rewarded.ios
       : process.env.EXPO_PUBLIC_ADMOB_REWARDED_ANDROID || UNITS.rewarded.android;
-  if (__DEV__ || !own) return TestIds.REWARDED;
+  if (__DEV__ || !own) return ads?.TestIds.REWARDED ?? '';
   return own;
 }
 
@@ -33,20 +68,23 @@ export function rewardedAdUnitId(): string {
  * Ads still work without consent; they're just not personalised.
  */
 export async function prepareAds() {
+  if (!ads) return;
   try {
-    await AdsConsent.gatherConsent();
+    await ads.AdsConsent.gatherConsent();
   } catch {
     // No consent message configured, offline, etc. Carry on.
   }
-  await mobileAds()
+  await ads
+    .default()
     .initialize()
     .catch(() => {});
 }
 
 /** Lets people change their ad choices later (shown in Profile). */
 export async function showAdPrivacyOptions(): Promise<boolean> {
+  if (!ads) return false;
   try {
-    await AdsConsent.showPrivacyOptionsForm();
+    await ads.AdsConsent.showPrivacyOptionsForm();
     return true;
   } catch {
     return false;
@@ -59,7 +97,7 @@ export function interstitialAdUnitId(): string {
     Platform.OS === 'ios'
       ? process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_IOS || UNITS.interstitial.ios
       : process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID || UNITS.interstitial.android;
-  if (__DEV__ || !own) return TestIds.INTERSTITIAL;
+  if (__DEV__ || !own) return ads?.TestIds.INTERSTITIAL ?? '';
   return own;
 }
 
