@@ -42,7 +42,9 @@ export type IconName =
   | 'logout'
   | 'trash'
   | 'chevronRight'
-  | 'card';
+  | 'card'
+  | 'bell'
+  | 'phoneMissed';
 
 export function Icon({
   name,
@@ -99,6 +101,10 @@ export function Icon({
         <Path {...common} fill={filled ? color : 'none'} d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
       )}
       {name === 'plus' && <Path {...common} d="M12 5v14M5 12h14" />}
+      {name === 'bell' && <Path {...common} d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />}
+      {name === 'phoneMissed' && (
+        <Path {...common} d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M16 3l5 5M21 3l-5 5" />
+      )}
       {name === 'search' && (
         <>
           <Circle {...common} cx={11} cy={11} r={7} />

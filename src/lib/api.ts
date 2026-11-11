@@ -421,6 +421,35 @@ export async function listHootsForMe(): Promise<HootForMe[]> {
   return check(await supabase.rpc('list_hoots_for_me')) as HootForMe[];
 }
 
+// ---------------------------------------------------------------- notifications
+export type AppNotification = {
+  id: string;
+  kind: 'like' | 'comment' | 'request_accepted' | 'missed_call';
+  created_at: string;
+  read_at: string | null;
+  actor_id: string;
+  username: string;
+  avatar_path: string | null;
+  topic_id: string | null;
+  topic_body: string | null;
+  preview: string | null;
+};
+
+/** My notifications for the Alerts tab, newest first (likes, comments, accepted requests, missed calls). */
+export async function listNotifications(): Promise<AppNotification[]> {
+  return check(await supabase.rpc('list_notifications')) as AppNotification[];
+}
+
+/** How many notifications I haven't seen yet. */
+export async function unreadNotificationCount(): Promise<number> {
+  return (check(await supabase.rpc('unread_notification_count')) as number) ?? 0;
+}
+
+/** Marks all my notifications as seen. */
+export async function markNotificationsRead() {
+  check(await supabase.rpc('mark_notifications_read'));
+}
+
 // ---------------------------------------------------------------- account
 /** Permanently deletes the signed-in account and everything linked to it, then signs out. */
 export async function deleteMyAccount() {

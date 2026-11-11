@@ -9,8 +9,8 @@ Built with Expo (SDK 58) + Expo Router, Supabase (auth, database, realtime, stor
 - **Owl splash**: "nooks" appears, the two o's blink into the owl's eyes, and the owl settles into its nest.
 - **Sign up** with an email magic link that opens the app, then a nickname, birth year (18+ only), languages and interests.
 - **Topics**: scrolling feed with search, trending tags, likes and comments. No calls from topics, only messages.
-- **People**: swipe right to send a call request, left to pass, or tap Call now. Only people who switched on "Open to calls" appear.
-- **Requests**: call requests people sent you (requests you've sent stay private). They expire after 15 minutes. Accepting rings the sender, and their minutes only start when they pick up.
+- **People**: two sections. **Discover**: swipe right to send a call request, left to pass, or tap Call now. Only people who switched on "Open to calls" appear. **Requests**: call requests people sent you (requests you've sent stay private). They expire after 15 minutes. Accepting rings the sender, and their minutes only start when they pick up.
+- **Alerts**: likes and comments on your topics, call requests people accepted, and missed calls. Likes on the same topic are grouped, and opening the tab marks them as seen.
 - **Inbox**: chats and message requests (a stranger's first message waits until you accept). Text and hold-to-record voice notes.
 - **Voice calls** over Agora with mute, speaker, talk prompts, report, and a rating plus "stay in touch?" after the call.
 - **Gender** is shown on profiles. Each person chooses **Who can call me**: Everyone, Only women, or Only people I chat with — enforced by the database, and people who can't call you don't see you in People.
@@ -41,7 +41,7 @@ cp .env.example .env
 
 Sign-in works by magic link: the app emails a link, and tapping it **on the same phone** opens Nooks Owl signed in. Supabase's built-in email sender only sends a few emails per hour, so connect your own SMTP (Authentication → Emails → SMTP Settings) before launch.
 
-Then run the other migrations the same way, in order: `20261029000000_credits_and_push.sql` (credits, call-time rules and push notifications) `20261029120000_request_calls_ring.sql` (an accepted call request rings the sender; minutes start only when they pick up) `20261030000000_free_minutes_30.sql` (30 free minutes a day) `20261030010000_profile_images.sql` (profile pictures and cover images) `20261030020000_hoots.sql` (hoots) `20261030030000_moderation.sql` (word filter, moderators, suspensions) `20261102000000_free_minutes_15.sql` (15 free minutes a day) and `20261102010000_gender_and_who_can_call.sql` (gender on profiles and “Who can call me”).
+Then run the other migrations the same way, in order: `20261029000000_credits_and_push.sql` (credits, call-time rules and push notifications) `20261029120000_request_calls_ring.sql` (an accepted call request rings the sender; minutes start only when they pick up) `20261030000000_free_minutes_30.sql` (30 free minutes a day) `20261030010000_profile_images.sql` (profile pictures and cover images) `20261030020000_hoots.sql` (hoots) `20261030030000_moderation.sql` (word filter, moderators, suspensions) `20261102000000_free_minutes_15.sql` (15 free minutes a day) and `20261102010000_gender_and_who_can_call.sql` (gender on profiles and “Who can call me”), the later ones in the folder by date, and `20261111010000_notifications.sql` (the Alerts tab).
 
 ### 3. Agora
 
@@ -103,7 +103,7 @@ To test calls you need two accounts on two phones (or a phone and an emulator).
 
 ```
 src/app/            screens (Expo Router)
-  (tabs)/           Topics, People, Requests, Inbox, Profile
+  (tabs)/           Topics, People (Discover + Requests), Inbox, Alerts, Profile
   topic/            new topic, comments
   chat/[id].tsx     chat with voice notes
   call/[id].tsx     voice call + after-call rating

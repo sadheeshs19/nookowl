@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useEffect, useState } from 'react';
 import { Icon, type IconName } from '../../components/icons';
 import { GlassBackground, TAB_OFF, USE_ISLAND, useIslandStyle } from '../../components/GlassTabBar';
-import { getCallRequests, listConversations, listHootsForMe } from '../../lib/api';
+import { getCallRequests, listConversations, listHootsForMe, unreadNotificationCount } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useRealtime } from '../../lib/useRealtime';
 import { fonts } from '../../theme/colors';
@@ -13,12 +13,20 @@ import { playSound } from '../../lib/sounds';
 function useBadges(userId: string | undefined) {
   const [requests, setRequests] = useState(0);
   const [inbox, setInbox] = useState(0);
+  const [alerts, setAlerts] = useState(0);
 
   const refresh = useCallback(async () => {
     if (!userId) return;
     try {
-      const [r, convs, hoots] = await Promise.all([getCallRequests(), listConversations(), listHootsForMe().catch(() => [])]);
+      const [r, convs, hoots, unread] = await Promise.all([
+        getCallRequests(),
+        listConversations(),
+        listHootsForMe().catch(() => []),
+        // Until the notifications migration is run, this simply shows no badge.
+        unreadNotificationCount().catch(() => 0),
+      ]);
       setRequests(r.received.length);
+      setAlerts(unread);
       // Message requests waiting for this user's answer.
       // plus people who hooted and are waiting for a hoot back.
       setInbox(convs.filter((c) => c.status === 'request' && c.created_by !== userId).length + hoots.length);
@@ -37,14 +45,19 @@ function useBadges(userId: string | undefined) {
 
   useRealtime(
     'badges',
-    [{ table: 'call_requests' }, { table: 'conversations' }, { table: 'hoots', event: 'INSERT' }],
+    [
+      { table: 'call_requests' },
+      { table: 'conversations' },
+      { table: 'hoots', event: 'INSERT' },
+      { table: 'notifications', filter: `user_id=eq.${userId}` },
+    ],
     (p) => {
       if (p.table === 'hoots' && p.new?.to_id === userId) playSound('hoot');
       refresh();
     },
     !!userId,
   );
-  return { requests, inbox };
+  return { requests, inbox, alerts };
 }
 
 export default function TabsLayout() {
@@ -75,12 +88,10 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Topics', tabBarIcon: icon('mic') }} />
-      <Tabs.Screen name="people" options={{ title: 'People', tabBarIcon: icon('people') }} />
-      <Tabs.Screen
-        name="requests"
-        options={{ title: 'Requests', tabBarIcon: icon('phoneIn'), tabBarBadge: badges.requests || undefined }}
-      />
+      {/* People holds both Discover and Requests; its badge counts call requests waiting for me. */}
+      <Tabs.Screen name="people" options={{ title: 'People', tabBarIcon: icon('people'), tabBarBadge: badges.requests || undefined }} />
       <Tabs.Screen name="inbox" options={{ title: 'Inbox', tabBarIcon: icon('chat'), tabBarBadge: badges.inbox || undefined }} />
+      <Tabs.Screen name="alerts" options={{ title: 'Alerts', tabBarIcon: icon('bell'), tabBarBadge: badges.alerts || undefined }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('user') }} />
     </Tabs>
   );

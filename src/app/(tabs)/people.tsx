@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Animated, Image, PanResponder, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,7 +7,8 @@ import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NightCover } from '../../components/NightCover';
-import { Avatar, Button, Empty, T, PressableScale } from '../../components/ui';
+import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
+import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
 import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
 import { useAuth } from '../../lib/auth';
@@ -20,9 +21,21 @@ import { haptic } from '../../lib/haptics';
 
 const SWIPE_AT = 110;
 
+type Section = 'discover' | 'requests';
+
 export default function People() {
   const { colors } = useTheme();
   const tabSpace = useTabBarSpace(8);
+  // People has two sections: Discover (swipe cards) and Requests (call requests sent to me).
+  // A push notification or link can open Requests with ?section=requests.
+  const params = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<Section>(params.section === 'requests' ? 'requests' : 'discover');
+  const [lastParam, setLastParam] = useState(params.section);
+  if (params.section !== lastParam) {
+    setLastParam(params.section);
+    if (params.section === 'requests' || params.section === 'discover') setSection(params.section);
+  }
+  const requests = useCallRequests();
   const { profile: me } = useAuth();
   const { credits, openSheet } = useCredits();
   const [people, setPeople] = useState<Profile[]>([]);
@@ -120,15 +133,44 @@ export default function People() {
   const reqOpacity = x.interpolate({ inputRange: [0, SWIPE_AT], outputRange: [0, 1], extrapolate: 'clamp' });
   const passOpacity = x.interpolate({ inputRange: [-SWIPE_AT, 0], outputRange: [1, 0], extrapolate: 'clamp' });
 
-  return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: tabSpace - 8 }}>
-      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14, flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+  const header = (
+    <View style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <T variant="title">Ready to talk</T>
-          <T muted>Swipe right to send a call request</T>
+          <T variant="title">People</T>
+          {section === 'discover' ? <T muted>Swipe right to send a call request</T> : null}
         </View>
         <CreditsPill seconds={credits?.total_seconds} onPress={() => openSheet()} />
       </View>
+      <Segmented
+        value={section}
+        onChange={setSection}
+        options={[
+          { key: 'discover', label: 'Discover' },
+          { key: 'requests', label: requests.list.length ? `Requests · ${requests.list.length}` : 'Requests' },
+        ]}
+      />
+    </View>
+  );
+
+  if (section === 'requests') {
+    return (
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
+        <CallRequestsList
+          list={requests.list}
+          loading={requests.loading}
+          reload={requests.reload}
+          header={header}
+          bottomSpace={tabSpace + 12}
+          onDiscover={() => setSection('discover')}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: tabSpace - 8 }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 }}>{header}</View>
 
       {!me?.open_to_calls ? (
         <View style={{ marginHorizontal: 20, marginBottom: 10, padding: 12, borderRadius: 14, backgroundColor: colors.noticeBg }}>

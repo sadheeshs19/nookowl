@@ -68,7 +68,7 @@ export function CallWatcher() {
     } else if (data?.type === 'report') {
       router.push('/admin');
     } else if (data?.type === 'request') {
-      router.navigate('/(tabs)/requests');
+      router.navigate({ pathname: '/(tabs)/people', params: { section: 'requests' } });
     } else if (data?.type === 'call' && data.callId) {
       getCall(data.callId)
         .then((c) => {
