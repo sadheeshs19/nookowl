@@ -10,19 +10,39 @@ const GAP = 10;
 export const USE_ISLAND = true;
 
 /**
+ * Dock the island to the bottom edge as a full-width bar (true), or float it
+ * above the bottom as a rounded pill (false). Colours stay the same either way.
+ */
+export const DOCKED = true;
+
+/** Height of the docked bar, not counting the phone's bottom safe area. */
+const DOCKED_HEIGHT = 60;
+
+/**
  * Bottom space a tab screen must leave so its content can scroll clear of the island.
- * On Android (standard tab bar) it's just the screen's normal padding.
+ * When the bar is docked it takes its own space, so it's just the screen's normal padding.
  */
 export function useTabBarSpace(normal = 0) {
   const insets = useSafeAreaInsets();
-  return USE_ISLAND ? ISLAND_HEIGHT + GAP + Math.max(insets.bottom, GAP) + 8 : normal;
+  return USE_ISLAND && !DOCKED ? ISLAND_HEIGHT + GAP + Math.max(insets.bottom, GAP) + 8 : normal;
 }
 
-/** Style for the floating, rounded tab bar. */
+/** Style for the tab bar: docked to the bottom, or the floating rounded island. */
 export function useIslandStyle() {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   if (!USE_ISLAND) return { backgroundColor: colors.bg, borderTopColor: colors.border };
+  if (DOCKED) {
+    return {
+      height: DOCKED_HEIGHT + insets.bottom,
+      paddingTop: 8,
+      paddingBottom: Math.max(insets.bottom, 8),
+      borderTopWidth: 0,
+      backgroundColor: colors.bar,
+      elevation: 0,
+      shadowOpacity: 0,
+    };
+  }
   return {
     position: 'absolute' as const,
     left: 16,
