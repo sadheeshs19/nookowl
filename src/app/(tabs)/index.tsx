@@ -7,6 +7,7 @@ import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
+import { BookShelfStrip, SHELF_STRIP_H } from '../../components/BookShelfStrip';
 import { GlassTopBackground, useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
@@ -25,7 +26,7 @@ export default function Topics() {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(20);
   // Height of the logo bar; the list scrolls underneath it.
-  const barHeight = insets.top + 52;
+  const barHeight = insets.top + 52 + SHELF_STRIP_H;
 
   // What the glass logo bar blurs on Android.
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
@@ -242,6 +243,10 @@ export default function Topics() {
       >
         <GlassTopBackground blurTarget={blurTarget} />
         <NestLogo color={colors.text} />
+        {/* A row of books from the owl's library, along the bottom of the bar. */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+          <BookShelfStrip />
+        </View>
       </View>
     </SafeAreaView>
   );
