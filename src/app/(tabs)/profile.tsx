@@ -254,10 +254,12 @@ export default function ProfileScreen() {
         >
           <Icon name="phone" size={22} color={colors.accentText} />
           <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">{hasPass ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
-            <T variant="small" muted>{hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}</T>
+            <T variant="label">{hasPass || hasPlus ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
+            <T variant="small" muted>
+              {hasPlus ? 'Included with Owl Plus' : hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}
+            </T>
           </View>
-          {hasPass ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
+          {hasPass || hasPlus ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
         </Pressable>
 
         <Pressable
@@ -269,7 +271,7 @@ export default function ProfileScreen() {
           <OwlPlusMark size={30} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{hasPlus ? 'Owl Plus is on' : 'Get Owl Plus'}</T>
-            <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'See who visited, incognito, age filter, no ads'}</T>
+            <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'Unlimited calls, see who visited, incognito and more'}</T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>

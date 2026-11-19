@@ -8,6 +8,7 @@ import type { Credits } from '../lib/types';
 import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './icons';
+import { OwlPlusMark } from './OwlPlusMark';
 import { Button, T } from './ui';
 
 export function CreditsSheet({
@@ -115,6 +116,21 @@ export function CreditsSheet({
           <View style={{ flex: 1 }}>
             <T variant="label">Invite 3 friends</T>
             <T variant="small" muted>Get 3 days of free, unlimited calls</T>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.muted} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            onClose();
+            router.push('/owl-plus');
+          }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.surface }}
+        >
+          <OwlPlusMark size={30} />
+          <View style={{ flex: 1 }}>
+            <T variant="label">Get Owl Plus</T>
+            <T variant="small" muted>Unlimited calls, every day</T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
