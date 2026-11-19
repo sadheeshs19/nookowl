@@ -260,20 +260,41 @@ export default function ProfileScreen() {
         </View>
 
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => openSheet()}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
-        >
-          <Icon name="phone" size={22} color={colors.accentText} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">{hasPass || hasPlus ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
-            <T variant="small" muted>
-              {hasPlus ? 'Included with Nooks Plus' : hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}
-            </T>
-          </View>
-          {hasPass || hasPlus ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
-        </Pressable>
+        {/* Call minutes and inviting friends (the way to get free calls), in one card */}
+        <View style={{ borderRadius: 20, backgroundColor: colors.card, overflow: 'hidden' }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openSheet()}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, opacity: pressed ? 0.7 : 1 })}
+          >
+            <Icon name="phone" size={22} color={colors.accentText} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T variant="label">{hasPass || hasPlus ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
+              <T variant="small" muted>
+                {hasPlus ? 'Included with Nooks Plus' : hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}
+              </T>
+            </View>
+            {hasPass || hasPlus ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
+          </Pressable>
+          <View style={{ height: 0.5, marginLeft: 50, backgroundColor: colors.border }} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Invite friends and get free calls"
+            onPress={() => router.push('/invite')}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, opacity: pressed ? 0.7 : 1 })}
+          >
+            <Icon name="people" size={22} color={colors.accentText} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T variant="label">Invite friends</T>
+              <T variant="small" muted>
+                {invite
+                  ? `${invite.friends_joined % invite.friends_per_pass} of ${invite.friends_per_pass} joined · get ${invite.pass_days} days of free calls`
+                  : 'Invite 3 friends, get 3 days of free calls'}
+              </T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Pressable>
+        </View>
 
         <Pressable
           accessibilityRole="button"
@@ -285,24 +306,6 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}</T>
             <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'Unlimited calls, see who visited, incognito and more'}</T>
-          </View>
-          <Icon name="chevronRight" size={18} color={colors.muted} />
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Invite friends and get free calls"
-          onPress={() => router.push('/invite')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
-        >
-          <Icon name="people" size={24} color={colors.accentText} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">Invite friends</T>
-            <T variant="small" muted>
-              {invite
-                ? `${invite.friends_joined % invite.friends_per_pass} of ${invite.friends_per_pass} joined · get ${invite.pass_days} days of free calls`
-                : 'Invite 3 friends, get 3 days of free calls'}
-            </T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
