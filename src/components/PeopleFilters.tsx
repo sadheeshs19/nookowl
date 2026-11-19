@@ -85,9 +85,10 @@ export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) 
     if (f.language && !p.languages.includes(f.language)) return false;
     if (f.gender && p.gender !== f.gender) return false;
     if (range) {
-      if (p.show_age === false || !p.birth_year) return false;
-      const age = year - p.birth_year;
-      if (age < range.min || age > range.max) return false;
+      // The People list sends `age` only when the person shows it; profiles loaded
+      // elsewhere carry birth_year instead.
+      const age = p.show_age === false ? null : (p.age ?? (p.birth_year ? year - p.birth_year : null));
+      if (age == null || age < range.min || age > range.max) return false;
     }
     return true;
   });

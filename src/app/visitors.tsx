@@ -7,6 +7,8 @@ import { GenderAge } from '../components/GenderAge';
 import { Icon } from '../components/icons';
 import { RowSkeletons } from '../components/Skeleton';
 import { Avatar, Button, Empty, T } from '../components/ui';
+import { useCredits } from '../lib/credits';
+import { OwlPlusMark } from '../components/OwlPlusMark';
 import { listProfileVisitors, VISITORS_SEEN_KEY, type ProfileVisitor } from '../lib/api';
 import { timeAgo } from '../lib/format';
 import { useTheme } from '../theme/ThemeProvider';
@@ -15,6 +17,7 @@ import { useTheme } from '../theme/ThemeProvider';
 /** People who looked at my profile in the last 30 days. */
 export default function Visitors() {
   const { colors } = useTheme();
+  const { hasPass } = useCredits();
   const [list, setList] = useState<ProfileVisitor[]>([]);
   const [seenAt, setSeenAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,7 +54,7 @@ export default function Visitors() {
       </View>
       <FlatList
         data={list}
-        keyExtractor={(v) => v.viewer_id}
+        keyExtractor={(v, i) => v.viewer_id ?? `hidden-${i}`}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -65,18 +68,59 @@ export default function Visitors() {
           />
         }
         ListHeaderComponent={
-          <T variant="small" muted style={{ marginBottom: 8 }}>
-            People who looked at your profile in the last 30 days. You show up on other people’s lists when you open their profile.
-          </T>
+          <View style={{ gap: 12, marginBottom: 8 }}>
+            <T variant="small" muted>
+              People who looked at your profile in the last 30 days. You show up on other people’s lists when you open their
+              profile, unless you’re in Incognito.
+            </T>
+            {!hasPass && list.length ? (
+              <View style={{ gap: 10, padding: 16, borderRadius: 18, backgroundColor: colors.noticeBg }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <OwlPlusMark size={28} />
+                  <T variant="label" style={{ flex: 1, color: colors.noticeFg }}>
+                    {list.length === 1 ? 'Someone looked at your profile' : `${list.length} people looked at your profile`}
+                  </T>
+                </View>
+                <T variant="small" style={{ color: colors.noticeFg }}>
+                  See who they are with Owl Plus. Invite 3 friends to get 3 days free.
+                </T>
+                <Button title="See who visited" onPress={() => router.push('/invite')} />
+              </View>
+            ) : null}
+          </View>
         }
         contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 8 }}
         renderItem={({ item }) => {
           const isNew = !seenAt || item.visited_at > seenAt;
+          if (!item.viewer_id) {
+            // Without Owl Plus: when, but not who.
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Someone visited ${timeAgo(item.visited_at)}. Get Owl Plus to see who.`}
+                onPress={() => router.push('/invite')}
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16,
+                  backgroundColor: isNew ? colors.noticeBg : colors.card, borderWidth: 0.5, borderColor: colors.border,
+                }}
+              >
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="lock" size={18} color={colors.muted} />
+                </View>
+                <View style={{ flex: 1, gap: 6 }}>
+                  <View style={{ width: 110, height: 12, borderRadius: 6, backgroundColor: colors.fill }} />
+                  <T variant="small" muted>Visited {timeAgo(item.visited_at)}</T>
+                </View>
+                <OwlPlusMark size={22} />
+              </Pressable>
+            );
+          }
+          const viewerId = item.viewer_id;
           return (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${item.username}${isNew ? ', new' : ''}, visited ${timeAgo(item.visited_at)}`}
-              onPress={() => router.push({ pathname: '/user/[id]', params: { id: item.viewer_id } })}
+              onPress={() => router.push({ pathname: '/user/[id]', params: { id: viewerId } })}
               style={({ pressed }) => ({
                 flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16,
                 backgroundColor: isNew ? colors.noticeBg : colors.card, borderWidth: 0.5, borderColor: colors.border,

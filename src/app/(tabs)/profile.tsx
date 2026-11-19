@@ -10,7 +10,7 @@ import { GenderAge } from '../../components/GenderAge';
 import { OwlPlusMark } from '../../components/OwlPlusMark';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, Segmented, T, Toggle } from '../../components/ui';
-import { deleteTopic, getFeed, isAdmin, listProfileVisitors, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
+import { deleteTopic, getFeed, isAdmin, listProfileVisitors, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
@@ -57,6 +57,24 @@ export default function ProfileScreen() {
       loadVisitors();
     }, [load, loadVisitors]),
   );
+
+  // Incognito is Owl Plus only; it switches off by itself when Owl Plus ends.
+  const [incognitoOn, setIncognitoOn] = useState(!!profile?.incognito);
+  const incognito = hasPass && incognitoOn;
+  const toggleIncognito = async (v: boolean) => {
+    if (!hasPass) {
+      router.push('/invite');
+      return;
+    }
+    setIncognitoOn(v);
+    try {
+      await setIncognito(v);
+      await refreshProfile();
+    } catch (e) {
+      setIncognitoOn(!v);
+      Alert.alert('Could not update', e instanceof Error ? e.message : '');
+    }
+  };
 
   const toggleOpen = async (v: boolean) => {
     setOpen(v);
@@ -272,7 +290,7 @@ export default function ProfileScreen() {
             <T variant="small" muted>
               {visitors
                 ? visitors.total
-                  ? `${visitors.total} in the last 30 days`
+                  ? `${visitors.total} in the last 30 days${hasPass ? '' : ' · see who with Owl Plus'}`
                   : 'No visitors yet'
                 : 'See who looked at your profile'}
             </T>
@@ -284,6 +302,24 @@ export default function ProfileScreen() {
           ) : null}
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
+
+        <View style={{ gap: 8, padding: 16, borderRadius: 20, backgroundColor: colors.card }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon name="eye" size={22} color={colors.accentText} />
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <T variant="label">Incognito</T>
+              <OwlPlusMark size={20} />
+            </View>
+            <Toggle accessibilityLabel="Incognito" value={incognito} onValueChange={toggleIncognito} />
+          </View>
+          <T variant="small" muted>
+            {incognito
+              ? 'You’re hidden from People and your profile visits don’t show. You can still message people and send call requests.'
+              : hasPass
+                ? 'Hide from People and browse profiles without showing up in their visitors. You can still message and send call requests.'
+                : 'Hide from People and browse profiles without being seen. Owl Plus: invite 3 friends to get 3 days free.'}
+          </T>
+        </View>
 
         <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

@@ -90,6 +90,12 @@ export async function setOpenToCalls(open: boolean) {
   check(await supabase.from('profiles').update({ open_to_calls: open }).eq('id', id));
 }
 
+/** Owl Plus incognito: hidden from People, visits not recorded. Only works while Owl Plus is active. */
+export async function setIncognito(on: boolean) {
+  const id = await me();
+  check(await supabase.from('profiles').update({ incognito: on }).eq('id', id));
+}
+
 export async function isUsernameTaken(username: string, exceptId?: string) {
   const rows = check(
     await supabase.from('profiles').select('id').ilike('username', username).limit(1),
@@ -490,9 +496,10 @@ export async function deleteTopicNote(id: string) {
 }
 
 // ---------------------------------------------------------------- profile visitors
+/** Without Owl Plus, viewer_id, username, avatar_path and gender are null: you see when, not who. */
 export type ProfileVisitor = {
-  viewer_id: string;
-  username: string;
+  viewer_id: string | null;
+  username: string | null;
   avatar_path: string | null;
   gender: import('./gender').Gender | null;
   visited_at: string;
