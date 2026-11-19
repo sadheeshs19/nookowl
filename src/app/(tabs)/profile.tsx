@@ -246,6 +246,19 @@ export default function ProfileScreen() {
           <Toggle accessibilityLabel="Open to calls" value={open} onValueChange={toggleOpen} />
         </View>
 
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {[
+            ['Topics', topics.length],
+            ['Likes', likes],
+            ['Comments', comments],
+          ].map(([label, n]) => (
+            <View key={label} style={{ flex: 1, padding: 12, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', gap: 2 }}>
+              <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.text }}>{n}</Text>
+              <T variant="small" muted>{label}</T>
+            </View>
+          ))}
+        </View>
+
 
         <Pressable
           accessibilityRole="button"
@@ -351,18 +364,6 @@ export default function ProfileScreen() {
           />
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {[
-            ['Topics', topics.length],
-            ['Likes', likes],
-            ['Comments', comments],
-          ].map(([label, n]) => (
-            <View key={label} style={{ flex: 1, padding: 12, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', gap: 2 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.text }}>{n}</Text>
-              <T variant="small" muted>{label}</T>
-            </View>
-          ))}
-        </View>
 
         <T variant="caps" muted>Your topics</T>
         {topics.length === 0 ? (
