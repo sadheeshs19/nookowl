@@ -87,6 +87,19 @@ npx expo start --dev-client
 
 To test calls you need two accounts on two phones (or a phone and an emulator).
 
+### 7. Owl Plus subscriptions (RevenueCat)
+
+Owl Plus (see who visited, incognito, age filter, no ads) is sold as a monthly and a yearly subscription through Google Play and the App Store, managed by [RevenueCat](https://www.revenuecat.com). Until it's set up, the Owl Plus screen says "coming soon".
+
+1. **Stores.** Play Console: set up a payments profile, then Monetize → Subscriptions → create `owl_plus` with two base plans, `monthly` and `yearly`. App Store Connect: sign the Paid Apps agreement (banking and tax), then create a subscription group "Owl Plus" with `owl_plus_monthly` and `owl_plus_yearly`.
+2. **RevenueCat.** Create a project with the Android app (`com.nooksowl.app`, upload a Play service account key) and the iOS app (App Store Connect API key). Add the products, an entitlement called **`plus`** containing them, and a default offering with **Monthly** and **Annual** packages.
+3. **App keys.** Put the public SDK keys in `.env` and the EAS environment as `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` and `EXPO_PUBLIC_REVENUECAT_IOS_KEY`.
+4. **Server.** `supabase secrets set REVENUECAT_SECRET_KEY=sk_... REVENUECAT_WEBHOOK_AUTH=<long random string>` and `supabase functions deploy owl-plus --no-verify-jwt`.
+5. **Webhook.** RevenueCat → Integrations → Webhooks: URL `https://<project>.supabase.co/functions/v1/owl-plus`, Authorization header = the same `REVENUECAT_WEBHOOK_AUTH` value.
+6. Rebuild the app (the subscription SDK is native). App user IDs are Supabase user IDs, so Owl Plus follows the account across phones.
+
+To give someone Owl Plus by hand (testing, support): `update credits set plus_until = now() + interval '30 days' where user_id = '<id>';`
+
 ## Store review essentials
 
 - **Delete account**: Profile → Delete account. Deploy the function: `npx supabase functions deploy delete-account` (Verify JWT off; it checks the login itself).

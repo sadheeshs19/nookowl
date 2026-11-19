@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { CreditsSheet } from '../components/CreditsSheet';
 import { getCredits, getMyInvite, getOwlPlus } from './api';
 import { useAuth } from './auth';
+import { setupPurchases } from './purchases';
 import type { Credits, Invite } from './types';
 
 type CreditsState = {
@@ -19,6 +20,8 @@ type CreditsState = {
   hasPass: boolean;
   /** Owl Plus, the premium tier: age filter, profile visitors, incognito and no ads. */
   hasPlus: boolean;
+  /** When Owl Plus renews or ends, if it's on. */
+  plusUntil: string | null;
 };
 
 const CreditsContext = createContext<CreditsState>({
@@ -30,6 +33,7 @@ const CreditsContext = createContext<CreditsState>({
   refreshInvite: async () => {},
   hasPass: false,
   hasPlus: false,
+  plusUntil: null,
 });
 
 export const MIN_SECONDS_TO_CALL = 60;
@@ -40,6 +44,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
   const [sheet, setSheet] = useState<{ open: boolean; reason?: string }>({ open: false });
   const [invite, setInvite] = useState<Invite | null>(null);
   const [hasPass, setHasPass] = useState(false);
+  const [plusUntil, setPlusUntil] = useState<string | null>(null);
   const [hasPlus, setHasPlus] = useState(false);
   const signedIn = !!session && !!profile;
 
@@ -76,6 +81,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     }
     try {
       const plus = await getOwlPlus();
+      setPlusUntil(plus);
       setHasPlus(!!plus && new Date(plus).getTime() > Date.now());
     } catch {
       // Older database without Owl Plus: no premium.
@@ -91,6 +97,12 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [refreshInvite]);
 
+  // Link subscriptions to this account (RevenueCat), so Owl Plus follows the login.
+  const userId = signedIn ? session!.user.id : null;
+  useEffect(() => {
+    setupPurchases(userId).catch(() => {});
+  }, [userId]);
+
   const openSheet = useCallback((reason?: string) => setSheet({ open: true, reason }), []);
 
   const ensureCanCall = useCallback(async () => {
@@ -103,7 +115,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
   }, [credits, openSheet, refresh]);
 
   return (
-    <CreditsContext.Provider value={{ credits, refresh, openSheet, ensureCanCall, invite, refreshInvite, hasPass, hasPlus }}>
+    <CreditsContext.Provider value={{ credits, refresh, openSheet, ensureCanCall, invite, refreshInvite, hasPass, hasPlus, plusUntil }}>
       {children}
       {signedIn ? (
         <CreditsSheet

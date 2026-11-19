@@ -262,6 +262,20 @@ export default function ProfileScreen() {
 
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={hasPlus ? 'Owl Plus is on' : 'Get Owl Plus'}
+          onPress={() => router.push('/owl-plus')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
+        >
+          <OwlPlusMark size={30} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="label">{hasPlus ? 'Owl Plus is on' : 'Get Owl Plus'}</T>
+            <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'See who visited, incognito, age filter, no ads'}</T>
+          </View>
+          <Icon name="chevronRight" size={18} color={colors.muted} />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Invite friends and get free calls"
           onPress={() => router.push('/invite')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}

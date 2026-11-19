@@ -33,6 +33,7 @@
     "react-native-agora": "^4.6.4",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-google-mobile-ads": "^17.4.0",
+    "react-native-purchases": "^11.0.4",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.10.1",
     "react-native-screens": "~4.30.0",

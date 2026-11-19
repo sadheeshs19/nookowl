@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/icons';
 import { OwlPlusMark } from '../components/OwlPlusMark';
 import { Button, T } from '../components/ui';
 import { useCredits } from '../lib/credits';
+import { haptic } from '../lib/haptics';
+import { buyPlan, getPlusPlans, manageSubscription, PURCHASES_AVAILABLE, restorePlus, type PlusPlan } from '../lib/purchases';
 import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -18,7 +21,55 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
 /** What Owl Plus, the premium tier, includes. */
 export default function OwlPlus() {
   const { colors } = useTheme();
-  const { hasPlus } = useCredits();
+  const { hasPlus, plusUntil, refreshInvite } = useCredits();
+  const [plans, setPlans] = useState<PlusPlan[] | null>(null);
+  const [chosen, setChosen] = useState<PlusPlan | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const loadPlans = useCallback(async () => {
+    setPlans(null);
+    try {
+      const list = await getPlusPlans();
+      setPlans(list);
+      // Yearly is listed first and picked by default.
+      setChosen(list[0] ?? null);
+    } catch {
+      setPlans([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (PURCHASES_AVAILABLE && !hasPlus) loadPlans();
+  }, [hasPlus, loadPlans]);
+
+  const buy = async () => {
+    if (!chosen) return;
+    setBusy(true);
+    try {
+      if (await buyPlan(chosen)) {
+        await refreshInvite();
+        haptic.success();
+        Alert.alert('Welcome to Owl Plus', 'Everything is unlocked. Thanks for supporting Nooks Owl!');
+      }
+    } catch (e) {
+      Alert.alert('Could not complete the purchase', e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restore = async () => {
+    setBusy(true);
+    try {
+      await restorePlus();
+      await refreshInvite();
+    } catch (e) {
+      Alert.alert('Could not restore', e instanceof Error ? e.message : 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -48,15 +99,105 @@ export default function OwlPlus() {
           ))}
         </View>
 
-        {hasPlus ? null : (
+        {hasPlus ? (
+          <View style={{ gap: 12 }}>
+            {plusUntil ? (
+              <T muted style={{ textAlign: 'center' }}>
+                {plusUntil.startsWith('9999') ? 'Yours for good.' : `Renews or ends on ${formatDate(plusUntil)}.`}
+              </T>
+            ) : null}
+            <Button kind="secondary" title="Manage subscription" onPress={manageSubscription} />
+          </View>
+        ) : !PURCHASES_AVAILABLE ? (
           <View style={{ gap: 12 }}>
             <View style={{ padding: 16, borderRadius: 18, backgroundColor: colors.noticeBg }}>
-              <T style={{ color: colors.noticeFg, textAlign: 'center' }}>Owl Plus is coming soon.</T>
+              <T style={{ color: colors.noticeFg, textAlign: 'center' }}>Owl Plus is coming soon. Update the app to get it when it’s ready.</T>
             </View>
             <Button kind="secondary" title="Invite friends for free calls" onPress={() => router.push('/invite')} />
+          </View>
+        ) : plans === null ? (
+          <ActivityIndicator color={colors.accent} />
+        ) : plans.length === 0 ? (
+          <View style={{ gap: 12 }}>
+            <T muted style={{ textAlign: 'center' }}>Owl Plus isn’t available right now. Please try again later.</T>
+            <Button kind="secondary" title="Try again" onPress={loadPlans} />
+          </View>
+        ) : (
+          <View style={{ gap: 12 }}>
+            {plans.map((plan) => {
+              const selected = chosen?.kind === plan.kind;
+              const saving = plan.kind === 'yearly' ? yearlySaving(plans) : null;
+              return (
+                <Pressable
+                  key={plan.kind}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`${plan.kind === 'yearly' ? 'Yearly' : 'Monthly'}, ${plan.price}${saving ? `, save ${saving}%` : ''}`}
+                  onPress={() => setChosen(plan)}
+                  style={{
+                    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18,
+                    backgroundColor: colors.card, borderWidth: selected ? 2 : 0.5, borderColor: selected ? colors.accent : colors.border,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: selected ? colors.accent : colors.border2,
+                      alignItems: 'center', justifyContent: 'center',
+                    }}
+                  >
+                    {selected ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent }} /> : null}
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <T variant="label">{plan.kind === 'yearly' ? 'Yearly' : 'Monthly'}</T>
+                      {saving ? (
+                        <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.accent }}>
+                          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: colors.onAccent }}>Save {saving}%</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    {plan.perMonth && plan.kind === 'yearly' ? <T variant="small" muted>{plan.perMonth} a month</T> : null}
+                  </View>
+                  <T variant="label">
+                    {plan.price}
+                    <T variant="small" muted>{plan.kind === 'yearly' ? ' / year' : ' / month'}</T>
+                  </T>
+                </Pressable>
+              );
+            })}
+            <Button title="Get Owl Plus" onPress={buy} loading={busy} disabled={!chosen} />
+            <T variant="small" muted style={{ textAlign: 'center' }}>
+              {chosen
+                ? `${chosen.price} every ${chosen.kind === 'yearly' ? 'year' : 'month'} until you cancel. Renews automatically; cancel any time in ${Platform.OS === 'ios' ? 'the App Store' : 'Google Play'} at least 24 hours before it renews.`
+                : ''}
+            </T>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20 }}>
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={restore}>
+                <T variant="small" style={{ color: colors.accentText }}>Restore purchases</T>
+              </Pressable>
+              <Pressable accessibilityRole="link" hitSlop={8} onPress={() => Linking.openURL('https://nooksowl.com/terms')}>
+                <T variant="small" style={{ color: colors.accentText }}>Terms</T>
+              </Pressable>
+              <Pressable accessibilityRole="link" hitSlop={8} onPress={() => Linking.openURL('https://nooksowl.com/privacy')}>
+                <T variant="small" style={{ color: colors.accentText }}>Privacy</T>
+              </Pressable>
+            </View>
           </View>
         )}
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+/** How much cheaper a year is than 12 months, as a whole percentage (null if not cheaper). */
+function yearlySaving(plans: PlusPlan[]) {
+  const yearly = plans.find((p) => p.kind === 'yearly')?.pkg.product.price;
+  const monthly = plans.find((p) => p.kind === 'monthly')?.pkg.product.price;
+  if (!yearly || !monthly) return null;
+  const pct = Math.round((1 - yearly / (monthly * 12)) * 100);
+  return pct > 0 ? pct : null;
+}
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
