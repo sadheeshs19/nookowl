@@ -21,6 +21,7 @@ import {
   TUFT_RIGHT,
   WORD_CENTER_X,
 } from './brandPaths';
+import { OWL } from '../theme/owl';
 import { useTheme } from '../theme/ThemeProvider';
 
 const STAGE = 240;
@@ -28,15 +29,15 @@ const SCALE = STAGE / 200;
 /** At the start the word "nooks" is centred; the owl is centred at the end. */
 const WORD_SHIFT = -(WORD_CENTER_X - 100) * SCALE;
 
-function OwlEyes({ ink = '#16181D', pupils = true }: { ink?: string; pupils?: boolean }) {
+function OwlEyes({ ink = OWL.ink, pupils = true }: { ink?: string; pupils?: boolean }) {
   return (
     <>
-      <Circle cx={82} cy={84} r={16} fill="#FFFFFF" stroke={ink} strokeWidth={5} />
-      <Circle cx={118} cy={84} r={16} fill="#FFFFFF" stroke={ink} strokeWidth={5} />
+      <Circle cx={82} cy={84} r={16} fill={OWL.eyeWhite} stroke={ink} strokeWidth={5} />
+      <Circle cx={118} cy={84} r={16} fill={OWL.eyeWhite} stroke={ink} strokeWidth={5} />
       {pupils ? (
         <>
-          <Circle cx={84} cy={86} r={6.5} fill="#16181D" />
-          <Circle cx={120} cy={86} r={6.5} fill="#16181D" />
+          <Circle cx={84} cy={86} r={6.5} fill={OWL.ink} />
+          <Circle cx={120} cy={86} r={6.5} fill={OWL.ink} />
           <Circle cx={86} cy={83} r={2} fill="#FFFFFF" />
           <Circle cx={122} cy={83} r={2} fill="#FFFFFF" />
         </>
@@ -45,30 +46,33 @@ function OwlEyes({ ink = '#16181D', pupils = true }: { ink?: string; pupils?: bo
   );
 }
 
-/** The owl in its nest, drawn on a 200x200 grid. Its eyes are the two "o"s of "nooks". */
+/**
+ * The Nooks owl in its nest (the app icon's owl), drawn on a 200x200 grid. Its eyes are
+ * the two "o"s of "nooks", which is why they look like round glasses.
+ */
 export function OwlBody({ size = 200, withEyes = true }: { size?: number; withEyes?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200">
       {/* ear tufts */}
-      <Path d="M60 66 L66 34 L86 58Z" fill="#9A3412" />
-      <Path d="M140 66 L134 34 L114 58Z" fill="#9A3412" />
+      <Path d="M60 66 L64 32 L88 58Z" fill={OWL.ear} stroke={OWL.outline} strokeWidth={2} strokeLinejoin="round" />
+      <Path d="M140 66 L136 32 L112 58Z" fill={OWL.ear} stroke={OWL.outline} strokeWidth={2} strokeLinejoin="round" />
       {/* body */}
-      <Ellipse cx={100} cy={104} rx={50} ry={54} fill="#C2410C" />
-      <Ellipse cx={100} cy={124} rx={30} ry={30} fill="#FDEBE2" />
-      <Path d="M88 118 q4 4 8 0 M104 118 q4 4 8 0 M94 130 q4 4 8 0 M84 132 q3 3 6 0 M110 132 q3 3 6 0" stroke="#E7B9A0" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+      <Ellipse cx={100} cy={104} rx={50} ry={54} fill={OWL.body} stroke={OWL.outline} strokeWidth={2} />
+      <Ellipse cx={100} cy={126} rx={32} ry={30} fill={OWL.belly} />
+      <Path d="M88 120 q4 4 8 0 M104 120 q4 4 8 0 M95 132 q4 4 8 0" stroke={OWL.wing} strokeWidth={2.6} fill="none" strokeLinecap="round" />
       {/* wings */}
-      <Path d="M52 100 Q44 130 64 146 Q60 120 66 104Z" fill="#9A3412" />
-      <Path d="M148 100 Q156 130 136 146 Q140 120 134 104Z" fill="#9A3412" />
+      <Path d="M52 100 Q44 130 64 146 Q60 120 66 104Z" fill={OWL.wing} />
+      <Path d="M148 100 Q156 130 136 146 Q140 120 134 104Z" fill={OWL.wing} />
       {withEyes ? <OwlEyes /> : null}
       {/* beak */}
-      <Path d={BEAK} fill="#F59E0B" />
+      <Path d={BEAK} fill={OWL.beak} />
       {/* nest, drawn last so the owl sits inside it */}
-      <Path d="M30 136 Q100 156 170 136 Q168 184 100 190 Q32 184 30 136Z" fill="#8B5A2B" />
-      <Path d="M30 136 Q100 156 170 136" stroke="#A86B35" strokeWidth={7} fill="none" strokeLinecap="round" />
-      <Path d="M38 156 Q100 176 162 156 M46 172 Q100 188 154 172" stroke="#6F4521" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <Path d="M30 136 Q100 156 170 136 Q168 184 100 190 Q32 184 30 136Z" fill={OWL.nest} />
+      <Path d="M30 136 Q100 156 170 136" stroke={OWL.nestLight} strokeWidth={7} fill="none" strokeLinecap="round" />
+      <Path d="M38 156 Q100 176 162 156 M46 172 Q100 188 154 172" stroke={OWL.nestDark} strokeWidth={3} fill="none" strokeLinecap="round" />
       <Path
         d="M24 132 L42 140 M176 132 L158 140 M52 146 L70 160 M148 146 L130 160 M84 150 L96 170 M116 150 L104 170"
-        stroke="#6F4521"
+        stroke={OWL.nestDark}
         strokeWidth={3}
         strokeLinecap="round"
       />

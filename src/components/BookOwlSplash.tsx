@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { fonts } from '../theme/colors';
+import { OWL } from '../theme/owl';
 import { useTheme } from '../theme/ThemeProvider';
 
 /*
@@ -174,35 +175,37 @@ export function BookOwlSplash({ onDone }: { onDone: () => void }) {
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 262 * u, overflow: 'hidden' }} pointerEvents="none">
           <Animated.View style={[{ width: size, height: size }, owlStyle]}>
             <Svg width={size} height={size} viewBox="0 0 300 300" style={StyleSheet.absoluteFill}>
-              <Path d="M112 158 L118 128 L136 150Z M188 158 L182 128 L164 150Z" fill="#7C2D12" />
-              <Ellipse cx={150} cy={190} rx={50} ry={52} fill="#9A3412" />
-              <Ellipse cx={150} cy={212} rx={30} ry={30} fill="#FDEBE2" />
-              <Path d="M138 205 q4 4 8 0 M154 205 q4 4 8 0 M145 218 q4 4 8 0" stroke="#E7B9A0" strokeWidth={2.4} fill="none" strokeLinecap="round" />
-              <Circle cx={130} cy={180} r={15} fill="#FFF7ED" />
-              <Circle cx={170} cy={180} r={15} fill="#FFF7ED" />
+              <Path d="M112 158 L116 124 L138 150Z M188 158 L184 124 L162 150Z" fill={OWL.ear} stroke={OWL.outline} strokeWidth={2} strokeLinejoin="round" />
+              <Ellipse cx={150} cy={190} rx={50} ry={52} fill={OWL.body} stroke={OWL.outline} strokeWidth={2} />
+              <Path d="M102 186 Q94 214 112 232 Q108 206 114 190Z M198 186 Q206 214 188 232 Q192 206 186 190Z" fill={OWL.wing} />
+              <Ellipse cx={150} cy={214} rx={32} ry={30} fill={OWL.belly} />
+              <Path d="M138 207 q4 4 8 0 M154 207 q4 4 8 0 M145 220 q4 4 8 0" stroke={OWL.wing} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+              <Circle cx={130} cy={180} r={15} fill={OWL.eyeWhite} />
+              <Circle cx={170} cy={180} r={15} fill={OWL.eyeWhite} />
             </Svg>
             {/* pupils (they blink) */}
             <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: ['50%', '60.5%', 0] }, pupilStyle]}>
               <Svg width={size} height={size} viewBox="0 0 300 300">
-                <Circle cx={132} cy={182} r={7} fill="#1F1308" />
-                <Circle cx={168} cy={182} r={7} fill="#1F1308" />
+                <Circle cx={132} cy={182} r={7} fill={OWL.ink} />
+                <Circle cx={168} cy={182} r={7} fill={OWL.ink} />
                 <Circle cx={134.5} cy={179} r={2.2} fill="#FFFFFF" />
                 <Circle cx={170.5} cy={179} r={2.2} fill="#FFFFFF" />
               </Svg>
             </Animated.View>
             {/* glasses, beak and the open book */}
             <Svg width={size} height={size} viewBox="0 0 300 300" style={StyleSheet.absoluteFill}>
-              <Circle cx={130} cy={180} r={18} fill="#BFE3F5" fillOpacity={0.18} stroke="#1F2937" strokeWidth={4.5} />
-              <Circle cx={170} cy={180} r={18} fill="#BFE3F5" fillOpacity={0.18} stroke="#1F2937" strokeWidth={4.5} />
-              <Path d="M148 178 q2 -4 4 0" stroke="#1F2937" strokeWidth={4} fill="none" strokeLinecap="round" />
-              <Path d="M112 176 l-10 -4 M188 176 l10 -4" stroke="#1F2937" strokeWidth={4} strokeLinecap="round" />
+              {/* thick round glasses, like the app icon */}
+              <Circle cx={130} cy={180} r={17} fill="#BFE3F5" fillOpacity={0.12} stroke={OWL.ink} strokeWidth={6.5} />
+              <Circle cx={170} cy={180} r={17} fill="#BFE3F5" fillOpacity={0.12} stroke={OWL.ink} strokeWidth={6.5} />
+              <Path d="M147 178 q3 -4 6 0" stroke={OWL.ink} strokeWidth={4.5} fill="none" strokeLinecap="round" />
+              <Path d="M113 176 l-10 -4 M187 176 l10 -4" stroke={OWL.ink} strokeWidth={4.5} strokeLinecap="round" />
               <Path d="M120 170 l8 -6 M160 170 l8 -6" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" opacity={0.85} />
-              <Path d="M145 196 h10 l-5 8z" fill="#F59E0B" />
+              <Path d="M145 196 h10 l-5 8z" fill={OWL.beak} />
               <Path d="M150 238 q-22 -8 -44 -2 v24 q22 -6 44 2z" fill="#FFFDF7" stroke="#C9B9A0" strokeWidth={1.5} />
               <Path d="M150 238 q22 -8 44 -2 v24 q-22 -6 -44 2z" fill="#FFFDF7" stroke="#C9B9A0" strokeWidth={1.5} />
               <Path d="M114 243 q14 -3 28 0 M114 249 q14 -3 28 0 M158 243 q14 -3 28 0 M158 249 q14 -3 28 0" stroke="#C9B9A0" strokeWidth={1.4} fill="none" />
-              <Ellipse cx={108} cy={250} rx={9} ry={7} fill="#7C2D12" />
-              <Ellipse cx={192} cy={250} rx={9} ry={7} fill="#7C2D12" />
+              <Ellipse cx={108} cy={250} rx={9} ry={7} fill={OWL.wing} stroke={OWL.outline} strokeWidth={1.5} />
+              <Ellipse cx={192} cy={250} rx={9} ry={7} fill={OWL.wing} stroke={OWL.outline} strokeWidth={1.5} />
             </Svg>
             {/* the glasses catch the light */}
             <Animated.View style={[StyleSheet.absoluteFill, glintStyle]}>
@@ -217,10 +220,10 @@ export function BookOwlSplash({ onDone }: { onDone: () => void }) {
 
         {/* nest, in front of the owl */}
         <Layer size={size} style={nestStyle}>
-          <Path d="M84 246 Q150 266 216 246 Q212 290 150 294 Q88 290 84 246Z" fill="#8B5A2B" />
-          <Path d="M80 246 Q150 268 220 246" stroke="#A86B35" strokeWidth={8} fill="none" strokeLinecap="round" />
-          <Path d="M92 262 Q150 280 208 262 M100 276 Q150 290 200 276" stroke="#6F4521" strokeWidth={3} fill="none" strokeLinecap="round" />
-          <Path d="M76 242 L94 250 M224 242 L206 250 M104 256 L120 270 M196 256 L180 270 M136 260 L146 278 M164 260 L154 278" stroke="#6F4521" strokeWidth={3} strokeLinecap="round" />
+          <Path d="M84 246 Q150 266 216 246 Q212 290 150 294 Q88 290 84 246Z" fill={OWL.nest} />
+          <Path d="M80 246 Q150 268 220 246" stroke={OWL.nestLight} strokeWidth={8} fill="none" strokeLinecap="round" />
+          <Path d="M92 262 Q150 280 208 262 M100 276 Q150 290 200 276" stroke={OWL.nestDark} strokeWidth={3} fill="none" strokeLinecap="round" />
+          <Path d="M76 242 L94 250 M224 242 L206 250 M104 256 L120 270 M196 256 L180 270 M136 260 L146 278 M164 260 L154 278" stroke={OWL.nestDark} strokeWidth={3} strokeLinecap="round" />
         </Layer>
       </View>
 
