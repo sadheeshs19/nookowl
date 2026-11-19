@@ -24,7 +24,7 @@ export default function ProfileScreen() {
   const { scrollY, onScroll } = useCollapsingTitle();
   const tabSpace = useTabBarSpace(20);
   const { profile, refreshProfile } = useAuth();
-  const { credits, openSheet, invite, hasPass } = useCredits();
+  const { credits, openSheet, invite, hasPass, hasPlus } = useCredits();
   const [topics, setTopics] = useState<FeedTopic[]>([]);
   const [open, setOpen] = useState(profile?.open_to_calls ?? false);
   const [uploading, setUploading] = useState<ProfileImageKind | null>(null);
@@ -60,10 +60,10 @@ export default function ProfileScreen() {
 
   // Incognito is Owl Plus only; it switches off by itself when Owl Plus ends.
   const [incognitoOn, setIncognitoOn] = useState(!!profile?.incognito);
-  const incognito = hasPass && incognitoOn;
+  const incognito = hasPlus && incognitoOn;
   const toggleIncognito = async (v: boolean) => {
-    if (!hasPass) {
-      router.push('/invite');
+    if (!hasPlus) {
+      router.push('/owl-plus');
       return;
     }
     setIncognitoOn(v);
@@ -213,7 +213,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="heading">{profile.username}</T>
-              {hasPass ? <OwlPlusMark size={20} /> : null}
+              {hasPlus ? <OwlPlusMark size={20} /> : null}
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
             </View>
             <T variant="small" muted>
@@ -252,27 +252,27 @@ export default function ProfileScreen() {
           onPress={() => openSheet()}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
         >
-          {hasPass ? <OwlPlusMark size={26} color={colors.accent} /> : <Icon name="phone" size={22} color={colors.accentText} />}
+          <Icon name="phone" size={22} color={colors.accentText} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{hasPass ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
-            <T variant="small" muted>{hasPass ? 'Owl Plus is on · no ads' : '15 free every day · watch an ad for more'}</T>
+            <T variant="small" muted>{hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}</T>
           </View>
           {hasPass ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Invite friends and get Owl Plus"
+          accessibilityLabel="Invite friends and get free calls"
           onPress={() => router.push('/invite')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
         >
-          <OwlPlusMark size={30} />
+          <Icon name="people" size={24} color={colors.accentText} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">Invite friends</T>
             <T variant="small" muted>
               {invite
-                ? `${invite.friends_joined % invite.friends_per_pass} of ${invite.friends_per_pass} joined · get ${invite.pass_days} days of Owl Plus`
-                : 'Invite 3 friends, get 3 days of Owl Plus'}
+                ? `${invite.friends_joined % invite.friends_per_pass} of ${invite.friends_per_pass} joined · get ${invite.pass_days} days of free calls`
+                : 'Invite 3 friends, get 3 days of free calls'}
             </T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
@@ -290,7 +290,7 @@ export default function ProfileScreen() {
             <T variant="small" muted>
               {visitors
                 ? visitors.total
-                  ? `${visitors.total} in the last 30 days${hasPass ? '' : ' · see who with Owl Plus'}`
+                  ? `${visitors.total} in the last 30 days${hasPlus ? '' : ' · see who with Owl Plus'}`
                   : 'No visitors yet'
                 : 'See who looked at your profile'}
             </T>
@@ -315,9 +315,7 @@ export default function ProfileScreen() {
           <T variant="small" muted>
             {incognito
               ? 'You’re hidden from People and your profile visits don’t show. You can still message people and send call requests.'
-              : hasPass
-                ? 'Hide from People and browse profiles without showing up in their visitors. You can still message and send call requests.'
-                : 'Hide from People and browse profiles without being seen. Owl Plus: invite 3 friends to get 3 days free.'}
+              : 'Hide from People and browse profiles without showing up in their visitors. You can still message and send call requests.'}
           </T>
         </View>
 

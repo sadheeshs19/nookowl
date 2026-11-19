@@ -17,7 +17,7 @@ import { useTheme } from '../theme/ThemeProvider';
 /** People who looked at my profile in the last 30 days. */
 export default function Visitors() {
   const { colors } = useTheme();
-  const { hasPass } = useCredits();
+  const { hasPlus } = useCredits();
   const [list, setList] = useState<ProfileVisitor[]>([]);
   const [seenAt, setSeenAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -73,7 +73,7 @@ export default function Visitors() {
               People who looked at your profile in the last 30 days. You show up on other people’s lists when you open their
               profile, unless you’re in Incognito.
             </T>
-            {!hasPass && list.length ? (
+            {!hasPlus && list.length ? (
               <View style={{ gap: 10, padding: 16, borderRadius: 18, backgroundColor: colors.noticeBg }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <OwlPlusMark size={28} />
@@ -82,9 +82,9 @@ export default function Visitors() {
                   </T>
                 </View>
                 <T variant="small" style={{ color: colors.noticeFg }}>
-                  See who they are with Owl Plus. Invite 3 friends to get 3 days free.
+                  See who they are with Owl Plus.
                 </T>
-                <Button title="See who visited" onPress={() => router.push('/invite')} />
+                <Button title="See who visited" onPress={() => router.push('/owl-plus')} />
               </View>
             ) : null}
           </View>
@@ -98,7 +98,7 @@ export default function Visitors() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Someone visited ${timeAgo(item.visited_at)}. Get Owl Plus to see who.`}
-                onPress={() => router.push('/invite')}
+                onPress={() => router.push('/owl-plus')}
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16,
                   backgroundColor: isNew ? colors.noticeBg : colors.card, borderWidth: 0.5, borderColor: colors.border,

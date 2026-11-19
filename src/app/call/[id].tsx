@@ -66,7 +66,7 @@ export default function CallScreen() {
 
   const accepted = call?.status === 'accepted';
   const agora = useAgoraCall(id, accepted && phase === 'live', finish);
-  const { refresh: refreshCredits, openSheet, credits, hasPass } = useCredits();
+  const { refresh: refreshCredits, openSheet, credits, hasPlus } = useCredits();
   const isCaller = !!call && call.caller_id === me;
   // The one waiting for the other to pick up.
   const isDialer = !!call && dialerOf(call) === me;
@@ -122,8 +122,8 @@ export default function CallScreen() {
   useEffect(() => {
     // Decided once, when the call ends.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (phase === 'after' && adEligible === null) setAdEligible(!hasPass && shouldShowAfterCallAd(talkedSeconds));
-  }, [phase, adEligible, talkedSeconds, hasPass]);
+    if (phase === 'after' && adEligible === null) setAdEligible(!hasPlus && shouldShowAfterCallAd(talkedSeconds));
+  }, [phase, adEligible, talkedSeconds, hasPlus]);
   const afterAd = useInterstitialAd({ adUnitId: interstitialAdUnitId(), autoLoad: phase === 'after' && adEligible === true });
   const pendingLeave = useRef<null | (() => void)>(null);
   useEffect(() => {

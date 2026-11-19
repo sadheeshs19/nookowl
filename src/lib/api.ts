@@ -90,7 +90,7 @@ export async function setOpenToCalls(open: boolean) {
   check(await supabase.from('profiles').update({ open_to_calls: open }).eq('id', id));
 }
 
-/** Owl Plus incognito: hidden from People, visits not recorded. Only works while Owl Plus is active. */
+/** Owl Plus incognito: hidden from People, visits not recorded. Only works while Owl Plus (not the free-calls reward) is active. */
 export async function setIncognito(on: boolean) {
   const id = await me();
   check(await supabase.from('profiles').update({ incognito: on }).eq('id', id));
@@ -504,6 +504,11 @@ export type ProfileVisitor = {
   gender: import('./gender').Gender | null;
   visited_at: string;
 };
+
+/** When my Owl Plus (the premium tier) ends, or null if I don't have it. */
+export async function getOwlPlus(): Promise<string | null> {
+  return (check(await supabase.rpc('get_owl_plus')) as string | null) ?? null;
+}
 
 /** Where the phone remembers when I last opened Profile visitors, so newer visits show as "New". */
 export const VISITORS_SEEN_KEY = 'visitors.seenAt';

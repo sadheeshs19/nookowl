@@ -8,7 +8,6 @@ import type { Credits } from '../lib/types';
 import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './icons';
-import { OwlPlusMark } from './OwlPlusMark';
 import { Button, T } from './ui';
 
 export function CreditsSheet({
@@ -112,10 +111,10 @@ export function CreditsSheet({
           }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.surface }}
         >
-          <OwlPlusMark size={30} />
+          <Icon name="people" size={26} color={colors.accentText} />
           <View style={{ flex: 1 }}>
             <T variant="label">Invite 3 friends</T>
-            <T variant="small" muted>Get 3 days of Owl Plus: unlimited calls, no ads</T>
+            <T variant="small" muted>Get 3 days of free, unlimited calls</T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
@@ -128,11 +127,11 @@ export function CreditsSheet({
 export function CreditsPill({ seconds, onPress }: { seconds: number | null | undefined; onPress: () => void }) {
   const { colors } = useTheme();
   const low = (seconds ?? 0) < 120;
-  // 4 hours or more means an Owl Plus is on.
+  // 4 hours or more means the free-calls reward is on.
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={(seconds ?? 0) >= 14400 ? 'Unlimited call minutes with Owl Plus' : `${Math.floor((seconds ?? 0) / 60)} call minutes left. Get more`}
+      accessibilityLabel={(seconds ?? 0) >= 14400 ? 'Unlimited call minutes' : `${Math.floor((seconds ?? 0) / 60)} call minutes left. Get more`}
       onPress={onPress}
       style={{
         minHeight: 36,

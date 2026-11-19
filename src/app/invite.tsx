@@ -4,7 +4,6 @@ import { ActivityIndicator, Alert, Animated, Pressable, ScrollView, Share, Text,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../components/icons';
 import { NestIcon } from '../components/NestLogo';
-import { OwlPlusMark } from '../components/OwlPlusMark';
 import { Button, PressableScale, T } from '../components/ui';
 import { redeemInvite } from '../lib/api';
 import { useCredits } from '../lib/credits';
@@ -57,7 +56,7 @@ export default function InviteFriends() {
       haptic.success();
       setFriendCode('');
       await refreshInvite();
-      Alert.alert('Thanks!', `You joined with ${friend}’s code. You’re helping them unlock Owl Plus.`);
+      Alert.alert('Thanks!', `You joined with ${friend}’s code. You’re helping them unlock free calls.`);
     } catch (e) {
       Alert.alert('Couldn’t use that code', e instanceof Error ? e.message : '');
     } finally {
@@ -78,9 +77,9 @@ export default function InviteFriends() {
             <NestIcon size={86} />
           </View>
           <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 33, color: colors.text, textAlign: 'center' }}>
-            {`Invite ${per} friends,\nget ${days} days of Owl Plus`}
+            {`Invite ${per} friends,\nget ${days} days of free calls`}
           </Text>
-          <T muted style={{ textAlign: 'center' }}>Unlimited call minutes and no ads. Friends get the app free, as always.</T>
+          <T muted style={{ textAlign: 'center' }}>Unlimited call minutes. Friends get the app free, as always.</T>
         </Animated.View>
 
         {!invite ? (
@@ -89,11 +88,13 @@ export default function InviteFriends() {
           <>
             {hasPass ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.accent }}>
-                <OwlPlusMark size={40} color={withAlpha(colors.onAccent, 0.18)} iconColor={colors.onAccent} />
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: withAlpha(colors.onAccent, 0.18), alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="phone" size={22} color={colors.onAccent} />
+                </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.onAccent }}>Owl Plus is on</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.onAccent }}>Free calls are on</Text>
                   <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.onAccent, opacity: 0.9 }}>
-                    Unlimited calls, no ads · until {passEnds(invite.pass_until!)}
+                    Unlimited calls · until {passEnds(invite.pass_until!)}
                   </Text>
                 </View>
               </View>
@@ -125,8 +126,8 @@ export default function InviteFriends() {
                 {maxed
                   ? `You’ve earned the most passes. Thank you for spreading the word!`
                   : towardNext === 0
-                    ? `Share your code. When ${per} friends join with it, you get ${days} days of Owl Plus.`
-                    : `${towardNext} of ${per} friends joined. ${per - towardNext} more to unlock Owl Plus!`}
+                    ? `Share your code. When ${per} friends join with it, you get ${days} days of free calls.`
+                    : `${towardNext} of ${per} friends joined. ${per - towardNext} more to unlock free calls!`}
               </T>
               {joined > 0 ? <T variant="small" muted style={{ textAlign: 'center' }}>{joined} {joined === 1 ? 'friend has' : 'friends have'} joined with your code so far.</T> : null}
             </View>

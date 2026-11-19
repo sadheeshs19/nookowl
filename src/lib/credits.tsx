@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { CreditsSheet } from '../components/CreditsSheet';
-import { getCredits, getMyInvite } from './api';
+import { getCredits, getMyInvite, getOwlPlus } from './api';
 import { useAuth } from './auth';
 import type { Credits, Invite } from './types';
 
@@ -12,11 +12,13 @@ type CreditsState = {
   openSheet: (reason?: string) => void;
   /** Resolves true if the caller can start a call; otherwise opens the sheet. */
   ensureCanCall: () => Promise<boolean>;
-  /** Invite code, friends joined and Owl Plus. */
+  /** Invite code, friends joined and the free-calls reward. */
   invite: Invite | null;
   refreshInvite: () => Promise<void>;
-  /** Owl Plus: unlimited calls and no ads until it runs out. */
+  /** Free-calls reward from inviting friends: unlimited call minutes until it runs out. */
   hasPass: boolean;
+  /** Owl Plus, the premium tier: age filter, profile visitors, incognito and no ads. */
+  hasPlus: boolean;
 };
 
 const CreditsContext = createContext<CreditsState>({
@@ -27,6 +29,7 @@ const CreditsContext = createContext<CreditsState>({
   invite: null,
   refreshInvite: async () => {},
   hasPass: false,
+  hasPlus: false,
 });
 
 export const MIN_SECONDS_TO_CALL = 60;
@@ -37,6 +40,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
   const [sheet, setSheet] = useState<{ open: boolean; reason?: string }>({ open: false });
   const [invite, setInvite] = useState<Invite | null>(null);
   const [hasPass, setHasPass] = useState(false);
+  const [hasPlus, setHasPlus] = useState(false);
   const signedIn = !!session && !!profile;
 
   const refresh = useCallback(async () => {
@@ -70,6 +74,12 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     } catch {
       // Older database without invites, or offline: just no pass.
     }
+    try {
+      const plus = await getOwlPlus();
+      setHasPlus(!!plus && new Date(plus).getTime() > Date.now());
+    } catch {
+      // Older database without Owl Plus: no premium.
+    }
   }, [signedIn]);
 
   useEffect(() => {
@@ -93,7 +103,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
   }, [credits, openSheet, refresh]);
 
   return (
-    <CreditsContext.Provider value={{ credits, refresh, openSheet, ensureCanCall, invite, refreshInvite, hasPass }}>
+    <CreditsContext.Provider value={{ credits, refresh, openSheet, ensureCanCall, invite, refreshInvite, hasPass, hasPlus }}>
       {children}
       {signedIn ? (
         <CreditsSheet

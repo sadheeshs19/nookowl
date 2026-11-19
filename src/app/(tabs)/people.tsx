@@ -38,11 +38,11 @@ export default function People() {
   }
   const requests = useCallRequests();
   const { profile: me } = useAuth();
-  const { credits, openSheet, hasPass } = useCredits();
+  const { credits, openSheet, hasPlus } = useCredits();
   const [people, setPeople] = useState<Profile[]>([]);
   const [index, setIndex] = useState(0);
   // Filters for Discover (language, gender, and age for Owl Plus), remembered between visits.
-  const { filter, saved, change: saveFilter } = usePeopleFilter(hasPass);
+  const { filter, saved, change: saveFilter } = usePeopleFilter(hasPlus);
   const [filterOpen, setFilterOpen] = useState(false);
   const changeFilter = (f: typeof saved) => {
     saveFilter(f);
@@ -193,13 +193,13 @@ export default function People() {
       ) : null}
       <FilterSheet
         visible={filterOpen}
-        value={hasPass ? saved : filter}
+        value={hasPlus ? saved : filter}
         onChange={changeFilter}
         onClose={() => setFilterOpen(false)}
-        hasPass={hasPass}
+        hasPass={hasPlus}
         onGetPlus={() => {
           setFilterOpen(false);
-          router.push('/invite');
+          router.push('/owl-plus');
         }}
         myLanguages={me?.languages ?? []}
         matches={shown.length}

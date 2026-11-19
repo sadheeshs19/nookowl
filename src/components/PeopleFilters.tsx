@@ -115,7 +115,7 @@ export function FilterSheet({
   onChange: (f: PeopleFilter) => void;
   onClose: () => void;
   hasPass: boolean;
-  /** Opens the way to get Owl Plus (the invite screen). */
+  /** Opens the Owl Plus screen. */
   onGetPlus: () => void;
   myLanguages: string[];
   /** How many people the current filter shows. */
@@ -250,14 +250,14 @@ export function FilterSheet({
             ) : (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Filter by age with Owl Plus. Invite friends to get it."
+                accessibilityLabel="Filter by age with Owl Plus"
                 onPress={onGetPlus}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: colors.noticeBg }}
               >
                 <Icon name="lock" size={18} color={colors.noticeFg} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <T variant="label" style={{ color: colors.noticeFg }}>Filter by age with Owl Plus</T>
-                  <T variant="small" style={{ color: colors.noticeFg }}>Invite 3 friends to get 3 days free.</T>
+                  <T variant="small" style={{ color: colors.noticeFg }}>See what Owl Plus includes</T>
                 </View>
                 <Icon name="chevronRight" size={18} color={colors.noticeFg} />
               </Pressable>
