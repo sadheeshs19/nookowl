@@ -1,0 +1,271 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useMemo, useState } from 'react';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Icon } from './icons';
+import { OwlPlusMark } from './OwlPlusMark';
+import { Button, Chip, T } from './ui';
+import { LANGUAGES } from '../lib/languages';
+import type { Profile } from '../lib/types';
+import { fonts } from '../theme/colors';
+import { useTheme } from '../theme/ThemeProvider';
+
+/** Who to show on People → Discover. Each part is optional; null means "any". */
+export type PeopleFilter = {
+  language: string | null;
+  gender: 'woman' | 'man' | 'nonbinary' | null;
+  /** One of AGE_RANGES' labels. Owl Plus only. */
+  age: string | null;
+};
+
+export const NO_FILTER: PeopleFilter = { language: null, gender: null, age: null };
+
+const KEY = 'people.filters';
+// Earlier versions saved language and age separately; read those once so nothing is lost.
+const OLD_LANG_KEY = 'people.filter.languages';
+const OLD_AGE_KEY = 'people.filter.age';
+
+type AgeRange = { label: string; min: number; max: number };
+export const AGE_RANGES: AgeRange[] = [
+  { label: '18–24', min: 18, max: 24 },
+  { label: '25–34', min: 25, max: 34 },
+  { label: '35–44', min: 35, max: 44 },
+  { label: '45+', min: 45, max: 200 },
+];
+
+const GENDER_OPTIONS: { key: PeopleFilter['gender']; label: string }[] = [
+  { key: null, label: 'Anyone' },
+  { key: 'woman', label: 'Women' },
+  { key: 'man', label: 'Men' },
+  { key: 'nonbinary', label: 'Non-binary' },
+];
+
+/**
+ * The saved filter, remembered on this phone. The age part only counts while the person
+ * has Owl Plus; it comes back on its own if they get Owl Plus again.
+ */
+export function usePeopleFilter(hasPass: boolean) {
+  const [saved, setSaved] = useState<PeopleFilter>(NO_FILTER);
+  useEffect(() => {
+    (async () => {
+      const v = await AsyncStorage.getItem(KEY);
+      if (v) {
+        const f = JSON.parse(v) as Partial<PeopleFilter>;
+        setSaved({ language: f.language ?? null, gender: f.gender ?? null, age: f.age ?? null });
+        return;
+      }
+      const [langs, age] = await Promise.all([AsyncStorage.getItem(OLD_LANG_KEY), AsyncStorage.getItem(OLD_AGE_KEY)]);
+      const firstLang = langs ? (JSON.parse(langs) as unknown[]).find((x): x is string => typeof x === 'string') : undefined;
+      setSaved({ language: firstLang ?? null, gender: null, age: AGE_RANGES.some((r) => r.label === age) ? age : null });
+    })().catch(() => {});
+  }, []);
+  const change = (f: PeopleFilter) => {
+    setSaved(f);
+    AsyncStorage.setItem(KEY, JSON.stringify(f)).catch(() => {});
+  };
+  const filter = useMemo(() => (hasPass ? saved : { ...saved, age: null }), [saved, hasPass]);
+  return { filter, saved, change };
+}
+
+/** Plain-words summary of a filter, e.g. "English · Women · 25–34". Empty when nothing is set. */
+export function describeFilter(f: PeopleFilter) {
+  return [f.language, GENDER_OPTIONS.find((g) => g.key === f.gender && g.key)?.label, f.age].filter(Boolean).join(' · ');
+}
+
+/**
+ * The cards to show. Language: people who speak it. Gender: people who show that gender.
+ * Age: people who show their age and fall in the range; people who hide their age are left
+ * out, so the filter never reveals it. With no language chosen, people who share a
+ * language with me come first.
+ */
+export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) {
+  const range = AGE_RANGES.find((r) => r.label === f.age);
+  const year = new Date().getFullYear();
+  let list = people.filter((p) => {
+    if (f.language && !p.languages.includes(f.language)) return false;
+    if (f.gender && p.gender !== f.gender) return false;
+    if (range) {
+      if (p.show_age === false || !p.birth_year) return false;
+      const age = year - p.birth_year;
+      if (age < range.min || age > range.max) return false;
+    }
+    return true;
+  });
+  if (!f.language && mine.length) {
+    const shares = (p: Profile) => p.languages.some((l) => mine.includes(l));
+    list = [...list.filter(shares), ...list.filter((p) => !shares(p))];
+  }
+  return list;
+}
+
+/** One sheet with every People filter: language (a dropdown), gender, and age (Owl Plus). */
+export function FilterSheet({
+  visible,
+  value,
+  onChange,
+  onClose,
+  hasPass,
+  onGetPlus,
+  myLanguages,
+  matches,
+}: {
+  visible: boolean;
+  value: PeopleFilter;
+  onChange: (f: PeopleFilter) => void;
+  onClose: () => void;
+  hasPass: boolean;
+  /** Opens the way to get Owl Plus (the invite screen). */
+  onGetPlus: () => void;
+  myLanguages: string[];
+  /** How many people the current filter shows. */
+  matches: number;
+}) {
+  const { colors } = useTheme();
+  const [langOpen, setLangOpen] = useState(false);
+  const [q, setQ] = useState('');
+
+  const languages = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const all = s ? LANGUAGES.filter((l) => l.toLowerCase().includes(s)) : LANGUAGES;
+    // My own languages first: they're the ones people pick most.
+    return [...all.filter((l) => myLanguages.includes(l)), ...all.filter((l) => !myLanguages.includes(l))];
+  }, [q, myLanguages]);
+
+  const pickLanguage = (l: string | null) => {
+    onChange({ ...value, language: l });
+    setLangOpen(false);
+    setQ('');
+  };
+
+  const close = () => {
+    setLangOpen(false);
+    setQ('');
+    onClose();
+  };
+
+  const isSet = !!(value.language || value.gender || (hasPass && value.age));
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close filters" onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} />
+      <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '88%' }}>
+        <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }} keyboardShouldPersistTaps="handled">
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <T variant="title" style={{ flex: 1, fontSize: 22 }}>Filters</T>
+            {isSet ? (
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => onChange(NO_FILTER)}>
+                <T variant="small" style={{ color: colors.accent }}>Reset</T>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {/* Language: a dropdown */}
+          <View style={{ gap: 8 }}>
+            <T variant="label">Language</T>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Language: ${value.language ?? 'any language'}`}
+              accessibilityState={{ expanded: langOpen }}
+              onPress={() => setLangOpen((o) => !o)}
+              style={{
+                flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14,
+                borderRadius: 14, borderWidth: 0.5, borderColor: colors.border2, backgroundColor: colors.card,
+              }}
+            >
+              <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: value.language ? colors.text : colors.muted }}>
+                {value.language ?? 'Any language'}
+              </Text>
+              <View style={{ transform: [{ rotate: langOpen ? '180deg' : '0deg' }] }}>
+                <Icon name="chevronDown" size={18} color={colors.muted} />
+              </View>
+            </Pressable>
+            {langOpen ? (
+              <View style={{ borderRadius: 14, borderWidth: 0.5, borderColor: colors.border2, backgroundColor: colors.card, overflow: 'hidden' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, minHeight: 44, borderBottomWidth: 0.5, borderBottomColor: colors.border }}>
+                  <Icon name="search" size={16} color={colors.muted} />
+                  <TextInput
+                    value={q}
+                    onChangeText={setQ}
+                    placeholder="Search languages"
+                    placeholderTextColor={colors.muted}
+                    autoCorrect={false}
+                    accessibilityLabel="Search languages"
+                    style={{ flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.text }}
+                  />
+                </View>
+                <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                  {[null, ...languages].map((l) => {
+                    const selected = value.language === l;
+                    return (
+                      <Pressable
+                        key={l ?? 'any'}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        onPress={() => pickLanguage(l)}
+                        style={({ pressed }) => ({
+                          flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: 14,
+                          backgroundColor: pressed ? colors.fill : 'transparent',
+                        })}
+                      >
+                        <Text style={{ flex: 1, fontFamily: selected ? fonts.bodySemi : fonts.body, fontSize: 15, color: colors.text }}>
+                          {l ?? 'Any language'}
+                        </Text>
+                        {l && myLanguages.includes(l) ? <T variant="small" muted>You speak it  </T> : null}
+                        {selected ? <Icon name="check" size={18} color={colors.accent} /> : null}
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Gender */}
+          <View style={{ gap: 8 }}>
+            <T variant="label">Gender</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {GENDER_OPTIONS.map((g) => (
+                <Chip key={g.label} label={g.label} selected={value.gender === g.key} onPress={() => onChange({ ...value, gender: g.key })} />
+              ))}
+            </View>
+          </View>
+
+          {/* Age: Owl Plus */}
+          <View style={{ gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <T variant="label">Age</T>
+              <OwlPlusMark size={20} />
+            </View>
+            {hasPass ? (
+              <>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <Chip label="Any age" selected={!value.age} onPress={() => onChange({ ...value, age: null })} />
+                  {AGE_RANGES.map((r) => (
+                    <Chip key={r.label} label={r.label} selected={value.age === r.label} onPress={() => onChange({ ...value, age: r.label })} />
+                  ))}
+                </View>
+                <T variant="small" muted>Only people who show their age on their profile are included.</T>
+              </>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Filter by age with Owl Plus. Invite friends to get it."
+                onPress={onGetPlus}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: colors.noticeBg }}
+              >
+                <Icon name="lock" size={18} color={colors.noticeFg} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T variant="label" style={{ color: colors.noticeFg }}>Filter by age with Owl Plus</T>
+                  <T variant="small" style={{ color: colors.noticeFg }}>Invite 3 friends to get 3 days free.</T>
+                </View>
+                <Icon name="chevronRight" size={18} color={colors.noticeFg} />
+              </Pressable>
+            )}
+          </View>
+
+          <Button title={matches === 1 ? 'Show 1 person' : `Show ${matches} people`} onPress={close} />
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
