@@ -489,6 +489,28 @@ export async function deleteTopicNote(id: string) {
   check(await supabase.from('topic_notes').delete().eq('id', id));
 }
 
+// ---------------------------------------------------------------- profile visitors
+export type ProfileVisitor = {
+  viewer_id: string;
+  username: string;
+  avatar_path: string | null;
+  gender: import('./gender').Gender | null;
+  visited_at: string;
+};
+
+/** Where the phone remembers when I last opened Profile visitors, so newer visits show as "New". */
+export const VISITORS_SEEN_KEY = 'visitors.seenAt';
+
+/** Notes that I opened someone's profile (shows up in their visitors list). */
+export async function recordProfileVisit(target: string) {
+  check(await supabase.rpc('record_profile_visit', { target }));
+}
+
+/** People who looked at my profile in the last 30 days, most recent first. */
+export async function listProfileVisitors(): Promise<ProfileVisitor[]> {
+  return check(await supabase.rpc('list_profile_visitors')) as ProfileVisitor[];
+}
+
 // ---------------------------------------------------------------- account
 /** Permanently deletes the signed-in account and everything linked to it, then signs out. */
 export async function deleteMyAccount() {

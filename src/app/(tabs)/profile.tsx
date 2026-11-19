@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Animated, ActivityIndicator, Alert, Image, Pressable, Text, View } from 'react-native';
@@ -8,18 +9,18 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { OwlPlusMark } from '../../components/OwlPlusMark';
 import { NightCover } from '../../components/NightCover';
-import { Avatar, Button, Card, Empty, T, Toggle } from '../../components/ui';
-import { deleteTopic, getFeed, isAdmin, setOpenToCalls, setProfileImage } from '../../lib/api';
+import { Avatar, Button, Card, Empty, Segmented, T, Toggle } from '../../components/ui';
+import { deleteTopic, getFeed, isAdmin, listProfileVisitors, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
 import { deleteProfileImage, pickAndUploadProfileImage, profileImageUrl, type ProfileImageKind } from '../../lib/images';
 import type { FeedTopic } from '../../lib/types';
 import { fonts } from '../../theme/colors';
-import { useTheme } from '../../theme/ThemeProvider';
+import { useTheme, type ThemePreference } from '../../theme/ThemeProvider';
 
 export default function ProfileScreen() {
-  const { colors } = useTheme();
+  const { colors, preference, setPreference } = useTheme();
   const { scrollY, onScroll } = useCollapsingTitle();
   const tabSpace = useTabBarSpace(20);
   const { profile, refreshProfile } = useAuth();
@@ -28,6 +29,16 @@ export default function ProfileScreen() {
   const [open, setOpen] = useState(profile?.open_to_calls ?? false);
   const [uploading, setUploading] = useState<ProfileImageKind | null>(null);
   const [admin, setAdmin] = useState(false);
+  // Profile visitors in the last 30 days, and how many are new since I last looked.
+  const [visitors, setVisitors] = useState<{ total: number; fresh: number } | null>(null);
+  const loadVisitors = useCallback(async () => {
+    try {
+      const [list, seenAt] = await Promise.all([listProfileVisitors(), AsyncStorage.getItem(VISITORS_SEEN_KEY)]);
+      setVisitors({ total: list.length, fresh: list.filter((v) => !seenAt || v.visited_at > seenAt).length });
+    } catch {
+      // Until the visitors migration is run, the row just says "See who looked".
+    }
+  }, []);
 
   const load = useCallback(async () => {
     if (!profile) return;
@@ -43,7 +54,8 @@ export default function ProfileScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+      loadVisitors();
+    }, [load, loadVisitors]),
   );
 
   const toggleOpen = async (v: boolean) => {
@@ -247,6 +259,47 @@ export default function ProfileScreen() {
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Profile visitors${visitors?.fresh ? `, ${visitors.fresh} new` : ''}`}
+          onPress={() => router.push('/visitors')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
+        >
+          <Icon name="eye" size={24} color={colors.accentText} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="label">Profile visitors</T>
+            <T variant="small" muted>
+              {visitors
+                ? visitors.total
+                  ? `${visitors.total} in the last 30 days`
+                  : 'No visitors yet'
+                : 'See who looked at your profile'}
+            </T>
+          </View>
+          {visitors?.fresh ? (
+            <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.onAccent }}>{visitors.fresh}</Text>
+            </View>
+          ) : null}
+          <Icon name="chevronRight" size={18} color={colors.muted} />
+        </Pressable>
+
+        <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon name="moon" size={22} color={colors.accentText} />
+            <T variant="label" style={{ flex: 1 }}>Dark mode</T>
+          </View>
+          <Segmented<ThemePreference>
+            value={preference}
+            onChange={setPreference}
+            options={[
+              { key: 'system', label: 'Auto' },
+              { key: 'light', label: 'Light' },
+              { key: 'dark', label: 'Dark' },
+            ]}
+          />
+        </View>
 
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {[

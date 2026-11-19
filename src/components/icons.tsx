@@ -44,7 +44,8 @@ export type IconName =
   | 'chevronRight'
   | 'card'
   | 'bell'
-  | 'phoneMissed';
+  | 'phoneMissed'
+  | 'eye';
 
 export function Icon({
   name,
@@ -201,8 +202,18 @@ export function Icon({
       {name === 'filter' && <Path {...common} d="M4 6h16M7 12h10M10 18h4" />}
       {name === 'settings' && (
         <>
+          {/* A gear: eight rounded teeth around a ring, with a hole in the middle. */}
+          <Path
+            {...common}
+            d="M10.3 2.6a1.7 1.7 0 0 1 3.4 0l.2 1.3a8 8 0 0 1 2 .8l1.1-.8a1.7 1.7 0 0 1 2.4 2.4l-.8 1.1a8 8 0 0 1 .8 2l1.3.2a1.7 1.7 0 0 1 0 3.4l-1.3.2a8 8 0 0 1-.8 2l.8 1.1a1.7 1.7 0 0 1-2.4 2.4l-1.1-.8a8 8 0 0 1-2 .8l-.2 1.3a1.7 1.7 0 0 1-3.4 0l-.2-1.3a8 8 0 0 1-2-.8l-1.1.8a1.7 1.7 0 0 1-2.4-2.4l.8-1.1a8 8 0 0 1-.8-2l-1.3-.2a1.7 1.7 0 0 1 0-3.4l1.3-.2a8 8 0 0 1 .8-2l-.8-1.1a1.7 1.7 0 0 1 2.4-2.4l1.1.8a8 8 0 0 1 2-.8z"
+          />
+          <Circle {...common} cx={12} cy={12} r={3.2} />
+        </>
+      )}
+      {name === 'eye' && (
+        <>
+          <Path {...common} d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
           <Circle {...common} cx={12} cy={12} r={3} />
-          <Path {...common} d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
         </>
       )}
     </Svg>

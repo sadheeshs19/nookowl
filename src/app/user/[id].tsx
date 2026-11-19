@@ -6,7 +6,7 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, T } from '../../components/ui';
-import { block, getFeed, getOrStartConversation, getProfileView, report, sendCallRequest } from '../../lib/api';
+import { block, getFeed, getOrStartConversation, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
@@ -37,6 +37,8 @@ export default function UserProfile() {
     try {
       const p = await getProfileView(id);
       setPerson(p);
+      // Shows up in their "Profile visitors" list. Best-effort; never blocks the screen.
+      if (p) recordProfileVisit(id).catch(() => {});
       setTopics(p && !p.limited ? await getFeed(undefined, id) : []);
     } catch {
       setPerson(null);
