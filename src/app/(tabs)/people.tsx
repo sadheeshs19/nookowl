@@ -1,5 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Animated, Image, PanResponder, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PersonCardSkeleton } from '../../components/Skeleton';
@@ -8,6 +9,7 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
+import { LanguageSheet } from '../../components/LanguagePicker';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
 import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
@@ -22,6 +24,20 @@ import { haptic } from '../../lib/haptics';
 const SWIPE_AT = 110;
 
 type Section = 'discover' | 'requests';
+
+/** Where the People language filter is remembered on this phone. */
+const FILTER_KEY = 'people.filter.languages';
+
+/**
+ * The cards to show: with a language filter, only people who speak at least one of those
+ * languages. Without one, everyone, with people who share a language with me first.
+ */
+function arrange(people: Profile[], filter: string[], mine: string[]) {
+  const speaks = (p: Profile, langs: string[]) => p.languages.some((l) => langs.includes(l));
+  if (filter.length) return people.filter((p) => speaks(p, filter));
+  if (!mine.length) return people;
+  return [...people.filter((p) => speaks(p, mine)), ...people.filter((p) => !speaks(p, mine))];
+}
 
 export default function People() {
   const { colors } = useTheme();
@@ -40,6 +56,22 @@ export default function People() {
   const { credits, openSheet } = useCredits();
   const [people, setPeople] = useState<Profile[]>([]);
   const [index, setIndex] = useState(0);
+  // Language filter for Discover, remembered between visits.
+  const [langFilter, setLangFilter] = useState<string[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(FILTER_KEY)
+      .then((v) => {
+        const saved = v ? (JSON.parse(v) as unknown) : null;
+        if (Array.isArray(saved)) setLangFilter(saved.filter((x): x is string => typeof x === 'string'));
+      })
+      .catch(() => {});
+  }, []);
+  const changeFilter = (langs: string[]) => {
+    setLangFilter(langs);
+    setIndex(0);
+    AsyncStorage.setItem(FILTER_KEY, JSON.stringify(langs)).catch(() => {});
+  };
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [x] = useState(() => new Animated.Value(0));
@@ -63,8 +95,9 @@ export default function People() {
     }, [load]),
   );
 
-  const current = people[index];
-  const next = people[index + 1];
+  const shown = useMemo(() => arrange(people, langFilter, me?.languages ?? []), [people, langFilter, me?.languages]);
+  const current = shown[index];
+  const next = shown[index + 1];
 
   const showToast = (text: string) => {
     setToast(text);
@@ -74,7 +107,7 @@ export default function People() {
 
   const advance = useCallback(
     (dir: 1 | -1) => {
-      const person = people[index];
+      const person = shown[index];
       haptic.swipe();
       Animated.spring(x, { toValue: dir * 560, useNativeDriver: true, speed: 18, bounciness: 0, restDisplacementThreshold: 20, restSpeedThreshold: 20 }).start(() => {
         x.setValue(0);
@@ -96,7 +129,7 @@ export default function People() {
           });
       }
     },
-    [credits, index, openSheet, people, x],
+    [credits, index, openSheet, shown, x],
   );
 
   // The gesture handler is created once; it calls the latest `advance` through a ref.
@@ -150,6 +183,44 @@ export default function People() {
           { key: 'requests', label: requests.list.length ? `Requests · ${requests.list.length}` : 'Requests' },
         ]}
       />
+      {section === 'discover' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`Language filter: ${langFilter.length ? langFilter.join(', ') : 'any language'}`}
+            accessibilityHint="Choose which languages the people you see speak"
+            onPress={() => setFilterOpen(true)}
+            feedback="select"
+            scaleTo={0.96}
+            style={{
+              flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12,
+              borderRadius: 999, backgroundColor: langFilter.length ? colors.accent : colors.fill, maxWidth: '85%',
+            }}
+          >
+            <Icon name="filter" size={16} color={langFilter.length ? colors.onAccent : colors.text} />
+            <Text
+              numberOfLines={1}
+              style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: langFilter.length ? colors.onAccent : colors.text, flexShrink: 1 }}
+            >
+              {langFilter.length ? langFilter.join(', ') : 'Any language'}
+            </Text>
+            <Icon name="chevronDown" size={16} color={langFilter.length ? colors.onAccent : colors.muted} />
+          </PressableScale>
+          {langFilter.length ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear language filter" hitSlop={8} onPress={() => changeFilter([])}>
+              <T variant="small" style={{ color: colors.accent }}>Clear</T>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+      <LanguageSheet
+        visible={filterOpen}
+        value={langFilter}
+        onChange={changeFilter}
+        onClose={() => setFilterOpen(false)}
+        title="People who speak"
+        footerNote="Leave empty to see everyone. People who share a language with you always come first."
+      />
     </View>
   );
 
@@ -183,6 +254,13 @@ export default function People() {
       <View style={{ flex: 1, marginHorizontal: 20 }}>
         {loading ? (
           <PersonCardSkeleton />
+        ) : !current && langFilter.length && people.length > shown.length ? (
+          // The filter hides everyone left: offer the way back instead of a dead end.
+          <Empty
+            title={`No one else who speaks ${langFilter.join(' or ')} is free right now`}
+            body={`${people.length - shown.length} ${people.length - shown.length === 1 ? 'person who speaks another language is' : 'people who speak other languages are'} open to calls.`}
+            action={<Button title="Show everyone" kind="secondary" onPress={() => changeFilter([])} />}
+          />
         ) : !current ? (
           <Empty
             title="That’s everyone for now"
