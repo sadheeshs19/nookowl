@@ -98,7 +98,7 @@ export default function Inbox() {
   };
 
   const callBack = async (h: HootForMe) => {
-    if (!(await ensureCanCall())) return;
+    if (!(await ensureCanCall(h.from_id))) return;
     try {
       const c = await startCall(h.from_id);
       router.push({ pathname: '/call/[id]', params: { id: c.id, name: h.username } });

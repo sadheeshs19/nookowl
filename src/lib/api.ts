@@ -505,6 +505,11 @@ export type ProfileVisitor = {
   visited_at: string;
 };
 
+/** Friends (an accepted chat and a 5+ minute call together) call each other for free. */
+export async function isFriend(other: string): Promise<boolean> {
+  return !!check(await supabase.rpc('is_friend', { other }));
+}
+
 /** When my Nooks Plus (the premium tier) ends, or null if I don't have it. */
 export async function getOwlPlus(): Promise<string | null> {
   return (check(await supabase.rpc('get_owl_plus')) as string | null) ?? null;

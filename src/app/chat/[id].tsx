@@ -19,6 +19,7 @@ import {
   block,
   getConversation,
   getProfile,
+  isFriend,
   listMessages,
   report,
   sendText,
@@ -46,6 +47,14 @@ export default function Chat() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [hootCount, setHootCount] = useState(0);
+  // Friends call each other for free; shown under their name.
+  const [friend, setFriend] = useState(false);
+  useEffect(() => {
+    if (!other) return;
+    isFriend(other.id)
+      .then(setFriend)
+      .catch(() => {});
+  }, [other]);
   const onHootState = useCallback((s: { total: number }) => setHootCount(s.total), []);
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -138,7 +147,7 @@ export default function Chat() {
 
   const call = async () => {
     if (!other) return;
-    if (!(await ensureCanCall())) return;
+    if (!(await ensureCanCall(other.id))) return;
     try {
       const c = await startCall(other.id);
       router.push({ pathname: '/call/[id]', params: { id: c.id, name: other.username } });
@@ -188,8 +197,12 @@ export default function Chat() {
               <T variant="label">{other?.username ?? ' '}</T>
               <GenderAge gender={other?.gender} age={other?.age} />
             </View>
-            {other?.city || hootCount ? (
-              <T variant="small" muted>{[other?.city, hootCount ? `${hootCount} ${hootCount === 1 ? 'hoot' : 'hoots'}` : null].filter(Boolean).join(' · ')}</T>
+            {other?.city || hootCount || friend ? (
+              <T variant="small" muted>
+                {[friend ? 'Friends · calls are free' : null, other?.city, hootCount ? `${hootCount} ${hootCount === 1 ? 'hoot' : 'hoots'}` : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </T>
             ) : null}
           </View>
         </Pressable>

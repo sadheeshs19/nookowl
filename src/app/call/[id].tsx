@@ -8,7 +8,7 @@ import { haptic } from '../../lib/haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/icons';
 import { Avatar, Button, PressableScale, T } from '../../components/ui';
-import { activateConversationWith, getCall, getProfile, rateCall, report, setCallStatus } from '../../lib/api';
+import { activateConversationWith, getCall, getProfile, isFriend, rateCall, report, setCallStatus } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { clock } from '../../lib/format';
 import { dialerOf, type Call, type Profile } from '../../lib/types';
@@ -68,6 +68,14 @@ export default function CallScreen() {
   const agora = useAgoraCall(id, accepted && phase === 'live', finish);
   const { refresh: refreshCredits, openSheet, credits, hasPlus } = useCredits();
   const isCaller = !!call && call.caller_id === me;
+  // Friends call each other for free, so no minutes line after the call.
+  const [friendCall, setFriendCall] = useState(false);
+  useEffect(() => {
+    if (!other) return;
+    isFriend(other.id)
+      .then(setFriendCall)
+      .catch(() => {});
+  }, [other]);
   // The one waiting for the other to pick up.
   const isDialer = !!call && dialerOf(call) === me;
 
@@ -164,7 +172,9 @@ export default function CallScreen() {
           <Avatar name={displayName} path={other?.avatar_path} size={96} />
           <T variant="title" style={{ textAlign: 'center', color: NIGHT.text }}>Call ended</T>
           {agora.connectedAt ? <T style={{ color: NIGHT.muted }}>You talked for {clock((now - agora.connectedAt) / 1000)}</T> : null}
-          {isCaller && credits ? (
+          {isCaller && friendCall ? (
+            <T variant="small" style={{ color: '#FDBA8C' }}>Free call with a friend</T>
+          ) : isCaller && credits ? (
             <Pressable accessibilityRole="button" onPress={() => openSheet()}>
               <T variant="small" style={{ color: '#FDBA8C' }}>
                 {Math.floor(credits.total_seconds / 60)} call minutes left · Get more

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { CreditsSheet } from '../components/CreditsSheet';
-import { getCredits, getMyInvite, getOwlPlus } from './api';
+import { getCredits, getMyInvite, getOwlPlus, isFriend } from './api';
 import { useAuth } from './auth';
 import { setupPurchases } from './purchases';
 import type { Credits, Invite } from './types';
@@ -11,8 +11,8 @@ type CreditsState = {
   refresh: () => Promise<Credits | null>;
   /** Opens the "get more minutes" sheet, optionally with a reason at the top. */
   openSheet: (reason?: string) => void;
-  /** Resolves true if the caller can start a call; otherwise opens the sheet. */
-  ensureCanCall: () => Promise<boolean>;
+  /** Resolves true if the caller can start a call (enough minutes, or calling a friend); otherwise opens the sheet. */
+  ensureCanCall: (otherUserId?: string) => Promise<boolean>;
   /** Invite code, friends joined and the free-calls reward. */
   invite: Invite | null;
   refreshInvite: () => Promise<void>;
@@ -105,9 +105,11 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
 
   const openSheet = useCallback((reason?: string) => setSheet({ open: true, reason }), []);
 
-  const ensureCanCall = useCallback(async () => {
+  const ensureCanCall = useCallback(async (otherUserId?: string) => {
     const c = (await refresh()) ?? credits;
     if (c && c.total_seconds < MIN_SECONDS_TO_CALL) {
+      // Calls with friends are free.
+      if (otherUserId && (await isFriend(otherUserId).catch(() => false))) return true;
       openSheet('You’re out of call minutes. Watch a short ad to keep talking, or come back tomorrow for free minutes.');
       return false;
     }
