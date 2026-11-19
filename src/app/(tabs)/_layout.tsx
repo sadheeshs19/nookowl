@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useEffect, useState } from 'react';
 import { Icon, type IconName } from '../../components/icons';
 import { GlassBackground, TAB_OFF, USE_ISLAND, useIslandStyle } from '../../components/GlassTabBar';
-import { getCallRequests, listConversations, listHootsForMe, unreadNotificationCount } from '../../lib/api';
+import { getCallRequests, listConversations, listHootsForMe, unreadNotificationCount, unreadTopicNoteCount } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useRealtime } from '../../lib/useRealtime';
 import { fonts } from '../../theme/colors';
@@ -18,18 +18,19 @@ function useBadges(userId: string | undefined) {
   const refresh = useCallback(async () => {
     if (!userId) return;
     try {
-      const [r, convs, hoots, unread] = await Promise.all([
+      const [r, convs, hoots, unread, notes] = await Promise.all([
         getCallRequests(),
         listConversations(),
         listHootsForMe().catch(() => []),
         // Until the notifications migration is run, this simply shows no badge.
         unreadNotificationCount().catch(() => 0),
+        unreadTopicNoteCount().catch(() => 0),
       ]);
       setRequests(r.received.length);
       setAlerts(unread);
       // Message requests waiting for this user's answer.
-      // plus people who hooted and are waiting for a hoot back.
-      setInbox(convs.filter((c) => c.status === 'request' && c.created_by !== userId).length + hoots.length);
+      // plus people who hooted and are waiting for a hoot back, plus notes I haven't read.
+      setInbox(convs.filter((c) => c.status === 'request' && c.created_by !== userId).length + hoots.length + notes);
     } catch {
       // badges are best-effort
     }
@@ -50,6 +51,7 @@ function useBadges(userId: string | undefined) {
       { table: 'conversations' },
       { table: 'hoots', event: 'INSERT' },
       { table: 'notifications', filter: `user_id=eq.${userId}` },
+      { table: 'topic_notes', filter: `to_id=eq.${userId}` },
     ],
     (p) => {
       if (p.table === 'hoots' && p.new?.to_id === userId) playSound('hoot');

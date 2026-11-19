@@ -151,7 +151,7 @@ export default function NewTopic() {
                 isMine
                 onLike={() => {}}
                 onComments={() => {}}
-                onMessage={() => {}}
+                onNote={() => {}}
               />
             </View>
           </View>

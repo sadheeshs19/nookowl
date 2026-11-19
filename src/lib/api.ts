@@ -450,6 +450,45 @@ export async function markNotificationsRead() {
   check(await supabase.rpc('mark_notifications_read'));
 }
 
+// ---------------------------------------------------------------- topic notes
+/** A short private note someone sent me about one of my topics (Inbox → Notes). */
+export type TopicNote = {
+  id: string;
+  body: string;
+  created_at: string;
+  read_at: string | null;
+  from_id: string;
+  username: string;
+  avatar_path: string | null;
+  topic_id: string;
+  topic_body: string;
+};
+
+/** Sends a note to the author of a topic. */
+export async function sendTopicNote(topicId: string, body: string) {
+  check(await supabase.rpc('send_topic_note', { p_topic: topicId, p_body: body.trim() }));
+}
+
+/** Notes sent to me, newest first. */
+export async function listTopicNotes(): Promise<TopicNote[]> {
+  return check(await supabase.rpc('list_topic_notes')) as TopicNote[];
+}
+
+/** How many notes I haven't seen yet. */
+export async function unreadTopicNoteCount(): Promise<number> {
+  return (check(await supabase.rpc('unread_topic_note_count')) as number) ?? 0;
+}
+
+/** Marks all notes sent to me as seen. */
+export async function markTopicNotesRead() {
+  check(await supabase.rpc('mark_topic_notes_read'));
+}
+
+/** Removes a note someone sent me. */
+export async function deleteTopicNote(id: string) {
+  check(await supabase.from('topic_notes').delete().eq('id', id));
+}
+
 // ---------------------------------------------------------------- account
 /** Permanently deletes the signed-in account and everything linked to it, then signs out. */
 export async function deleteMyAccount() {

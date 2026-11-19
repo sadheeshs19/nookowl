@@ -46,14 +46,15 @@ export function TopicCard({
   isMine,
   onLike,
   onComments,
-  onMessage,
+  onNote,
   onOpenAuthor,
 }: {
   topic: FeedTopic;
   isMine: boolean;
   onLike: () => void;
   onComments: () => void;
-  onMessage: () => void;
+  /** Opens the sheet for a private note to the author. */
+  onNote: () => void;
   onOpenAuthor?: () => void;
 }) {
   const { colors } = useTheme();
@@ -134,7 +135,7 @@ export function TopicCard({
       </View>
 
       {!isMine ? (
-        <Button kind="secondary" title="Send a message" icon={<Icon name="message" size={18} color={colors.text} />} onPress={onMessage} />
+        <Button kind="secondary" title="Send a note" icon={<Icon name="message" size={18} color={colors.text} />} onPress={onNote} />
       ) : null}
     </View>
   );

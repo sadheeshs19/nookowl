@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Animated, Alert, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RowSkeletons } from '../../components/Skeleton';
@@ -7,7 +7,8 @@ import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { Avatar, Button, Empty, Segmented, T } from '../../components/ui';
-import { listConversations, listHootsForMe, sendHoot, startCall } from '../../lib/api';
+import { listConversations, listHootsForMe, listTopicNotes, markTopicNotesRead, sendHoot, startCall, type TopicNote } from '../../lib/api';
+import { NotesList } from '../../components/NotesList';
 import { useAuth } from '../../lib/auth';
 import { timeAgo } from '../../lib/format';
 import { useCredits } from '../../lib/credits';
@@ -21,7 +22,11 @@ export default function Inbox() {
   const tabSpace = useTabBarSpace(8);
   const { session } = useAuth();
   const me = session?.user.id;
-  const [tab, setTab] = useState<'chats' | 'requests'>('chats');
+  const params = useLocalSearchParams<{ section?: string }>();
+  const [tab, setTab] = useState<'chats' | 'notes' | 'requests'>(params.section === 'notes' ? 'notes' : 'chats');
+  const [notes, setNotes] = useState<TopicNote[]>([]);
+  // Notes that were unread when you opened the Notes tab stay highlighted until you leave it.
+  const [newNotes, setNewNotes] = useState<Set<string>>(new Set());
   const [items, setItems] = useState<ConversationListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [hoots, setHoots] = useState<HootForMe[]>([]);
@@ -30,9 +35,15 @@ export default function Inbox() {
 
   const load = useCallback(async () => {
     try {
-      const [convs, h] = await Promise.all([listConversations(), listHootsForMe().catch(() => [] as HootForMe[])]);
+      const [convs, h, n] = await Promise.all([
+        listConversations(),
+        listHootsForMe().catch(() => [] as HootForMe[]),
+        // Until the notes migration is run, the Notes tab is simply empty.
+        listTopicNotes().catch(() => [] as TopicNote[]),
+      ]);
       setItems(convs);
       setHoots(h);
+      setNotes(n);
     } catch (e) {
       Alert.alert('Could not load your inbox', e instanceof Error ? e.message : '');
     } finally {
@@ -45,7 +56,34 @@ export default function Inbox() {
       load();
     }, [load]),
   );
-  useRealtime('inbox', [{ table: 'messages', event: 'INSERT' }, { table: 'conversations' }, { table: 'hoots', event: 'INSERT' }], load, !!me);
+  useRealtime(
+    'inbox',
+    [
+      { table: 'messages', event: 'INSERT' },
+      { table: 'conversations' },
+      { table: 'hoots', event: 'INSERT' },
+      { table: 'topic_notes', event: 'INSERT', filter: `to_id=eq.${me}` },
+    ],
+    load,
+    !!me,
+  );
+
+  const unreadNotes = notes.filter((n) => !n.read_at).length;
+  // Looking at the Notes tab marks them as seen (which clears the badge), but keeps them
+  // highlighted until you switch away.
+  useEffect(() => {
+    if (tab !== 'notes' || !unreadNotes) return;
+    const fresh = notes.filter((n) => !n.read_at).map((n) => n.id);
+    // Remember which were new, then mark them read locally and on the server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNewNotes((s) => new Set([...s, ...fresh]));
+    setNotes((list) => list.map((n) => (n.read_at ? n : { ...n, read_at: new Date().toISOString() })));
+    markTopicNotesRead().catch(() => {});
+  }, [tab, notes, unreadNotes]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (tab !== 'notes') setNewNotes(new Set());
+  }, [tab]);
 
   const hootBack = async (h: HootForMe) => {
     setBusyHoot(h.from_id);
@@ -74,13 +112,7 @@ export default function Inbox() {
   const chats = items.filter((c) => !(c.status === 'request' && c.created_by !== me) && (c.last || c.status === 'active'));
   const list = tab === 'chats' ? chats : requests;
 
-  return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Animated.FlatList
-        data={list}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        ListHeaderComponent={
+  const header = (
       <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 14 }}>
             <T variant="title">Inbox</T>
             <Segmented
@@ -88,6 +120,7 @@ export default function Inbox() {
               onChange={setTab}
               options={[
                 { key: 'chats', label: 'Chats' },
+                { key: 'notes', label: unreadNotes ? `Notes · ${unreadNotes}` : 'Notes' },
                 { key: 'requests', label: `Requests · ${requests.length}` },
               ]}
             />
@@ -143,7 +176,26 @@ export default function Inbox() {
               </View>
             ) : null}
           </View>
-        }
+  );
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
+      {tab === 'notes' ? (
+        <NotesList
+          notes={notes}
+          unread={newNotes}
+          loading={loading}
+          reload={load}
+          header={header}
+          bottomSpace={tabSpace}
+          onScroll={onScroll}
+        />
+      ) : (
+      <Animated.FlatList
+        data={list}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        ListHeaderComponent={header}
         keyExtractor={(c) => c.id}
         contentContainerStyle={{ paddingBottom: tabSpace }}
         renderItem={({ item }) => {
@@ -194,6 +246,7 @@ export default function Inbox() {
           )
         }
       />
+      )}
       <CompactTitleBar title="Inbox" scrollY={scrollY} />
     </SafeAreaView>
   );

@@ -11,8 +11,9 @@ import { BookShelfStrip } from '../../components/BookShelfStrip';
 import { GlassTopBackground, useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
+import { NoteSheet } from '../../components/NoteSheet';
 import { Button, Chip, Empty, T } from '../../components/ui';
-import { getFeed, getOrStartConversation, getTrendingTags, setLiked } from '../../lib/api';
+import { getFeed, getTrendingTags, setLiked } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { FeedTopic } from '../../lib/types';
 import { cardEdge, fonts } from '../../theme/colors';
@@ -79,14 +80,8 @@ export default function Topics() {
     }
   };
 
-  const message = async (t: FeedTopic) => {
-    try {
-      const conv = await getOrStartConversation(t.user_id);
-      router.push({ pathname: '/chat/[id]', params: { id: conv.id, topic: t.body } });
-    } catch (e) {
-      Alert.alert('Could not start a chat', e instanceof Error ? e.message : '');
-    }
-  };
+  // The topic someone is writing a private note about (Inbox → Notes for the author).
+  const [noteFor, setNoteFor] = useState<FeedTopic | null>(null);
 
   const q = query.trim().replace(/^#/, '');
 
@@ -206,7 +201,7 @@ export default function Topics() {
             isMine={item.user_id === me}
             onLike={() => toggleLike(item)}
             onComments={() => router.push({ pathname: '/topic/[id]', params: { id: item.id } })}
-            onMessage={() => message(item)}
+            onNote={() => setNoteFor(item)}
             onOpenAuthor={() => router.push({ pathname: '/user/[id]', params: { id: item.user_id } })}
           />
         )}
@@ -248,6 +243,7 @@ export default function Topics() {
         <GlassTopBackground blurTarget={blurTarget} />
         <NestLogo color={colors.text} />
       </View>
+      <NoteSheet topic={noteFor} onClose={() => setNoteFor(null)} />
     </SafeAreaView>
   );
 }
