@@ -82,7 +82,7 @@ export default function Visitors() {
                   </T>
                 </View>
                 <T variant="small" style={{ color: colors.noticeFg }}>
-                  See who they are with Owl Plus.
+                  See who they are with Nooks Plus.
                 </T>
                 <Button title="See who visited" onPress={() => router.push('/owl-plus')} />
               </View>
@@ -93,11 +93,11 @@ export default function Visitors() {
         renderItem={({ item }) => {
           const isNew = !seenAt || item.visited_at > seenAt;
           if (!item.viewer_id) {
-            // Without Owl Plus: when, but not who.
+            // Without Nooks Plus: when, but not who.
             return (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Someone visited ${timeAgo(item.visited_at)}. Get Owl Plus to see who.`}
+                accessibilityLabel={`Someone visited ${timeAgo(item.visited_at)}. Get Nooks Plus to see who.`}
                 onPress={() => router.push('/owl-plus')}
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16,

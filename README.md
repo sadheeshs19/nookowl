@@ -41,7 +41,7 @@ cp .env.example .env
 
 Sign-in works by magic link: the app emails a link, and tapping it **on the same phone** opens Nooks Owl signed in. Supabase's built-in email sender only sends a few emails per hour, so connect your own SMTP (Authentication → Emails → SMTP Settings) before launch.
 
-Then run the other migrations the same way, in order: `20261029000000_credits_and_push.sql` (credits, call-time rules and push notifications) `20261029120000_request_calls_ring.sql` (an accepted call request rings the sender; minutes start only when they pick up) `20261030000000_free_minutes_30.sql` (30 free minutes a day) `20261030010000_profile_images.sql` (profile pictures and cover images) `20261030020000_hoots.sql` (hoots) `20261030030000_moderation.sql` (word filter, moderators, suspensions) `20261102000000_free_minutes_15.sql` (15 free minutes a day) and `20261102010000_gender_and_who_can_call.sql` (gender on profiles and “Who can call me”), the later ones in the folder by date, `20261111010000_notifications.sql` (the Alerts tab) `20261119010000_topic_notes.sql` (notes on topics, shown in Inbox → Notes) `20261119020000_profile_visits.sql` (Profile → Profile visitors) `20261119030000_incognito_and_plus_visitors.sql` (Owl Plus incognito, visitors for Owl Plus) and `20261119040000_split_owl_plus.sql` (invite reward = free calls only; Owl Plus is separate, via `credits.plus_until`) and `20261119050000_plus_unlimited_calls.sql` (Owl Plus includes unlimited calls).
+Then run the other migrations the same way, in order: `20261029000000_credits_and_push.sql` (credits, call-time rules and push notifications) `20261029120000_request_calls_ring.sql` (an accepted call request rings the sender; minutes start only when they pick up) `20261030000000_free_minutes_30.sql` (30 free minutes a day) `20261030010000_profile_images.sql` (profile pictures and cover images) `20261030020000_hoots.sql` (hoots) `20261030030000_moderation.sql` (word filter, moderators, suspensions) `20261102000000_free_minutes_15.sql` (15 free minutes a day) and `20261102010000_gender_and_who_can_call.sql` (gender on profiles and “Who can call me”), the later ones in the folder by date, `20261111010000_notifications.sql` (the Alerts tab) `20261119010000_topic_notes.sql` (notes on topics, shown in Inbox → Notes) `20261119020000_profile_visits.sql` (Profile → Profile visitors) `20261119030000_incognito_and_plus_visitors.sql` (Nooks Plus incognito, visitors for Nooks Plus) and `20261119040000_split_owl_plus.sql` (invite reward = free calls only; Nooks Plus is separate, via `credits.plus_until`) and `20261119050000_plus_unlimited_calls.sql` (Nooks Plus includes unlimited calls).
 
 ### 3. Agora
 
@@ -87,18 +87,18 @@ npx expo start --dev-client
 
 To test calls you need two accounts on two phones (or a phone and an emulator).
 
-### 7. Owl Plus subscriptions (RevenueCat)
+### 7. Nooks Plus subscriptions (RevenueCat)
 
-Owl Plus (unlimited calls, see who visited, incognito, age filter, no ads) is sold as a monthly and a yearly subscription through Google Play and the App Store, managed by [RevenueCat](https://www.revenuecat.com). Until it's set up, the Owl Plus screen says "coming soon".
+Nooks Plus (unlimited calls, see who visited, incognito, age filter, no ads) is sold as a monthly and a yearly subscription through Google Play and the App Store, managed by [RevenueCat](https://www.revenuecat.com). Until it's set up, the Nooks Plus screen says "coming soon".
 
-1. **Stores.** Play Console: set up a payments profile, then Monetize → Subscriptions → create `owl_plus` with two base plans, `monthly` and `yearly`. App Store Connect: sign the Paid Apps agreement (banking and tax), then create a subscription group "Owl Plus" with `owl_plus_monthly` and `owl_plus_yearly`.
+1. **Stores.** Play Console: set up a payments profile, then Monetize → Subscriptions → create `nooks_plus` with two base plans, `monthly` and `yearly`. App Store Connect: sign the Paid Apps agreement (banking and tax), then create a subscription group "Nooks Plus" with `nooks_plus_monthly` and `nooks_plus_yearly`.
 2. **RevenueCat.** Create a project with the Android app (`com.nooksowl.app`, upload a Play service account key) and the iOS app (App Store Connect API key). Add the products, an entitlement called **`plus`** containing them, and a default offering with **Monthly** and **Annual** packages.
 3. **App keys.** Put the public SDK keys in `.env` and the EAS environment as `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` and `EXPO_PUBLIC_REVENUECAT_IOS_KEY`.
 4. **Server.** `supabase secrets set REVENUECAT_SECRET_KEY=sk_... REVENUECAT_WEBHOOK_AUTH=<long random string>` and `supabase functions deploy owl-plus --no-verify-jwt`.
 5. **Webhook.** RevenueCat → Integrations → Webhooks: URL `https://<project>.supabase.co/functions/v1/owl-plus`, Authorization header = the same `REVENUECAT_WEBHOOK_AUTH` value.
-6. Rebuild the app (the subscription SDK is native). App user IDs are Supabase user IDs, so Owl Plus follows the account across phones.
+6. Rebuild the app (the subscription SDK is native). App user IDs are Supabase user IDs, so Nooks Plus follows the account across phones.
 
-To give someone Owl Plus by hand (testing, support): `update credits set plus_until = now() + interval '30 days' where user_id = '<id>';`
+To give someone Nooks Plus by hand (testing, support): `update credits set plus_until = now() + interval '30 days' where user_id = '<id>';`
 
 ## Store review essentials
 

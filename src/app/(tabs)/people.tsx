@@ -41,7 +41,7 @@ export default function People() {
   const { credits, openSheet, hasPlus } = useCredits();
   const [people, setPeople] = useState<Profile[]>([]);
   const [index, setIndex] = useState(0);
-  // Filters for Discover (language, gender, and age for Owl Plus), remembered between visits.
+  // Filters for Discover (language, gender, and age for Nooks Plus), remembered between visits.
   const { filter, saved, change: saveFilter } = usePeopleFilter(hasPlus);
   const [filterOpen, setFilterOpen] = useState(false);
   const changeFilter = (f: typeof saved) => {

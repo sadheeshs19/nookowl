@@ -19,7 +19,7 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'close', title: 'No ads', body: 'No ads after calls.' },
 ];
 
-/** What Owl Plus, the premium tier, includes. */
+/** What Nooks Plus, the premium tier, includes. */
 export default function OwlPlus() {
   const { colors } = useTheme();
   const { hasPlus, plusUntil, refreshInvite } = useCredits();
@@ -51,7 +51,7 @@ export default function OwlPlus() {
       if (await buyPlan(chosen)) {
         await refreshInvite();
         haptic.success();
-        Alert.alert('Welcome to Owl Plus', 'Everything is unlocked. Thanks for supporting Nooks Owl!');
+        Alert.alert('Welcome to Nooks Plus', 'Everything is unlocked. Thanks for supporting Nooks Owl!');
       }
     } catch (e) {
       Alert.alert('Could not complete the purchase', e instanceof Error ? e.message : 'Please try again.');
@@ -82,9 +82,9 @@ export default function OwlPlus() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 20 }}>
         <View style={{ alignItems: 'center', gap: 12 }}>
           <OwlPlusMark size={72} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.text, textAlign: 'center' }}>Owl Plus</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.text, textAlign: 'center' }}>Nooks Plus</Text>
           <T muted style={{ textAlign: 'center' }}>
-            {hasPlus ? 'Owl Plus is on. Thanks for supporting Nooks Owl!' : 'More ways to find the right people to talk to.'}
+            {hasPlus ? 'Nooks Plus is on. Thanks for supporting Nooks Owl!' : 'More ways to find the right people to talk to.'}
           </T>
         </View>
 
@@ -112,7 +112,7 @@ export default function OwlPlus() {
         ) : !PURCHASES_AVAILABLE ? (
           <View style={{ gap: 12 }}>
             <View style={{ padding: 16, borderRadius: 18, backgroundColor: colors.noticeBg }}>
-              <T style={{ color: colors.noticeFg, textAlign: 'center' }}>Owl Plus is coming soon. Update the app to get it when it’s ready.</T>
+              <T style={{ color: colors.noticeFg, textAlign: 'center' }}>Nooks Plus is coming soon. Update the app to get it when it’s ready.</T>
             </View>
             <Button kind="secondary" title="Invite friends for free calls" onPress={() => router.push('/invite')} />
           </View>
@@ -120,7 +120,7 @@ export default function OwlPlus() {
           <ActivityIndicator color={colors.accent} />
         ) : plans.length === 0 ? (
           <View style={{ gap: 12 }}>
-            <T muted style={{ textAlign: 'center' }}>Owl Plus isn’t available right now. Please try again later.</T>
+            <T muted style={{ textAlign: 'center' }}>Nooks Plus isn’t available right now. Please try again later.</T>
             <Button kind="secondary" title="Try again" onPress={loadPlans} />
           </View>
         ) : (
@@ -166,7 +166,7 @@ export default function OwlPlus() {
                 </Pressable>
               );
             })}
-            <Button title="Get Owl Plus" onPress={buy} loading={busy} disabled={!chosen} />
+            <Button title="Get Nooks Plus" onPress={buy} loading={busy} disabled={!chosen} />
             <T variant="small" muted style={{ textAlign: 'center' }}>
               {chosen
                 ? `${chosen.price} every ${chosen.kind === 'yearly' ? 'year' : 'month'} until you cancel. Renews automatically; cancel any time in ${Platform.OS === 'ios' ? 'the App Store' : 'Google Play'} at least 24 hours before it renews.`

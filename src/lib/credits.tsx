@@ -18,9 +18,9 @@ type CreditsState = {
   refreshInvite: () => Promise<void>;
   /** Free-calls reward from inviting friends: unlimited call minutes until it runs out. */
   hasPass: boolean;
-  /** Owl Plus, the premium tier: age filter, profile visitors, incognito and no ads. */
+  /** Nooks Plus, the premium tier: age filter, profile visitors, incognito and no ads. */
   hasPlus: boolean;
-  /** When Owl Plus renews or ends, if it's on. */
+  /** When Nooks Plus renews or ends, if it's on. */
   plusUntil: string | null;
 };
 
@@ -84,7 +84,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
       setPlusUntil(plus);
       setHasPlus(!!plus && new Date(plus).getTime() > Date.now());
     } catch {
-      // Older database without Owl Plus: no premium.
+      // Older database without Nooks Plus: no premium.
     }
   }, [signedIn]);
 
@@ -97,7 +97,7 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [refreshInvite]);
 
-  // Link subscriptions to this account (RevenueCat), so Owl Plus follows the login.
+  // Link subscriptions to this account (RevenueCat), so Nooks Plus follows the login.
   const userId = signedIn ? session!.user.id : null;
   useEffect(() => {
     setupPurchases(userId).catch(() => {});

@@ -14,7 +14,7 @@ import { useTheme } from '../theme/ThemeProvider';
 export type PeopleFilter = {
   language: string | null;
   gender: 'woman' | 'man' | 'nonbinary' | null;
-  /** One of AGE_RANGES' labels. Owl Plus only. */
+  /** One of AGE_RANGES' labels. Nooks Plus only. */
   age: string | null;
 };
 
@@ -42,7 +42,7 @@ const GENDER_OPTIONS: { key: PeopleFilter['gender']; label: string }[] = [
 
 /**
  * The saved filter, remembered on this phone. The age part only counts while the person
- * has Owl Plus; it comes back on its own if they get Owl Plus again.
+ * has Nooks Plus; it comes back on its own if they get Nooks Plus again.
  */
 export function usePeopleFilter(hasPass: boolean) {
   const [saved, setSaved] = useState<PeopleFilter>(NO_FILTER);
@@ -99,7 +99,7 @@ export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) 
   return list;
 }
 
-/** One sheet with every People filter: language (a dropdown), gender, and age (Owl Plus). */
+/** One sheet with every People filter: language (a dropdown), gender, and age (Nooks Plus). */
 export function FilterSheet({
   visible,
   value,
@@ -115,7 +115,7 @@ export function FilterSheet({
   onChange: (f: PeopleFilter) => void;
   onClose: () => void;
   hasPass: boolean;
-  /** Opens the Owl Plus screen. */
+  /** Opens the Nooks Plus screen. */
   onGetPlus: () => void;
   myLanguages: string[];
   /** How many people the current filter shows. */
@@ -231,7 +231,7 @@ export function FilterSheet({
             </View>
           </View>
 
-          {/* Age: Owl Plus */}
+          {/* Age: Nooks Plus */}
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="label">Age</T>
@@ -250,14 +250,14 @@ export function FilterSheet({
             ) : (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Filter by age with Owl Plus"
+                accessibilityLabel="Filter by age with Nooks Plus"
                 onPress={onGetPlus}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: colors.noticeBg }}
               >
                 <Icon name="lock" size={18} color={colors.noticeFg} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <T variant="label" style={{ color: colors.noticeFg }}>Filter by age with Owl Plus</T>
-                  <T variant="small" style={{ color: colors.noticeFg }}>See what Owl Plus includes</T>
+                  <T variant="label" style={{ color: colors.noticeFg }}>Filter by age with Nooks Plus</T>
+                  <T variant="small" style={{ color: colors.noticeFg }}>See what Nooks Plus includes</T>
                 </View>
                 <Icon name="chevronRight" size={18} color={colors.noticeFg} />
               </Pressable>

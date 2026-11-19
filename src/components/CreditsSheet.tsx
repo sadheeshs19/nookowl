@@ -129,7 +129,7 @@ export function CreditsSheet({
         >
           <OwlPlusMark size={30} />
           <View style={{ flex: 1 }}>
-            <T variant="label">Get Owl Plus</T>
+            <T variant="label">Get Nooks Plus</T>
             <T variant="small" muted>Unlimited calls, every day</T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />

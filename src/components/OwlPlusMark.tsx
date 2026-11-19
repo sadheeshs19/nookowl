@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Icon } from './icons';
 
-/** The Owl Plus badge: a white owl-plus on Nooks orange, in a soft rounded square (same in every theme). */
+/** The Nooks Plus badge: a white owl-plus on Nooks orange, in a soft rounded square (same in every theme). */
 export function OwlPlusMark({ size = 28, color = '#C2410C', iconColor = '#FFFFFF' }: { size?: number; color?: string; iconColor?: string }) {
   return (
     <View

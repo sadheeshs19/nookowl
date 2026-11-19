@@ -58,7 +58,7 @@ export default function ProfileScreen() {
     }, [load, loadVisitors]),
   );
 
-  // Incognito is Owl Plus only; it switches off by itself when Owl Plus ends.
+  // Incognito is Nooks Plus only; it switches off by itself when Nooks Plus ends.
   const [incognitoOn, setIncognitoOn] = useState(!!profile?.incognito);
   const incognito = hasPlus && incognitoOn;
   const toggleIncognito = async (v: boolean) => {
@@ -256,7 +256,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{hasPass || hasPlus ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
             <T variant="small" muted>
-              {hasPlus ? 'Included with Owl Plus' : hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}
+              {hasPlus ? 'Included with Nooks Plus' : hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}
             </T>
           </View>
           {hasPass || hasPlus ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
@@ -264,13 +264,13 @@ export default function ProfileScreen() {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={hasPlus ? 'Owl Plus is on' : 'Get Owl Plus'}
+          accessibilityLabel={hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}
           onPress={() => router.push('/owl-plus')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
         >
           <OwlPlusMark size={30} />
           <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">{hasPlus ? 'Owl Plus is on' : 'Get Owl Plus'}</T>
+            <T variant="label">{hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}</T>
             <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'Unlimited calls, see who visited, incognito and more'}</T>
           </View>
           <Icon name="chevronRight" size={18} color={colors.muted} />
@@ -306,7 +306,7 @@ export default function ProfileScreen() {
             <T variant="small" muted>
               {visitors
                 ? visitors.total
-                  ? `${visitors.total} in the last 30 days${hasPlus ? '' : ' · see who with Owl Plus'}`
+                  ? `${visitors.total} in the last 30 days${hasPlus ? '' : ' · see who with Nooks Plus'}`
                   : 'No visitors yet'
                 : 'See who looked at your profile'}
             </T>

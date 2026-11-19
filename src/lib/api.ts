@@ -90,7 +90,7 @@ export async function setOpenToCalls(open: boolean) {
   check(await supabase.from('profiles').update({ open_to_calls: open }).eq('id', id));
 }
 
-/** Owl Plus incognito: hidden from People, visits not recorded. Only works while Owl Plus (not the free-calls reward) is active. */
+/** Nooks Plus incognito: hidden from People, visits not recorded. Only works while Nooks Plus (not the free-calls reward) is active. */
 export async function setIncognito(on: boolean) {
   const id = await me();
   check(await supabase.from('profiles').update({ incognito: on }).eq('id', id));
@@ -496,7 +496,7 @@ export async function deleteTopicNote(id: string) {
 }
 
 // ---------------------------------------------------------------- profile visitors
-/** Without Owl Plus, viewer_id, username, avatar_path and gender are null: you see when, not who. */
+/** Without Nooks Plus, viewer_id, username, avatar_path and gender are null: you see when, not who. */
 export type ProfileVisitor = {
   viewer_id: string | null;
   username: string | null;
@@ -505,7 +505,7 @@ export type ProfileVisitor = {
   visited_at: string;
 };
 
-/** When my Owl Plus (the premium tier) ends, or null if I don't have it. */
+/** When my Nooks Plus (the premium tier) ends, or null if I don't have it. */
 export async function getOwlPlus(): Promise<string | null> {
   return (check(await supabase.rpc('get_owl_plus')) as string | null) ?? null;
 }

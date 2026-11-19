@@ -1,12 +1,12 @@
-// Supabase Edge Function: keeps Owl Plus (credits.plus_until) in step with RevenueCat.
+// Supabase Edge Function: keeps Nooks Plus (credits.plus_until) in step with RevenueCat.
 //
 // Called two ways:
-//  1. By the app right after a purchase or restore (with the person's login), so Owl Plus
+//  1. By the app right after a purchase or restore (with the person's login), so Nooks Plus
 //     switches on straight away.
 //  2. By RevenueCat's webhook on every subscription change (renewal, cancellation,
 //     expiry, refund...), with the shared secret in the Authorization header.
 // Either way it asks RevenueCat's API for the truth and writes the end date of the "plus"
-// entitlement, so nothing the caller sends can grant Owl Plus by itself.
+// entitlement, so nothing the caller sends can grant Nooks Plus by itself.
 //
 // Secrets (supabase secrets set ...):
 //   REVENUECAT_SECRET_KEY    RevenueCat > Project settings > API keys > secret key (sk_...)
@@ -40,7 +40,7 @@ function serviceKey(): string {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Asks RevenueCat when this person's Owl Plus ends. Null when they don't have it. */
+/** Asks RevenueCat when this person's Nooks Plus ends. Null when they don't have it. */
 async function plusUntil(userId: string): Promise<string | null> {
   const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, {
     headers: { Authorization: `Bearer ${Deno.env.get('REVENUECAT_SECRET_KEY')}` },
@@ -57,7 +57,7 @@ async function plusUntil(userId: string): Promise<string | null> {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
-  if (!Deno.env.get('REVENUECAT_SECRET_KEY')) return json({ error: 'Owl Plus is not set up yet' }, 503);
+  if (!Deno.env.get('REVENUECAT_SECRET_KEY')) return json({ error: 'Nooks Plus is not set up yet' }, 503);
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey(), { auth: { persistSession: false } });
   const header = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');

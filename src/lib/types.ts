@@ -19,7 +19,7 @@ export type Profile = {
   show_age?: boolean;
   /** Age, when the viewer is allowed to see it (people list and profile pages only). */
   age?: number | null;
-  /** Owl Plus incognito: hidden from People and profile visits aren't recorded. */
+  /** Nooks Plus incognito: hidden from People and profile visits aren't recorded. */
   incognito?: boolean;
   /** Suspended by a moderator. */
   banned?: boolean;

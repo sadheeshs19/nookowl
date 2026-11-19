@@ -7,7 +7,7 @@ const API_KEY = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_K
 
 /**
  * Whether subscriptions can work in this build: the native module is there (builds made
- * before Owl Plus don't have it) and a RevenueCat key is set.
+ * before Nooks Plus don't have it) and a RevenueCat key is set.
  */
 export const PURCHASES_AVAILABLE = NativeModules.RNPurchases != null && !!API_KEY;
 
@@ -34,7 +34,7 @@ export async function setupPurchases(userId: string | null) {
 
 export type PlusPlan = { pkg: PurchasesPackage; kind: 'monthly' | 'yearly'; price: string; perMonth: string | null };
 
-/** The Owl Plus plans for sale, with prices in the person's own currency. */
+/** The Nooks Plus plans for sale, with prices in the person's own currency. */
 export async function getPlusPlans(): Promise<PlusPlan[]> {
   if (!PURCHASES_AVAILABLE) return [];
   const offerings = await Purchases.getOfferings();
@@ -51,7 +51,7 @@ export async function getPlusPlans(): Promise<PlusPlan[]> {
   return plans;
 }
 
-/** Asks our server to check RevenueCat and switch Owl Plus on (or off). */
+/** Asks our server to check RevenueCat and switch Nooks Plus on (or off). */
 export async function syncOwlPlus() {
   const { error } = await supabase.functions.invoke('owl-plus', { method: 'POST' });
   if (error) throw error;
@@ -69,7 +69,7 @@ export async function buyPlan(plan: PlusPlan): Promise<boolean> {
   return true;
 }
 
-/** Restores Owl Plus bought earlier on this store account. */
+/** Restores Nooks Plus bought earlier on this store account. */
 export async function restorePlus() {
   await Purchases.restorePurchases();
   await syncOwlPlus();
