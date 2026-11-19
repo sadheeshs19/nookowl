@@ -1,15 +1,16 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, Animated, Image, PanResponder, Pressable, Text, View } from 'react-native';
+import { Alert, Animated, Image, Modal, PanResponder, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PersonCardSkeleton } from '../../components/Skeleton';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NightCover } from '../../components/NightCover';
-import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
+import { Avatar, Button, Chip, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { LanguageSheet } from '../../components/LanguagePicker';
+import { OwlPlusMark } from '../../components/OwlPlusMark';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
 import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
@@ -25,8 +26,28 @@ const SWIPE_AT = 110;
 
 type Section = 'discover' | 'requests';
 
-/** Where the People language filter is remembered on this phone. */
+/** Where the People filters are remembered on this phone. */
 const FILTER_KEY = 'people.filter.languages';
+const AGE_KEY = 'people.filter.age';
+
+/** Age ranges for the Owl Plus age filter. */
+type AgeRange = { label: string; min: number; max: number };
+const AGE_RANGES: AgeRange[] = [
+  { label: '18–24', min: 18, max: 24 },
+  { label: '25–34', min: 25, max: 34 },
+  { label: '35–44', min: 35, max: 44 },
+  { label: '45+', min: 45, max: 200 },
+];
+
+/**
+ * Age filter: only people who show their age and fall inside the range. People who
+ * hid their age are left out, so the filter never reveals how old they are.
+ */
+function inAgeRange(p: Profile, range: AgeRange) {
+  if (p.show_age === false || !p.birth_year) return false;
+  const age = new Date().getFullYear() - p.birth_year;
+  return age >= range.min && age <= range.max;
+}
 
 /**
  * The cards to show: with a language filter, only people who speak at least one of those
@@ -53,7 +74,7 @@ export default function People() {
   }
   const requests = useCallRequests();
   const { profile: me } = useAuth();
-  const { credits, openSheet } = useCredits();
+  const { credits, openSheet, hasPass } = useCredits();
   const [people, setPeople] = useState<Profile[]>([]);
   const [index, setIndex] = useState(0);
   // Language filter for Discover, remembered between visits.
@@ -67,6 +88,25 @@ export default function People() {
       })
       .catch(() => {});
   }, []);
+  // Age filter: an Owl Plus feature. Saved on the phone; only applied while Owl Plus is active.
+  const [ageLabel, setAgeLabel] = useState<string | null>(null);
+  const [ageOpen, setAgeOpen] = useState(false);
+  const [plusInfoOpen, setPlusInfoOpen] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(AGE_KEY)
+      .then((v) => {
+        if (v && AGE_RANGES.some((r) => r.label === v)) setAgeLabel(v);
+      })
+      .catch(() => {});
+  }, []);
+  const ageRange = hasPass ? (AGE_RANGES.find((r) => r.label === ageLabel) ?? null) : null;
+  const changeAge = (label: string | null) => {
+    setAgeLabel(label);
+    setIndex(0);
+    setAgeOpen(false);
+    if (label) AsyncStorage.setItem(AGE_KEY, label).catch(() => {});
+    else AsyncStorage.removeItem(AGE_KEY).catch(() => {});
+  };
   const changeFilter = (langs: string[]) => {
     setLangFilter(langs);
     setIndex(0);
@@ -95,7 +135,11 @@ export default function People() {
     }, [load]),
   );
 
-  const shown = useMemo(() => arrange(people, langFilter, me?.languages ?? []), [people, langFilter, me?.languages]);
+  const shown = useMemo(() => {
+    const list = arrange(people, langFilter, me?.languages ?? []);
+    return ageRange ? list.filter((p) => inAgeRange(p, ageRange)) : list;
+  }, [people, langFilter, me?.languages, ageRange]);
+  const filtering = langFilter.length > 0 || !!ageRange;
   const current = shown[index];
   const next = shown[index + 1];
 
@@ -194,7 +238,7 @@ export default function People() {
             scaleTo={0.96}
             style={{
               flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12,
-              borderRadius: 999, backgroundColor: langFilter.length ? colors.accent : colors.fill, maxWidth: '85%',
+              borderRadius: 999, backgroundColor: langFilter.length ? colors.accent : colors.fill, maxWidth: '55%',
             }}
           >
             <Icon name="filter" size={16} color={langFilter.length ? colors.onAccent : colors.text} />
@@ -206,8 +250,33 @@ export default function People() {
             </Text>
             <Icon name="chevronDown" size={16} color={langFilter.length ? colors.onAccent : colors.muted} />
           </PressableScale>
-          {langFilter.length ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Clear language filter" hitSlop={8} onPress={() => changeFilter([])}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={hasPass ? `Age filter: ${ageRange ? ageRange.label : 'any age'}` : 'Age filter, an Owl Plus feature'}
+            onPress={() => (hasPass ? setAgeOpen(true) : setPlusInfoOpen(true))}
+            feedback="select"
+            scaleTo={0.96}
+            style={{
+              flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12,
+              borderRadius: 999, backgroundColor: ageRange ? colors.accent : colors.fill,
+            }}
+          >
+            {hasPass ? null : <OwlPlusMark size={18} />}
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: ageRange ? colors.onAccent : colors.text }}>
+              {ageRange ? ageRange.label : 'Age'}
+            </Text>
+            <Icon name="chevronDown" size={16} color={ageRange ? colors.onAccent : colors.muted} />
+          </PressableScale>
+          {filtering ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear filters"
+              hitSlop={8}
+              onPress={() => {
+                changeFilter([]);
+                if (ageLabel) changeAge(null);
+              }}
+            >
               <T variant="small" style={{ color: colors.accent }}>Clear</T>
             </Pressable>
           ) : null}
@@ -221,6 +290,36 @@ export default function People() {
         title="People who speak"
         footerNote="Leave empty to see everyone. People who share a language with you always come first."
       />
+      <BottomSheet visible={ageOpen} onClose={() => setAgeOpen(false)}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <OwlPlusMark size={24} />
+          <T variant="title" style={{ fontSize: 20, flex: 1 }}>Age</T>
+        </View>
+        <T variant="small" muted>Only people who show their age on their profile are included.</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Chip label="Any age" selected={!ageLabel} onPress={() => changeAge(null)} />
+          {AGE_RANGES.map((r) => (
+            <Chip key={r.label} label={r.label} selected={ageLabel === r.label} onPress={() => changeAge(r.label)} />
+          ))}
+        </View>
+      </BottomSheet>
+      <BottomSheet visible={plusInfoOpen} onClose={() => setPlusInfoOpen(false)}>
+        <View style={{ alignItems: 'center', gap: 10 }}>
+          <OwlPlusMark size={44} />
+          <T variant="title" style={{ fontSize: 20, textAlign: 'center' }}>Filter by age with Owl Plus</T>
+          <T muted style={{ textAlign: 'center' }}>
+            Owl Plus also gives you unlimited call minutes and no ads. Invite 3 friends to get 3 days free.
+          </T>
+        </View>
+        <Button
+          title="Invite friends"
+          onPress={() => {
+            setPlusInfoOpen(false);
+            router.push('/invite');
+          }}
+        />
+        <Button title="Not now" kind="secondary" onPress={() => setPlusInfoOpen(false)} />
+      </BottomSheet>
     </View>
   );
 
@@ -254,12 +353,21 @@ export default function People() {
       <View style={{ flex: 1, marginHorizontal: 20 }}>
         {loading ? (
           <PersonCardSkeleton />
-        ) : !current && langFilter.length && people.length > shown.length ? (
-          // The filter hides everyone left: offer the way back instead of a dead end.
+        ) : !current && filtering && people.length > shown.length ? (
+          // The filters hide everyone left: offer the way back instead of a dead end.
           <Empty
-            title={`No one else who speaks ${langFilter.join(' or ')} is free right now`}
-            body={`${people.length - shown.length} ${people.length - shown.length === 1 ? 'person who speaks another language is' : 'people who speak other languages are'} open to calls.`}
-            action={<Button title="Show everyone" kind="secondary" onPress={() => changeFilter([])} />}
+            title="No one else matches your filters right now"
+            body={`${people.length - shown.length} more ${people.length - shown.length === 1 ? 'person is' : 'people are'} open to calls.`}
+            action={
+              <Button
+                title="Show everyone"
+                kind="secondary"
+                onPress={() => {
+                  changeFilter([]);
+                  if (ageLabel) changeAge(null);
+                }}
+              />
+            }
           />
         ) : !current ? (
           <Empty
@@ -386,5 +494,18 @@ function RoundButton({ label, icon, onPress, big, tint }: { label: string; icon:
       </PressableScale>
       <T variant="small" muted>{label}</T>
     </View>
+  );
+}
+
+/** A simple sheet that slides up from the bottom, for short choices. */
+function BottomSheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} />
+      <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+        <View style={{ padding: 20, gap: 14 }}>{children}</View>
+      </SafeAreaView>
+    </Modal>
   );
 }
