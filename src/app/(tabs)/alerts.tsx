@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Animated, Pressable, RefreshControl, View } from 'react-native';
+import { Animated, Pressable, RefreshControl, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RowSkeletons } from '../../components/Skeleton';
 import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle';
@@ -47,6 +47,7 @@ const LOOK: Record<AppNotification['kind'], { icon: IconName; tint: string }> = 
   comment: { icon: 'comment', tint: '#2F6FB0' },
   request_accepted: { icon: 'check', tint: '#15803D' },
   missed_call: { icon: 'phoneMissed', tint: '#B45309' },
+  five_stars: { icon: 'phone', tint: '#D97706' },
 };
 
 function describe(r: Row) {
@@ -61,6 +62,9 @@ function describe(r: Row) {
       return { title: `${who} accepted your call request`, detail: null };
     case 'missed_call':
       return { title: `Missed call from ${who}`, detail: 'Send a call request or a message to reach them.' };
+    case 'five_stars':
+      // Who rated stays private.
+      return { title: 'Someone gave your call 5 stars', detail: 'You earned 5 free call minutes. Keep it up!' };
   }
 }
 
@@ -101,6 +105,7 @@ export default function Alerts() {
   const rows = useMemo(() => group(list), [list]);
 
   const open = (n: AppNotification) => {
+    if (n.kind === 'five_stars') return;
     if ((n.kind === 'like' || n.kind === 'comment') && n.topic_id) {
       router.push({ pathname: '/topic/[id]', params: { id: n.topic_id } });
     } else {
@@ -131,7 +136,7 @@ export default function Alerts() {
           <View style={{ gap: 8, marginBottom: 4 }}>
             <T variant="title">Notifications</T>
             <T variant="small" muted>
-              Likes and comments on your topics, call requests people accepted, and calls you missed.
+              Likes and comments on your topics, call requests people accepted, calls you missed, and 5-star calls.
             </T>
           </View>
         }
@@ -158,7 +163,14 @@ export default function Alerts() {
               })}
             >
               <View>
-                <Avatar name={n.username} path={n.avatar_path} size={44} />
+                {n.kind === 'five_stars' ? (
+                  // Keep the rater anonymous: a star instead of their photo.
+                  <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 24, color: '#F59E0B' }}>★</Text>
+                  </View>
+                ) : (
+                  <Avatar name={n.username} path={n.avatar_path} size={44} />
+                )}
                 <View
                   style={{
                     position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11,

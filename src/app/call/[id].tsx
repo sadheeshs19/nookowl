@@ -192,6 +192,9 @@ export default function CallScreen() {
               </Pressable>
             ))}
           </View>
+          <T variant="small" style={{ color: NIGHT.muted, textAlign: 'center' }}>
+            {rating === 5 ? 'Thanks! 5-star calls earn them free minutes.' : 'Rating 5 stars earns them free call minutes.'}
+          </T>
         </View>
 
         <View style={{ gap: 10 }}>

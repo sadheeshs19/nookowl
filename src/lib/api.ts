@@ -430,7 +430,7 @@ export async function listHootsForMe(): Promise<HootForMe[]> {
 // ---------------------------------------------------------------- notifications
 export type AppNotification = {
   id: string;
-  kind: 'like' | 'comment' | 'request_accepted' | 'missed_call';
+  kind: 'like' | 'comment' | 'request_accepted' | 'missed_call' | 'five_stars';
   created_at: string;
   read_at: string | null;
   actor_id: string;
