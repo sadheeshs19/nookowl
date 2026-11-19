@@ -7,7 +7,7 @@ import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
-import { OwlPlusMark } from '../../components/OwlPlusMark';
+import { NooksPlusBadge } from '../../components/NooksPlus';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, Segmented, T, Toggle } from '../../components/ui';
 import { deleteTopic, getFeed, isAdmin, listProfileVisitors, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
@@ -213,7 +213,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="heading">{profile.username}</T>
-              {hasPlus ? <OwlPlusMark size={20} /> : null}
+              {hasPlus ? <NooksPlusBadge size={18} label="Nooks Plus member" /> : null}
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
             </View>
             <T variant="small" muted>
@@ -268,7 +268,7 @@ export default function ProfileScreen() {
           onPress={() => router.push('/owl-plus')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
         >
-          <OwlPlusMark size={30} />
+          <NooksPlusBadge size={24} />
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}</T>
             <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'Unlimited calls, see who visited, incognito and more'}</T>
@@ -324,7 +324,7 @@ export default function ProfileScreen() {
             <Icon name="eye" size={22} color={colors.accentText} />
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="label">Incognito</T>
-              <OwlPlusMark size={20} />
+              <NooksPlusBadge size={18} />
             </View>
             <Toggle accessibilityLabel="Incognito" value={incognito} onValueChange={toggleIncognito} />
           </View>

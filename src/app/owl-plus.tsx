@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/icons';
-import { OwlPlusMark } from '../components/OwlPlusMark';
+import { NooksPlusWordmark } from '../components/NooksPlus';
 import { Button, T } from '../components/ui';
 import { useCredits } from '../lib/credits';
 import { haptic } from '../lib/haptics';
@@ -81,8 +81,7 @@ export default function OwlPlus() {
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 20 }}>
         <View style={{ alignItems: 'center', gap: 12 }}>
-          <OwlPlusMark size={72} />
-          <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.text, textAlign: 'center' }}>Nooks Plus</Text>
+          <NooksPlusWordmark size={48} />
           <T muted style={{ textAlign: 'center' }}>
             {hasPlus ? 'Nooks Plus is on. Thanks for supporting Nooks Owl!' : 'More ways to find the right people to talk to.'}
           </T>

@@ -8,7 +8,7 @@ import type { Credits } from '../lib/types';
 import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './icons';
-import { OwlPlusMark } from './OwlPlusMark';
+import { NooksPlusBadge } from './NooksPlus';
 import { Button, T } from './ui';
 
 export function CreditsSheet({
@@ -127,7 +127,7 @@ export function CreditsSheet({
           }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.surface }}
         >
-          <OwlPlusMark size={30} />
+          <NooksPlusBadge size={24} />
           <View style={{ flex: 1 }}>
             <T variant="label">Get Nooks Plus</T>
             <T variant="small" muted>Unlimited calls, every day</T>

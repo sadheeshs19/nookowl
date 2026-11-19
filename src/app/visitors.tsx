@@ -8,7 +8,7 @@ import { Icon } from '../components/icons';
 import { RowSkeletons } from '../components/Skeleton';
 import { Avatar, Button, Empty, T } from '../components/ui';
 import { useCredits } from '../lib/credits';
-import { OwlPlusMark } from '../components/OwlPlusMark';
+import { NooksPlusBadge } from '../components/NooksPlus';
 import { listProfileVisitors, VISITORS_SEEN_KEY, type ProfileVisitor } from '../lib/api';
 import { timeAgo } from '../lib/format';
 import { useTheme } from '../theme/ThemeProvider';
@@ -76,7 +76,7 @@ export default function Visitors() {
             {!hasPlus && list.length ? (
               <View style={{ gap: 10, padding: 16, borderRadius: 18, backgroundColor: colors.noticeBg }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <OwlPlusMark size={28} />
+                  <NooksPlusBadge size={24} />
                   <T variant="label" style={{ flex: 1, color: colors.noticeFg }}>
                     {list.length === 1 ? 'Someone looked at your profile' : `${list.length} people looked at your profile`}
                   </T>
@@ -111,7 +111,7 @@ export default function Visitors() {
                   <View style={{ width: 110, height: 12, borderRadius: 6, backgroundColor: colors.fill }} />
                   <T variant="small" muted>Visited {timeAgo(item.visited_at)}</T>
                 </View>
-                <OwlPlusMark size={22} />
+                <NooksPlusBadge size={20} />
               </Pressable>
             );
           }

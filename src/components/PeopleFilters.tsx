@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from './icons';
-import { OwlPlusMark } from './OwlPlusMark';
+import { NooksPlusBadge } from './NooksPlus';
 import { Button, Chip, T } from './ui';
 import { LANGUAGES } from '../lib/languages';
 import type { Profile } from '../lib/types';
@@ -235,7 +235,7 @@ export function FilterSheet({
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="label">Age</T>
-              <OwlPlusMark size={20} />
+              <NooksPlusBadge size={18} />
             </View>
             {hasPass ? (
               <>
