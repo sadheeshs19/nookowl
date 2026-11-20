@@ -84,18 +84,23 @@ export function PressableScale({
 /** iOS-style switch in the app's accent colour, with a selection haptic. */
 export function Toggle({ value, onValueChange, accessibilityLabel }: { value: boolean; onValueChange: (v: boolean) => void; accessibilityLabel?: string }) {
   const { colors } = useTheme();
+  // A fixed box keeps every switch centred in its row and lined up with the others
+  // (Android's switch has uneven built-in spacing).
   return (
-    <Switch
-      accessibilityLabel={accessibilityLabel}
-      value={value}
-      onValueChange={(v) => {
-        haptic.select();
-        onValueChange(v);
-      }}
-      trackColor={{ true: colors.toggleOn, false: colors.toggleOff }}
-      thumbColor="#FFFFFF"
-      ios_backgroundColor={colors.toggleOff}
-    />
+    <View style={{ width: 56, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+      <Switch
+        accessibilityLabel={accessibilityLabel}
+        value={value}
+        onValueChange={(v) => {
+          haptic.select();
+          onValueChange(v);
+        }}
+        trackColor={{ true: colors.toggleOn, false: colors.toggleOff }}
+        thumbColor="#FFFFFF"
+        ios_backgroundColor={colors.toggleOff}
+        style={{ margin: 0 }}
+      />
+    </View>
   );
 }
 

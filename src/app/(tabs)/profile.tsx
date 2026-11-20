@@ -294,13 +294,13 @@ export default function ProfileScreen() {
             <Toggle accessibilityLabel="Open to calls" value={open} onValueChange={toggleOpen} />
           </View>
           <View style={{ height: 0.5, marginLeft: 38, backgroundColor: colors.border }} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 16, minHeight: 52 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 60 }}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Incognito, Nooks Plus. Show details"
               accessibilityState={{ expanded: incognitoInfo }}
               onPress={() => setIncognitoInfo((v) => !v)}
-              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52 }}
+              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60 }}
             >
               <Icon name="lock" size={14} color={colors.muted} />
               <T variant="label">Incognito</T>
