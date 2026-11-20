@@ -39,7 +39,7 @@ export default function UserProfile() {
       setPerson(p);
       // Shows up in their "Profile visitors" list. Best-effort; never blocks the screen.
       if (p) recordProfileVisit(id).catch(() => {});
-      setTopics(p && !p.limited ? await getFeed(undefined, id) : []);
+      setTopics(p ? await getFeed(undefined, id) : []);
     } catch {
       setPerson(null);
     } finally {
@@ -177,23 +177,20 @@ export default function UserProfile() {
           <View style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.card }}>
             <Icon name="user" size={20} color={colors.muted} />
             <T variant="small" muted style={{ flex: 1 }}>
-              This profile is private. You’ll see more once you two are chatting.
+              {person.username} keeps some personal details private. You’ll see them once you two are chatting.
             </T>
           </View>
-        ) : (
-          <>
-            {person.bio ? <T>{person.bio}</T> : null}
-            {person.interests.length ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {person.interests.map((tag) => (
-                  <View key={tag} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.card }}>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text }}>{tag}</Text>
-                  </View>
-                ))}
+        ) : null}
+        {person.bio ? <T>{person.bio}</T> : null}
+        {person.interests.length ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {person.interests.map((tag) => (
+              <View key={tag} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.card }}>
+                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text }}>{tag}</Text>
               </View>
-            ) : null}
-          </>
-        )}
+            ))}
+          </View>
+        ) : null}
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {canRequest ? (
@@ -211,25 +208,23 @@ export default function UserProfile() {
         </View>
         {requested ? <T variant="small" muted>Call request sent. We’ll ring you if they accept.</T> : null}
 
-        {!person.limited ? (
-          <View style={{ gap: 10 }}>
-            <T variant="label">Topics</T>
-            {topics.length === 0 ? (
-              <T variant="small" muted>No topics yet.</T>
-            ) : (
-              topics.map((t) => (
-                <Pressable key={t.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/topic/[id]', params: { id: t.id } })}>
-                  <Card>
-                    <T variant="topic">{t.body}</T>
-                    <T variant="small" muted>
-                      {[timeAgo(t.created_at), `${t.like_count} likes`, `${t.comment_count} comments`].join(' · ')}
-                    </T>
-                  </Card>
-                </Pressable>
-              ))
-            )}
-          </View>
-        ) : null}
+        <View style={{ gap: 10 }}>
+          <T variant="label">Topics</T>
+          {topics.length === 0 ? (
+            <T variant="small" muted>No topics yet.</T>
+          ) : (
+            topics.map((t) => (
+              <Pressable key={t.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/topic/[id]', params: { id: t.id } })}>
+                <Card>
+                  <T variant="topic">{t.body}</T>
+                  <T variant="small" muted>
+                    {[timeAgo(t.created_at), `${t.like_count} likes`, `${t.comment_count} comments`].join(' · ')}
+                  </T>
+                </Card>
+              </Pressable>
+            ))
+          )}
+        </View>
         </Animated.View>
       </ScrollView>
     </SafeAreaView>

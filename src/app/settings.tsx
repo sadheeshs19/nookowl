@@ -133,7 +133,7 @@ export default function SettingsScreen() {
           />
         </Group>
 
-        <Group title="Profile" footer="Your birth year is never shown. Private profiles show strangers only your nickname, photo and gender; people you chat with see everything.">
+        <Group title="Profile" footer="Your birth year is never shown. Hiding personal details keeps your city, bio and cover photo from strangers; people you chat with see everything.">
           <Row
             icon="user"
             tint={TILE.pink}
@@ -156,8 +156,8 @@ export default function SettingsScreen() {
           <Row
             icon="lock"
             tint={TILE.indigo}
-            title="Private profile"
-            right={<Toggle accessibilityLabel="Private profile" value={!!profile.is_private} onValueChange={changePrivate} />}
+            title="Hide personal details"
+            right={<Toggle accessibilityLabel="Hide personal details" value={!!profile.is_private} onValueChange={changePrivate} />}
           />
           <Row icon="card" tint={TILE.teal} title="Edit bio, city and languages" onPress={() => router.push('/edit-profile')} />
         </Group>

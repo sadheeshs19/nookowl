@@ -172,7 +172,7 @@ export type AdminReport = {
 
 /** A profile as someone else sees it. */
 export type ProfileView = Profile & {
-  /** Private profile and you aren't chatting: only the basics are filled in. */
+  /** They hide personal details and you aren't chatting: no city, bio or cover photo. */
   limited: boolean;
   topic_count: number;
   /** Their "Who can call me" lets you send call requests. */
