@@ -63,7 +63,8 @@ export function usePeopleFilter(hasPass: boolean) {
     setSaved(f);
     AsyncStorage.setItem(KEY, JSON.stringify(f)).catch(() => {});
   };
-  const filter = useMemo(() => (hasPass ? saved : { ...saved, age: null }), [saved, hasPass]);
+  // Gender and age only count while Nooks Plus is on; they come back if it's on again.
+  const filter = useMemo(() => (hasPass ? saved : { ...saved, gender: null, age: null }), [saved, hasPass]);
   return { filter, saved, change };
 }
 
@@ -99,7 +100,7 @@ export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) 
   return list;
 }
 
-/** One sheet with every People filter: language (a dropdown), gender, and age (Nooks Plus). */
+/** One sheet with every People filter: language (a dropdown, free), and gender and age (Nooks Plus). */
 export function FilterSheet({
   visible,
   value,
@@ -144,7 +145,7 @@ export function FilterSheet({
     onClose();
   };
 
-  const isSet = !!(value.language || value.gender || (hasPass && value.age));
+  const isSet = !!(value.language || (hasPass && (value.gender || value.age)));
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
@@ -221,24 +222,25 @@ export function FilterSheet({
             ) : null}
           </View>
 
-          {/* Gender */}
-          <View style={{ gap: 8 }}>
-            <T variant="label">Gender</T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {GENDER_OPTIONS.map((g) => (
-                <Chip key={g.label} label={g.label} selected={value.gender === g.key} onPress={() => onChange({ ...value, gender: g.key })} />
-              ))}
-            </View>
-          </View>
-
-          {/* Age: Nooks Plus */}
-          <View style={{ gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <T variant="label">Age</T>
-              <NooksPlusBadge size={18} />
-            </View>
-            {hasPass ? (
-              <>
+          {/* Gender and age: Nooks Plus */}
+          {hasPass ? (
+            <>
+              <View style={{ gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <T variant="label">Gender</T>
+                  <NooksPlusBadge size={18} />
+                </View>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {GENDER_OPTIONS.map((g) => (
+                    <Chip key={g.label} label={g.label} selected={value.gender === g.key} onPress={() => onChange({ ...value, gender: g.key })} />
+                  ))}
+                </View>
+              </View>
+              <View style={{ gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <T variant="label">Age</T>
+                  <NooksPlusBadge size={18} />
+                </View>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   <Chip label="Any age" selected={!value.age} onPress={() => onChange({ ...value, age: null })} />
                   {AGE_RANGES.map((r) => (
@@ -246,23 +248,26 @@ export function FilterSheet({
                   ))}
                 </View>
                 <T variant="small" muted>Only people who show their age on their profile are included.</T>
-              </>
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Filter by age with Nooks Plus"
-                onPress={onGetPlus}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: colors.noticeBg }}
-              >
-                <Icon name="lock" size={18} color={colors.noticeFg} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <T variant="label" style={{ color: colors.noticeFg }}>Filter by age with Nooks Plus</T>
-                  <T variant="small" style={{ color: colors.noticeFg }}>See what Nooks Plus includes</T>
+              </View>
+            </>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Filter by gender and age with Nooks Plus"
+              onPress={onGetPlus}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: colors.noticeBg }}
+            >
+              <Icon name="lock" size={18} color={colors.noticeFg} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <T variant="label" style={{ color: colors.noticeFg }}>Gender and age</T>
+                  <NooksPlusBadge size={18} />
                 </View>
-                <Icon name="chevronRight" size={18} color={colors.noticeFg} />
-              </Pressable>
-            )}
-          </View>
+                <T variant="small" style={{ color: colors.noticeFg }}>Filter who you see with Nooks Plus</T>
+              </View>
+              <Icon name="chevronRight" size={18} color={colors.noticeFg} />
+            </Pressable>
+          )}
 
           <Button title={matches === 1 ? 'Show 1 person' : `Show ${matches} people`} onPress={close} />
         </ScrollView>

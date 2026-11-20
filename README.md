@@ -89,7 +89,7 @@ To test calls you need two accounts on two phones (or a phone and an emulator).
 
 ### 7. Nooks Plus subscriptions (RevenueCat)
 
-Nooks Plus (unlimited calls, see who visited, incognito, age filter, no ads) is sold as a monthly and a yearly subscription through Google Play and the App Store, managed by [RevenueCat](https://www.revenuecat.com). Until it's set up, the Nooks Plus screen says "coming soon".
+Nooks Plus (unlimited calls, see who visited, incognito, gender and age filters, no ads) is sold as a monthly and a yearly subscription through Google Play and the App Store, managed by [RevenueCat](https://www.revenuecat.com). Until it's set up, the Nooks Plus screen says "coming soon".
 
 1. **Stores.** Play Console: set up a payments profile, then Monetize → Subscriptions → create `nooks_plus` with two base plans, `monthly` and `yearly`. App Store Connect: sign the Paid Apps agreement (banking and tax), then create a subscription group "Nooks Plus" with `nooks_plus_monthly` and `nooks_plus_yearly`.
 2. **RevenueCat.** Create a project with the Android app (`com.nooksowl.app`, upload a Play service account key) and the iOS app (App Store Connect API key). Add the products, an entitlement called **`plus`** containing them, and a default offering with **Monthly** and **Annual** packages.

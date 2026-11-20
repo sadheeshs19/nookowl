@@ -18,7 +18,7 @@ type CreditsState = {
   refreshInvite: () => Promise<void>;
   /** Free-calls reward from inviting friends: unlimited call minutes until it runs out. */
   hasPass: boolean;
-  /** Nooks Plus, the premium tier: age filter, profile visitors, incognito and no ads. */
+  /** Nooks Plus, the premium tier: unlimited calls, gender and age filters, profile visitors, incognito and no ads. */
   hasPlus: boolean;
   /** When Nooks Plus renews or ends, if it's on. */
   plusUntil: string | null;

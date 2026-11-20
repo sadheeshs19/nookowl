@@ -15,7 +15,7 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'phone', title: 'Unlimited calls', body: 'Call as much as you like. No minutes to count, no ads to watch.' },
   { icon: 'eye', title: 'See who visited you', body: 'Everyone who looked at your profile in the last 30 days.' },
   { icon: 'lock', title: 'Incognito', body: 'Hide from People and browse profiles without being seen. You can still message and send call requests.' },
-  { icon: 'filter', title: 'Filter by age', body: 'Find people in the age range you want to talk to.' },
+  { icon: 'filter', title: 'Filter by gender and age', body: 'Choose who you see in People. It never overrides who people allow to reach them.' },
   { icon: 'close', title: 'No ads', body: 'No ads after calls.' },
 ];
 
