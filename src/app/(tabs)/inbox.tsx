@@ -238,6 +238,9 @@ export default function Inbox() {
             : 'Say hello';
           return (
             <Swipeable
+              // The row needs a solid background so the Delete button stays hidden behind it
+              // until you swipe.
+              childrenContainerStyle={{ backgroundColor: colors.bg }}
               friction={2}
               rightThreshold={60}
               overshootRight={false}
@@ -266,7 +269,7 @@ export default function Inbox() {
               onPress={() => router.push({ pathname: '/chat/[id]', params: { id: item.id } })}
               style={({ pressed }) => ({
                 flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14,
-                borderBottomWidth: 1, borderBottomColor: colors.border, opacity: pressed ? 0.7 : 1,
+                borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: pressed ? colors.fill : colors.bg,
               })}
             >
               <Pressable
