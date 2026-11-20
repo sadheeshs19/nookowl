@@ -98,6 +98,8 @@ Nooks Plus (unlimited calls, see who visited, incognito, gender and age filters,
 5. **Webhook.** RevenueCat → Integrations → Webhooks: URL `https://<project>.supabase.co/functions/v1/owl-plus`, Authorization header = the same `REVENUECAT_WEBHOOK_AUTH` value.
 6. Rebuild the app (the subscription SDK is native). App user IDs are Supabase user IDs, so Nooks Plus follows the account across phones.
 
+**Prices (decided 20 Nov 2026):** India ₹399/month and ₹1,999/year (about ₹167/month, 58% off); elsewhere a base of $7.99/month and $39.99/year, converted by the stores. Offer a 3-day free trial on the yearly plan. The app shows whatever the stores charge, in local currency, and works out the yearly saving itself.
+
 To give someone Nooks Plus by hand (testing, support): `update credits set plus_until = now() + interval '30 days' where user_id = '<id>';`
 
 ## Store review essentials
