@@ -17,6 +17,7 @@ import { timeAgo } from '../../lib/format';
 import { deleteProfileImage, pickAndUploadProfileImage, profileImageUrl, type ProfileImageKind } from '../../lib/images';
 import type { FeedTopic } from '../../lib/types';
 import { fonts } from '../../theme/colors';
+import { countryLabel } from '../../lib/countries';
 import { useTheme } from '../../theme/ThemeProvider';
 
 export default function ProfileScreen() {
@@ -246,7 +247,7 @@ export default function ProfileScreen() {
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
             </View>
             <T variant="small" muted>
-              {[profile.city, profile.languages.length ? `Speaks ${profile.languages.join(', ')}` : null].filter(Boolean).join(' · ')}
+              {[countryLabel(profile.country), profile.city, profile.languages.length ? `Speaks ${profile.languages.join(', ')}` : null].filter(Boolean).join(' · ')}
             </T>
             {profile.bio ? (
               <T variant="small">{profile.bio}</T>

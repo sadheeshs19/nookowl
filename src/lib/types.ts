@@ -17,6 +17,8 @@ export type Profile = {
   is_private?: boolean;
   /** Show my age (from birth year) on my profile. */
   show_age?: boolean;
+  /** ISO country code shown as a flag; null means "Nooks" (not shown). */
+  country?: string | null;
   /** When they last had the app open (null if hidden, e.g. incognito). */
   last_seen_at?: string | null;
   /** When they switched on "Open to calls" (null when it's off). */

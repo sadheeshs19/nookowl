@@ -48,8 +48,8 @@ export async function saveProfile(p: Omit<Profile, 'created_at' | 'avatar_path' 
   check(await supabase.from('profiles').insert(p));
 }
 
-/** Bio, city, languages and interests. */
-export async function updateProfileDetails(d: { bio: string | null; city: string | null; languages: string[]; interests: string[] }) {
+/** Bio, country, city, languages and interests. */
+export async function updateProfileDetails(d: { bio: string | null; country: string | null; city: string | null; languages: string[]; interests: string[] }) {
   const id = await me();
   check(await supabase.from('profiles').update(d).eq('id', id));
 }

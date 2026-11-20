@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
+import { countryLabel } from '../../lib/countries';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, T } from '../../components/ui';
 import { block, getFeed, getOrStartConversation, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
@@ -138,7 +139,7 @@ export default function UserProfile() {
 
   const canChat = !!person.conversation_id || person.allow_card_chats !== false;
   const canRequest = person.open_to_calls && person.can_call && !requested;
-  const details = [person.city, person.languages.length ? `Speaks ${person.languages.join(', ')}` : null]
+  const details = [countryLabel(person.country), person.city, person.languages.length ? `Speaks ${person.languages.join(', ')}` : null]
     .filter(Boolean)
     .join(' · ');
 

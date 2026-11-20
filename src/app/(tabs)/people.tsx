@@ -7,6 +7,7 @@ import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
+import { countryLabel } from '../../lib/countries';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
@@ -311,7 +312,9 @@ export default function People() {
                 </View>
               </Pressable>
               <PresenceLine person={current} center />
-              {current.city ? <T variant="small" muted>{current.city}</T> : null}
+              {current.city || countryLabel(current.country) ? (
+                <T variant="small" muted>{[countryLabel(current.country), current.city].filter(Boolean).join(' · ')}</T>
+              ) : null}
               {current.bio ? <T style={{ textAlign: 'center' }}>{current.bio}</T> : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
                 {[...current.languages, ...current.interests].slice(0, 6).map((tag) => (

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../components/icons';
+import { CountryPicker } from '../components/CountryPicker';
 import { LanguagePicker } from '../components/LanguagePicker';
 import { Button, Chip, Field, T } from '../components/ui';
 import { updateProfileDetails } from '../lib/api';
@@ -17,6 +18,7 @@ export default function EditProfile() {
   const { profile, refreshProfile } = useAuth();
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [city, setCity] = useState(profile?.city ?? '');
+  const [country, setCountry] = useState<string | null>(profile?.country ?? null);
   const [languages, setLanguages] = useState<string[]>(profile?.languages ?? []);
   const [interests, setInterests] = useState<string[]>(profile?.interests ?? []);
   const [busy, setBusy] = useState(false);
@@ -35,6 +37,7 @@ export default function EditProfile() {
     try {
       await updateProfileDetails({
         bio: bio.trim() || null,
+        country,
         city: city.trim() || null,
         languages,
         interests,
@@ -73,6 +76,7 @@ export default function EditProfile() {
             <T variant="small" muted style={{ alignSelf: 'flex-end' }}>{bio.length}/{BIO_MAX}</T>
           </View>
 
+          <CountryPicker value={country} onChange={setCountry} />
           <Field label="City (optional)" value={city} onChangeText={setCity} placeholder="Kochi" maxLength={40} />
 
           <LanguagePicker label="Languages you can talk in" value={languages} onChange={setLanguages} />

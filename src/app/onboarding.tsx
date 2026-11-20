@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CountryPicker } from '../components/CountryPicker';
 import { LanguagePicker } from '../components/LanguagePicker';
 import { PrivacyPromise } from '../components/PrivacyPromise';
 import { Button, Chip, Field, T, Toggle } from '../components/ui';
@@ -19,6 +20,8 @@ export default function Onboarding() {
   const [username, setUsername] = useState('');
   const [birthYear, setBirthYear] = useState('');
   const [city, setCity] = useState('');
+  // Null is "Nooks": no country shown. People pick theirs if they want it on their profile.
+  const [country, setCountry] = useState<string | null>(null);
   const [bio, setBio] = useState('');
   const [languages, setLanguages] = useState<string[]>([]);
   const [gender, setGender] = useState<Gender | null>(null);
@@ -77,6 +80,7 @@ export default function Onboarding() {
         id: session.user.id,
         username: name,
         birth_year: year,
+        country,
         city: city.trim() || null,
         bio: bio.trim() || null,
         languages,
@@ -108,7 +112,7 @@ export default function Onboarding() {
         <ScrollView contentContainerStyle={{ padding: 24, gap: 20 }} keyboardShouldPersistTaps="handled">
           <View style={{ gap: 6 }}>
             <T variant="title">Set up your nook</T>
-            <T muted>People see your nickname, age, gender, city and languages. Never your email.</T>
+            <T muted>People see your nickname, age, gender, country, city and languages. Never your email.</T>
           </View>
 
           <Field label="Nickname" value={username} onChangeText={setUsername} placeholder="arjun.talks" autoCapitalize="none" autoCorrect={false} />
@@ -136,6 +140,7 @@ export default function Onboarding() {
             </View>
             <T variant="small" muted>Shown on your profile. You can choose who’s allowed to call you in Profile.</T>
           </View>
+          <CountryPicker value={country} onChange={setCountry} />
           <Field label="City (optional)" value={city} onChangeText={setCity} placeholder="Kochi" />
           <Field label="A line about you (optional)" value={bio} onChangeText={setBio} placeholder="Movies, travel stories, or honestly anything." maxLength={160} multiline />
 
