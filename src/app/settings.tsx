@@ -111,29 +111,48 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 48, gap: 26 }}>
         <T variant="title" style={{ marginLeft: 4 }}>Settings</T>
 
-        <Group title="Calls" footer={WHO_CAN_CALL.find((w) => w.key === who)?.hint}>
+        <Group
+          title="Privacy"
+          footer={`${WHO_CAN_CALL.find((w) => w.key === who)?.hint ?? ''} Hiding personal details keeps your city, bio and cover photo from strangers; your interests, languages and topics stay visible, and people you chat with see everything.`}
+        >
           <Row
             icon="phone"
             tint={TILE.green}
-            title="Who can call me"
+            title="Who can reach me"
             below={
-              <Segmented<WhoCanCall>
-                value={who}
-                onChange={changeWhoCanCall}
-                options={WHO_CAN_CALL.map((w) => ({ key: w.key, label: w.label }))}
-              />
+              <View style={{ gap: 10 }}>
+                <Segmented<WhoCanCall>
+                  value={who}
+                  onChange={changeWhoCanCall}
+                  options={WHO_CAN_CALL.map((w) => ({ key: w.key, label: w.label }))}
+                />
+                {/* Messages from People ride along with calls, so it's one setting, not two. */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <T variant="small" muted style={{ flex: 1 }}>
+                    {profile.allow_card_chats === false ? 'Call requests only, no messages from People' : 'They can also message you from People'}
+                  </T>
+                  <Toggle accessibilityLabel="Allow messages from People" value={profile.allow_card_chats !== false} onValueChange={changeCardChats} />
+                </View>
+              </View>
             }
           />
           <Row
-            icon="message"
-            tint={TILE.blue}
-            title="Chat button on my card"
-            subtitle={profile.allow_card_chats === false ? 'People can only send you call requests' : 'People can message you from People'}
-            right={<Toggle accessibilityLabel="Chat button on my card" value={profile.allow_card_chats !== false} onValueChange={changeCardChats} />}
+            icon="cake"
+            tint={TILE.orange}
+            title="Show my age"
+            subtitle={profile.show_age === false ? 'Hidden' : `Shown as ${age} · your birth year is never shown`}
+            right={<Toggle accessibilityLabel="Show my age" value={profile.show_age !== false} onValueChange={changeShowAge} />}
+          />
+          <Row
+            icon="lock"
+            tint={TILE.indigo}
+            title="Hide personal details"
+            subtitle="City, bio and cover photo"
+            right={<Toggle accessibilityLabel="Hide personal details" value={!!profile.is_private} onValueChange={changePrivate} />}
           />
         </Group>
 
-        <Group title="Profile" footer="Your birth year is never shown. Hiding personal details keeps your city, bio and cover photo from strangers; people you chat with see everything.">
+        <Group title="Profile">
           <Row
             icon="user"
             tint={TILE.pink}
@@ -145,19 +164,6 @@ export default function SettingsScreen() {
                 ))}
               </View>
             }
-          />
-          <Row
-            icon="cake"
-            tint={TILE.orange}
-            title="Show my age"
-            subtitle={profile.show_age === false ? 'Hidden' : `Shown as ${age}`}
-            right={<Toggle accessibilityLabel="Show my age" value={profile.show_age !== false} onValueChange={changeShowAge} />}
-          />
-          <Row
-            icon="lock"
-            tint={TILE.indigo}
-            title="Hide personal details"
-            right={<Toggle accessibilityLabel="Hide personal details" value={!!profile.is_private} onValueChange={changePrivate} />}
           />
           <Row icon="card" tint={TILE.teal} title="Edit bio, city and languages" onPress={() => router.push('/edit-profile')} />
         </Group>
