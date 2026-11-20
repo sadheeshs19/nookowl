@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, Animated, Image, Pressable, ScrollView, Text,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
+import { PresenceLine } from '../../components/PresenceLine';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, T } from '../../components/ui';
 import { block, getFeed, getOrStartConversation, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
@@ -170,7 +171,7 @@ export default function UserProfile() {
             <GenderAge gender={person.gender} age={person.age} size="large" />
           </View>
           {details ? <T variant="small" muted>{details}</T> : null}
-          {person.open_to_calls ? <T variant="small" style={{ color: colors.online }}>Open for calls</T> : null}
+          <PresenceLine person={person} />
         </View>
 
         {person.limited ? (

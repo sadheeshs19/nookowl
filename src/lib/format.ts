@@ -40,3 +40,27 @@ export function parseTags(input: string): string[] {
     .filter((t) => t.length >= 2)
     .slice(0, 3);
 }
+
+/**
+ * How recently someone was around: "Online" (in the last 2 minutes), "Active 12 min ago",
+ * "Active 3h ago", "Active 2d ago". Null after a week or when unknown.
+ */
+export function activeLabel(iso: string | null | undefined, now = Date.now()): { online: boolean; text: string } | null {
+  if (!iso) return null;
+  const m = Math.floor(Math.max(0, now - new Date(iso).getTime()) / 60000);
+  if (m < 2) return { online: true, text: 'Online' };
+  if (m < 60) return { online: false, text: `Active ${m} min ago` };
+  const h = Math.floor(m / 60);
+  if (h < 24) return { online: false, text: `Active ${h}h ago` };
+  const d = Math.floor(h / 24);
+  return d < 7 ? { online: false, text: `Active ${d}d ago` } : null;
+}
+
+/** "Open to calls since 9:30 AM" today, otherwise with the day ("since Tue 9:30 AM"). */
+export function openSinceLabel(iso: string | null | undefined, now = new Date()): string | null {
+  if (!iso) return null;
+  const t = new Date(iso);
+  const time = t.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const sameDay = t.toDateString() === now.toDateString();
+  return `Open to calls since ${sameDay ? time : `${t.toLocaleDateString(undefined, { weekday: 'short' })} ${time}`}`;
+}

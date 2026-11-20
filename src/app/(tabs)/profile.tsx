@@ -60,6 +60,7 @@ export default function ProfileScreen() {
 
   // Incognito is Nooks Plus only; it switches off by itself when Nooks Plus ends.
   const [incognitoOn, setIncognitoOn] = useState(!!profile?.incognito);
+  const [incognitoInfo, setIncognitoInfo] = useState(false);
   const incognito = hasPlus && incognitoOn;
   const toggleIncognito = async (v: boolean) => {
     if (!hasPlus) {
@@ -264,39 +265,69 @@ export default function ProfileScreen() {
           onPress={() => router.push('/edit-profile')}
         />
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}>
-          <View style={{ flex: 1, gap: 3 }}>
-            <T variant="label">Open to calls</T>
-            <T variant="small" muted>
-              {open ? 'People can find you in People and send call requests.' : 'You’re hidden. Turn on when you’re free to talk.'}
-            </T>
-          </View>
-          <Toggle accessibilityLabel="Open to calls" value={open} onValueChange={toggleOpen} />
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        {/* Your numbers, in one card */}
+        <View style={{ flexDirection: 'row', borderRadius: 20, backgroundColor: colors.card, paddingVertical: 12 }}>
           {[
             ['Topics', topics.length],
             ['Likes', likes],
             ['Comments', comments],
-          ].map(([label, n]) => (
-            <View key={label} style={{ flex: 1, padding: 12, borderRadius: 18, backgroundColor: colors.card, alignItems: 'center', gap: 2 }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.text }}>{n}</Text>
+          ].map(([label, n], i) => (
+            <View
+              key={label}
+              style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 0.5 : 0, borderLeftColor: colors.border }}
+            >
+              <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.text }}>{n}</Text>
               <T variant="small" muted>{label}</T>
             </View>
           ))}
         </View>
 
+        {/* Status: who can find you */}
+        <View style={{ borderRadius: 20, backgroundColor: colors.card, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 60 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: open ? colors.online : colors.muted }} />
+            <View style={{ flex: 1, gap: 1 }}>
+              <T variant="label">Open to calls</T>
+              <T variant="small" muted>{open ? 'People can find you and send call requests' : 'You’re hidden from People'}</T>
+            </View>
+            <Toggle accessibilityLabel="Open to calls" value={open} onValueChange={toggleOpen} />
+          </View>
+          <View style={{ height: 0.5, marginLeft: 38, backgroundColor: colors.border }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 16, minHeight: 52 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Incognito, Nooks Plus. Show details"
+              accessibilityState={{ expanded: incognitoInfo }}
+              onPress={() => setIncognitoInfo((v) => !v)}
+              style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52 }}
+            >
+              <Icon name="lock" size={14} color={colors.muted} />
+              <T variant="label">Incognito</T>
+              <NooksPlusBadge size={16} />
+              <View style={{ transform: [{ rotate: incognitoInfo ? '180deg' : '0deg' }] }}>
+                <Icon name="chevronDown" size={16} color={colors.muted} />
+              </View>
+            </Pressable>
+            <Toggle accessibilityLabel="Incognito" value={incognito} onValueChange={toggleIncognito} />
+          </View>
+          {incognitoInfo ? (
+            <T variant="small" muted style={{ paddingLeft: 38, paddingRight: 16, paddingBottom: 14, marginTop: -6 }}>
+              {incognito
+                ? 'You’re hidden from People and your profile visits don’t show. You can still message people and send call requests.'
+                : 'Hide from People and browse profiles without showing up in their visitors. You can still message and send call requests.'}
+            </T>
+          ) : null}
+        </View>
 
-        {/* Call minutes and inviting friends (the way to get free calls), in one card */}
+        {/* Calls: minutes, free calls from friends, and Nooks Plus */}
         <View style={{ borderRadius: 20, backgroundColor: colors.card, overflow: 'hidden' }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => openSheet()}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, opacity: pressed ? 0.7 : 1 })}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 60, opacity: pressed ? 0.7 : 1 })}
           >
-            <Icon name="phone" size={22} color={colors.accentText} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <Icon name="phone" size={20} color={colors.accentText} />
+            <View style={{ flex: 1, gap: 1 }}>
               <T variant="label">{hasPass || hasPlus ? 'Unlimited call minutes' : credits ? `${Math.floor(credits.total_seconds / 60)} call minutes` : 'Call minutes'}</T>
               <T variant="small" muted>
                 {hasPlus ? 'Included with Nooks Plus' : hasPass ? 'Free calls from inviting friends' : '15 free every day · watch an ad for more'}
@@ -304,15 +335,15 @@ export default function ProfileScreen() {
             </View>
             {hasPass || hasPlus ? null : <T variant="label" style={{ color: colors.accentText }}>Get more</T>}
           </Pressable>
-          <View style={{ height: 0.5, marginLeft: 50, backgroundColor: colors.border }} />
+          <View style={{ height: 0.5, marginLeft: 48, backgroundColor: colors.border }} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Invite friends and get free calls"
             onPress={() => router.push('/invite')}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, opacity: pressed ? 0.7 : 1 })}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 60, opacity: pressed ? 0.7 : 1 })}
           >
-            <Icon name="people" size={22} color={colors.accentText} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <Icon name="people" size={20} color={colors.accentText} />
+            <View style={{ flex: 1, gap: 1 }}>
               <T variant="label">Invite friends</T>
               <T variant="small" muted>
                 {invite
@@ -322,36 +353,25 @@ export default function ProfileScreen() {
             </View>
             <Icon name="chevronRight" size={18} color={colors.muted} />
           </Pressable>
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}
-          onPress={() => router.push('/owl-plus')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
-        >
-          <NooksPlusBadge size={24} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">{hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}</T>
-            <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'Unlimited calls, see who visited, incognito and more'}</T>
-          </View>
-          <Icon name="chevronRight" size={18} color={colors.muted} />
-        </Pressable>
-
-        <View style={{ gap: 8, padding: 16, borderRadius: 20, backgroundColor: colors.card }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Icon name="eye" size={22} color={colors.accentText} />
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <T variant="label">Incognito</T>
-              <NooksPlusBadge size={18} />
+          <View style={{ height: 0.5, marginLeft: 48, backgroundColor: colors.border }} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}
+            onPress={() => router.push('/owl-plus')}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 60, opacity: pressed ? 0.7 : 1 })}
+          >
+            <View style={{ width: 20, alignItems: 'center' }}>
+              <Text style={{ fontFamily: fonts.display, fontSize: 18, color: '#F59E0B' }}>+</Text>
             </View>
-            <Toggle accessibilityLabel="Incognito" value={incognito} onValueChange={toggleIncognito} />
-          </View>
-          <T variant="small" muted>
-            {incognito
-              ? 'You’re hidden from People and your profile visits don’t show. You can still message people and send call requests.'
-              : 'Hide from People and browse profiles without showing up in their visitors. You can still message and send call requests.'}
-          </T>
+            <View style={{ flex: 1, gap: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <T variant="label">{hasPlus ? 'Nooks Plus is on' : 'Get'}</T>
+                {hasPlus ? null : <NooksPlusBadge size={18} />}
+              </View>
+              <T variant="small" muted>{hasPlus ? 'Manage your subscription' : 'Unlimited calls, see who visited, incognito and more'}</T>
+            </View>
+            <Icon name="chevronRight" size={18} color={colors.muted} />
+          </Pressable>
         </View>
 
 

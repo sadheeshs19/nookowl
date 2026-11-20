@@ -6,6 +6,7 @@ import { PersonCardSkeleton } from '../../components/Skeleton';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
+import { PresenceLine } from '../../components/PresenceLine';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
@@ -309,7 +310,8 @@ export default function People() {
                   <GenderAge gender={current.gender} age={current.age} size="large" />
                 </View>
               </Pressable>
-              <T variant="small" muted>{[current.city, 'open for calls'].filter(Boolean).join(' · ')}</T>
+              <PresenceLine person={current} center />
+              {current.city ? <T variant="small" muted>{current.city}</T> : null}
               {current.bio ? <T style={{ textAlign: 'center' }}>{current.bio}</T> : null}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
                 {[...current.languages, ...current.interests].slice(0, 6).map((tag) => (

@@ -17,6 +17,10 @@ export type Profile = {
   is_private?: boolean;
   /** Show my age (from birth year) on my profile. */
   show_age?: boolean;
+  /** When they last had the app open (null if hidden, e.g. incognito). */
+  last_seen_at?: string | null;
+  /** When they switched on "Open to calls" (null when it's off). */
+  open_since?: string | null;
   /** Age, when the viewer is allowed to see it (people list and profile pages only). */
   age?: number | null;
   /** Nooks Plus incognito: hidden from People and profile visits aren't recorded. */

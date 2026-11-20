@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { findRingingCallForMe, getCall, getProfile, setCallStatus } from '../lib/api';
+import { findRingingCallForMe, getCall, getProfile, setCallStatus, touchPresence } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { registerForPush, type PushData } from '../lib/push';
 import { answererOf, dialerOf, type Call } from '../lib/types';
@@ -38,6 +38,27 @@ export function CallWatcher() {
   useEffect(() => {
     if (me && profile) registerForPush();
   }, [me, profile]);
+
+  // "I'm here": tell the server about once a minute while the app is open, so others see
+  // "Online" or "Active 5 min ago".
+  useEffect(() => {
+    if (!me) return;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const start = () => {
+      touchPresence().catch(() => {});
+      if (!timer) timer = setInterval(() => touchPresence().catch(() => {}), 60000);
+    };
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+    };
+    if (AppState.currentState === 'active') start();
+    const sub = AppState.addEventListener('change', (s) => (s === 'active' ? start() : stop()));
+    return () => {
+      stop();
+      sub.remove();
+    };
+  }, [me]);
 
   // Opening the app (or bringing it back) while someone is ringing us.
   useEffect(() => {

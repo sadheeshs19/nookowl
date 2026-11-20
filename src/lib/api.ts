@@ -505,6 +505,11 @@ export type ProfileVisitor = {
   visited_at: string;
 };
 
+/** Tells the server I'm here (powers "Online" / "Active 5 min ago"). */
+export async function touchPresence() {
+  check(await supabase.rpc('touch_presence'));
+}
+
 /** Friends (an accepted chat and a 5+ minute call together) call each other for free. */
 export async function isFriend(other: string): Promise<boolean> {
   return !!check(await supabase.rpc('is_friend', { other }));
