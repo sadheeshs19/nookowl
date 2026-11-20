@@ -350,22 +350,38 @@ export async function listConversations(): Promise<ConversationListItem[]> {
     b: { id: string; username: string; avatar_path: string | null };
     messages: Message[];
   })[];
-  return rows.map(({ a, b, messages, ...c }) => ({
-    ...c,
-    other: a.id === id ? b : a,
-    last: messages[0] ?? null,
-  }));
+  // Chats I deleted stay hidden until a newer message arrives.
+  const clears = await myConversationClears();
+  return rows
+    .filter((c) => {
+      const cleared = clears.get(c.id);
+      return !cleared || new Date(c.last_message_at).getTime() > new Date(cleared).getTime();
+    })
+    .map(({ a, b, messages, ...c }) => ({
+      ...c,
+      other: a.id === id ? b : a,
+      last: messages[0] ?? null,
+    }));
+}
+
+/** When I deleted each chat (conversation id → time). Empty before the migration is run. */
+async function myConversationClears(): Promise<Map<string, string>> {
+  const { data, error } = await supabase.from('conversation_clears').select('conversation_id, cleared_at');
+  if (error || !data) return new Map();
+  return new Map(data.map((r) => [r.conversation_id as string, r.cleared_at as string]));
+}
+
+/** Deletes a chat for me only: it leaves my Inbox and its history is cleared for me. */
+export async function clearConversation(conversationId: string) {
+  check(await supabase.rpc('clear_conversation', { conv: conversationId }));
 }
 
 export async function listMessages(conversationId: string): Promise<Message[]> {
-  return check(
-    await supabase
-      .from('messages')
-      .select('*')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: true })
-      .limit(200),
-  ) as Message[];
+  // If I deleted this chat before, only show what came after.
+  const cleared = (await myConversationClears()).get(conversationId);
+  let q = supabase.from('messages').select('*').eq('conversation_id', conversationId);
+  if (cleared) q = q.gt('created_at', cleared);
+  return check(await q.order('created_at', { ascending: true }).limit(200)) as Message[];
 }
 
 export async function sendText(conversationId: string, body: string) {

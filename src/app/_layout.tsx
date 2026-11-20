@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CallWatcher } from '../components/CallWatcher';
 import { BookOwlSplash } from '../components/BookOwlSplash';
@@ -68,14 +69,17 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <AuthProvider>
-          <CreditsProvider>
-            <AppShell />
-          </CreditsProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    // Needed for swipe gestures (like swiping a chat to delete it).
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <CreditsProvider>
+              <AppShell />
+            </CreditsProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

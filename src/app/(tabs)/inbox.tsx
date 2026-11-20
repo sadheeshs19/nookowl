@@ -1,19 +1,21 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Animated, Alert, Pressable, View } from 'react-native';
+import { Animated, Alert, Pressable, Text, View } from 'react-native';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RowSkeletons } from '../../components/Skeleton';
 import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { Avatar, Button, Chip, Empty, Segmented, T } from '../../components/ui';
-import { listConversations, listHootsForMe, listTopicNotes, markTopicNotesRead, sendHoot, startCall, type TopicNote } from '../../lib/api';
+import { clearConversation, listConversations, listHootsForMe, listTopicNotes, markTopicNotesRead, sendHoot, startCall, type TopicNote } from '../../lib/api';
 import { NotesList } from '../../components/NotesList';
 import { useAuth } from '../../lib/auth';
 import { timeAgo } from '../../lib/format';
 import { useCredits } from '../../lib/credits';
 import type { ConversationListItem, HootForMe } from '../../lib/types';
 import { useRealtime } from '../../lib/useRealtime';
+import { fonts } from '../../theme/colors';
 import { useTheme } from '../../theme/ThemeProvider';
 
 export default function Inbox() {
@@ -115,6 +117,23 @@ export default function Inbox() {
   const requests = items.filter((c) => c.status === 'request' && c.created_by !== me);
   const chats = items.filter((c) => !(c.status === 'request' && c.created_by !== me) && (c.last || c.status === 'active'));
   const list = tab === 'chats' ? chats : requests;
+
+  // Swipe left (or long-press) a chat to delete it for yourself.
+  const confirmDelete = (c: ConversationListItem) =>
+    Alert.alert(`Delete chat with ${c.other.username}?`, `It’s removed from your Inbox and its history is cleared for you. ${c.other.username} keeps their copy, and if they message again it comes back.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          setItems((all) => all.filter((x) => x.id !== c.id));
+          clearConversation(c.id).catch((e) => {
+            Alert.alert('Could not delete the chat', e instanceof Error ? e.message : '');
+            load();
+          });
+        },
+      },
+    ]);
 
   const header = (
       <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 14 }}>
@@ -218,8 +237,32 @@ export default function Inbox() {
               : item.last.body ?? ''
             : 'Say hello';
           return (
+            <Swipeable
+              friction={2}
+              rightThreshold={60}
+              overshootRight={false}
+              renderRightActions={(_progress, _translation, methods) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete chat with ${item.other.username}`}
+                  onPress={() => {
+                    methods.close();
+                    confirmDelete(item);
+                  }}
+                  style={{ width: 96, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', gap: 4 }}
+                >
+                  <Icon name="trash" size={20} color="#FFFFFF" />
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: '#FFFFFF' }}>Delete</Text>
+                </Pressable>
+              )}
+            >
             <Pressable
               accessibilityRole="button"
+              accessibilityActions={[{ name: 'delete', label: 'Delete chat' }]}
+              onAccessibilityAction={(e) => {
+                if (e.nativeEvent.actionName === 'delete') confirmDelete(item);
+              }}
+              onLongPress={() => confirmDelete(item)}
               onPress={() => router.push({ pathname: '/chat/[id]', params: { id: item.id } })}
               style={({ pressed }) => ({
                 flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14,
@@ -246,6 +289,7 @@ export default function Inbox() {
                 </View>
               </View>
             </Pressable>
+            </Swipeable>
           );
         }}
         ListEmptyComponent={
