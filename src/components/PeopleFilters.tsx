@@ -68,22 +68,22 @@ export function usePeopleFilter(hasPass: boolean) {
   return { filter, saved, change };
 }
 
-/** Plain-words summary of a filter, e.g. "English · Women · 25–34". Empty when nothing is set. */
+/** Plain-words summary of a filter, e.g. "English first · Women · 25–34". Empty when nothing is set. */
 export function describeFilter(f: PeopleFilter) {
-  return [f.language, GENDER_OPTIONS.find((g) => g.key === f.gender && g.key)?.label, f.age].filter(Boolean).join(' · ');
+  return [f.language ? `${f.language} first` : null, GENDER_OPTIONS.find((g) => g.key === f.gender && g.key)?.label, f.age].filter(Boolean).join(' · ');
 }
 
 /**
- * The cards to show. Language: people who speak it. Gender: people who show that gender.
- * Age: people who show their age and fall in the range; people who hide their age are left
- * out, so the filter never reveals it. With no language chosen, people who share a
- * language with me come first.
+ * The cards to show, in order. Language is a priority, not a filter: people who speak the
+ * chosen language come first, then everyone else, so you never run out of people to talk
+ * to. (With no language chosen, people who share one of my languages come first.)
+ * Gender and age (Nooks Plus) do filter: people who show that gender; people who show their
+ * age and fall in the range (people who hide their age are left out, so it's never revealed).
  */
 export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) {
   const range = AGE_RANGES.find((r) => r.label === f.age);
   const year = new Date().getFullYear();
   let list = people.filter((p) => {
-    if (f.language && !p.languages.includes(f.language)) return false;
     if (f.gender && p.gender !== f.gender) return false;
     if (range) {
       // The People list sends `age` only when the person shows it; profiles loaded
@@ -93,9 +93,10 @@ export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) 
     }
     return true;
   });
-  if (!f.language && mine.length) {
-    const shares = (p: Profile) => p.languages.some((l) => mine.includes(l));
-    list = [...list.filter(shares), ...list.filter((p) => !shares(p))];
+  const first = f.language ? [f.language] : mine;
+  if (first.length) {
+    const speaks = (p: Profile) => p.languages.some((l) => first.includes(l));
+    list = [...list.filter(speaks), ...list.filter((p) => !speaks(p))];
   }
   return list;
 }
@@ -163,7 +164,7 @@ export function FilterSheet({
 
           {/* Language: a dropdown */}
           <View style={{ gap: 8 }}>
-            <T variant="label">Language</T>
+            <T variant="label">Show first</T>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Language: ${value.language ?? 'any language'}`}
@@ -175,7 +176,7 @@ export function FilterSheet({
               }}
             >
               <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: value.language ? colors.text : colors.muted }}>
-                {value.language ?? 'Any language'}
+                {value.language ? `People who speak ${value.language}` : 'Any language'}
               </Text>
               <View style={{ transform: [{ rotate: langOpen ? '180deg' : '0deg' }] }}>
                 <Icon name="chevronDown" size={18} color={colors.muted} />
@@ -221,6 +222,12 @@ export function FilterSheet({
               </View>
             ) : null}
           </View>
+
+          <T variant="small" muted style={{ marginTop: -12 }}>
+            {value.language
+              ? `People who speak ${value.language} come first, then everyone else, so you never run out of people.`
+              : 'People who share a language with you come first.'}
+          </T>
 
           {/* Gender and age: Nooks Plus */}
           {hasPass ? (
