@@ -164,10 +164,10 @@ export default function ProfileScreen() {
                 <View
                   style={{
                     position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9,
-                    backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg,
+                    backgroundColor: colors.badge, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg,
                   }}
                 >
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 10, color: colors.onAccent }}>{visitors.fresh > 9 ? '9+' : visitors.fresh}</Text>
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 10, color: '#FFFFFF' }}>{visitors.fresh > 9 ? '9+' : visitors.fresh}</Text>
                 </View>
               ) : null}
             </Pressable>

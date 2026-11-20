@@ -15,6 +15,8 @@ export type ThemeColors = {
   avatarFg: string;
   online: string;
   like: string;
+  /** Notification counts (tab badges and the like): Instagram-style red. */
+  badge: string;
   danger: string;
   chipOnBg: string;
   chipOnFg: string;
@@ -67,7 +69,8 @@ export const light: ThemeColors = {
   avatarBg: '#F7E3D4',
   avatarFg: '#9A3412',
   online: '#15803D',
-  like: '#DC2626',
+  like: '#FF3040',
+  badge: '#FF3040',
   danger: '#DC2626',
   chipOnBg: '#231E1A',
   chipOnFg: '#FFFDF9',
@@ -104,7 +107,8 @@ export const dark: ThemeColors = {
   avatarBg: '#3A2A20',
   avatarFg: '#F5BE96',
   online: '#5BC98A',
-  like: '#F27C7C',
+  like: '#FF3040',
+  badge: '#FF3040',
   danger: '#EF5B5B',
   chipOnBg: '#ECE5DC',
   chipOnFg: '#201D1A',

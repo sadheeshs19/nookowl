@@ -43,7 +43,7 @@ function group(list: AppNotification[]): Row[] {
 }
 
 const LOOK: Record<AppNotification['kind'], { icon: IconName; tint: string }> = {
-  like: { icon: 'heart', tint: '#DC2626' },
+  like: { icon: 'heart', tint: '#FF3040' },
   comment: { icon: 'comment', tint: '#2F6FB0' },
   request_accepted: { icon: 'check', tint: '#15803D' },
   missed_call: { icon: 'phoneMissed', tint: '#B45309' },

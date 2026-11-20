@@ -85,7 +85,7 @@ export default function TabsLayout() {
         tabBarStyle: island,
         tabBarBackground: USE_ISLAND ? () => <GlassBackground /> : undefined,
         tabBarLabelStyle: { fontFamily: fonts.bodySemi, fontSize: 11 },
-        tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onAccent, fontFamily: fonts.bodyBold, fontSize: 11 },
+        tabBarBadgeStyle: { backgroundColor: colors.badge, color: '#FFFFFF', fontFamily: fonts.bodyBold, fontSize: 11 },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
