@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
-import { Button, Field, PressableScale, T } from '../../components/ui';
+import { Button, Field, PressableScale, T, Toggle } from '../../components/ui';
 import { postTopic } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { CARD_STYLES, MOODS, type CardStyle } from '../../lib/cardStyles';
@@ -20,6 +20,8 @@ export default function NewTopic() {
   const [tagText, setTagText] = useState(prefill ? `#${prefill}` : '');
   const [style, setStyle] = useState<CardStyle>('sunset');
   const [mood, setMood] = useState<string | null>(null);
+  // Off by default: the author chooses whether people can send them notes about this topic.
+  const [allowNotes, setAllowNotes] = useState(false);
   const { profile } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export default function NewTopic() {
     }
     setBusy(true);
     try {
-      await postTopic(body, tags, style, mood);
+      await postTopic(body, tags, style, mood, allowNotes);
       haptic.success();
       router.back();
     } catch (e) {
@@ -124,6 +126,17 @@ export default function NewTopic() {
                 );
               })}
             </View>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.card }}>
+            <Icon name="message" size={20} color={colors.accentText} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <T variant="label">Allow notes</T>
+              <T variant="small" muted>
+                {allowNotes ? 'People can send you a private note about this topic.' : 'Turn on to let people send you a private note about it.'}
+              </T>
+            </View>
+            <Toggle accessibilityLabel="Allow notes" value={allowNotes} onValueChange={setAllowNotes} />
           </View>
 
           <View style={{ gap: 10 }}>

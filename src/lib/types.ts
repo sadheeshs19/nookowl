@@ -48,6 +48,8 @@ export type FeedTopic = {
   /** Card colour style ('plain' by default) and optional mood emoji. */
   style?: string;
   mood?: string | null;
+  /** Whether the author lets people send notes about this topic. */
+  allow_notes?: boolean;
 };
 
 export type TopicComment = {

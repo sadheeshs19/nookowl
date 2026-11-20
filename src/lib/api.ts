@@ -115,9 +115,9 @@ export async function getTrendingTags(): Promise<string[]> {
   return rows.map((r) => r.tag);
 }
 
-export async function postTopic(body: string, tags: string[], style: string = 'plain', mood: string | null = null) {
+export async function postTopic(body: string, tags: string[], style: string = 'plain', mood: string | null = null, allowNotes = false) {
   const user_id = await me();
-  check(await supabase.from('topics').insert({ user_id, body: body.trim(), tags, style, mood }));
+  check(await supabase.from('topics').insert({ user_id, body: body.trim(), tags, style, mood, allow_notes: allowNotes }));
 }
 
 export async function deleteTopic(id: string) {

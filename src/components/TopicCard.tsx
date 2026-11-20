@@ -134,7 +134,7 @@ export function TopicCard({
         </Pressable>
       </View>
 
-      {!isMine ? (
+      {!isMine && topic.allow_notes !== false ? (
         <Button kind="secondary" title="Send a note" icon={<Icon name="message" size={18} color={colors.text} />} onPress={onNote} />
       ) : null}
     </View>
