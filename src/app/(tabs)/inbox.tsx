@@ -6,7 +6,7 @@ import { RowSkeletons } from '../../components/Skeleton';
 import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
-import { Avatar, Button, Empty, Segmented, T } from '../../components/ui';
+import { Avatar, Button, Chip, Empty, Segmented, T } from '../../components/ui';
 import { listConversations, listHootsForMe, listTopicNotes, markTopicNotesRead, sendHoot, startCall, type TopicNote } from '../../lib/api';
 import { NotesList } from '../../components/NotesList';
 import { useAuth } from '../../lib/auth';
@@ -23,7 +23,11 @@ export default function Inbox() {
   const { session } = useAuth();
   const me = session?.user.id;
   const params = useLocalSearchParams<{ section?: string }>();
-  const [tab, setTab] = useState<'chats' | 'notes' | 'requests'>(params.section === 'notes' ? 'notes' : 'chats');
+  const [tab, setTab] = useState<'chats' | 'requests'>(params.section === 'notes' || params.section === 'requests' ? 'requests' : 'chats');
+  // Requests has two parts: message requests from people you haven't talked to, and notes
+  // people sent about your topics.
+  const [reqView, setReqView] = useState<'messages' | 'notes'>(params.section === 'notes' ? 'notes' : 'messages');
+  const notesView = tab === 'requests' && reqView === 'notes';
   const [notes, setNotes] = useState<TopicNote[]>([]);
   // Notes that were unread when you opened the Notes tab stay highlighted until you leave it.
   const [newNotes, setNewNotes] = useState<Set<string>>(new Set());
@@ -72,18 +76,18 @@ export default function Inbox() {
   // Looking at the Notes tab marks them as seen (which clears the badge), but keeps them
   // highlighted until you switch away.
   useEffect(() => {
-    if (tab !== 'notes' || !unreadNotes) return;
+    if (!notesView || !unreadNotes) return;
     const fresh = notes.filter((n) => !n.read_at).map((n) => n.id);
     // Remember which were new, then mark them read locally and on the server.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNewNotes((s) => new Set([...s, ...fresh]));
     setNotes((list) => list.map((n) => (n.read_at ? n : { ...n, read_at: new Date().toISOString() })));
     markTopicNotesRead().catch(() => {});
-  }, [tab, notes, unreadNotes]);
+  }, [notesView, notes, unreadNotes]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (tab !== 'notes') setNewNotes(new Set());
-  }, [tab]);
+    if (!notesView) setNewNotes(new Set());
+  }, [notesView]);
 
   const hootBack = async (h: HootForMe) => {
     setBusyHoot(h.from_id);
@@ -120,10 +124,19 @@ export default function Inbox() {
               onChange={setTab}
               options={[
                 { key: 'chats', label: 'Chats' },
-                { key: 'notes', label: unreadNotes ? `Notes · ${unreadNotes}` : 'Notes' },
-                { key: 'requests', label: `Requests · ${requests.length}` },
+                { key: 'requests', label: requests.length + unreadNotes ? `Requests · ${requests.length + unreadNotes}` : 'Requests' },
               ]}
             />
+            {tab === 'requests' ? (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Chip
+                  label={requests.length ? `Messages · ${requests.length}` : 'Messages'}
+                  selected={reqView === 'messages'}
+                  onPress={() => setReqView('messages')}
+                />
+                <Chip label={unreadNotes ? `Notes · ${unreadNotes}` : 'Notes'} selected={reqView === 'notes'} onPress={() => setReqView('notes')} />
+              </View>
+            ) : null}
             {tab === 'chats' && hoots.length ? (
               <View style={{ gap: 8 }}>
                 <T variant="caps" muted>Hooted at you</T>
@@ -168,7 +181,7 @@ export default function Inbox() {
                 ))}
               </View>
             ) : null}
-            {tab === 'requests' && requests.length ? (
+            {tab === 'requests' && !notesView && requests.length ? (
               <View style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.noticeBg }}>
                 <T variant="small" style={{ color: colors.noticeFg, flex: 1 }}>
                   You haven’t talked to these people yet. They can’t see if you’ve read their message until you accept.
@@ -180,7 +193,7 @@ export default function Inbox() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
-      {tab === 'notes' ? (
+      {notesView ? (
         <NotesList
           notes={notes}
           unread={newNotes}
