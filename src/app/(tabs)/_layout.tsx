@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { Icon, type IconName } from '../../components/icons';
 import { GlassBackground, TAB_OFF, USE_ISLAND, useIslandStyle } from '../../components/GlassTabBar';
 import { getCallRequests, listConversations, listHootsForMe, unreadNotificationCount, unreadTopicNoteCount } from '../../lib/api';
@@ -40,8 +41,23 @@ function useBadges(userId: string | undefined) {
     // Fetching on mount; state is only set after the network call resolves.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refresh();
-    const t = setInterval(refresh, 60000);
-    return () => clearInterval(t);
+    // Live updates can drop quietly on phones (especially after the app was in the
+    // background), so also check every 15 seconds while the app is open, and straight
+    // away when it comes back to the front.
+    let t: ReturnType<typeof setInterval> | null = setInterval(refresh, 15000);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') {
+        refresh();
+        if (!t) t = setInterval(refresh, 15000);
+      } else if (t) {
+        clearInterval(t);
+        t = null;
+      }
+    });
+    return () => {
+      if (t) clearInterval(t);
+      sub.remove();
+    };
   }, [refresh]);
 
   useRealtime(

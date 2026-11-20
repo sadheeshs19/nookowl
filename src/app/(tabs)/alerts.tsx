@@ -92,7 +92,12 @@ export default function Alerts() {
   useFocusEffect(
     useCallback(() => {
       load().then(() => markNotificationsRead().catch(() => {}));
-      return () => setList((l) => l.map((n) => (n.read_at ? n : { ...n, read_at: new Date().toISOString() })));
+      // Backup for live updates while you're looking at the list.
+      const t = setInterval(() => load().then(() => markNotificationsRead().catch(() => {})), 15000);
+      return () => {
+        clearInterval(t);
+        setList((l) => l.map((n) => (n.read_at ? n : { ...n, read_at: new Date().toISOString() })));
+      };
     }, [load]),
   );
   useRealtime(
