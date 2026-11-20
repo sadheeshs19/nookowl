@@ -9,7 +9,7 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NooksPlusBadge } from '../../components/NooksPlus';
 import { NightCover } from '../../components/NightCover';
-import { Avatar, Button, Card, Empty, Segmented, T, Toggle } from '../../components/ui';
+import { Avatar, Button, Card, Empty, T, Toggle } from '../../components/ui';
 import { deleteTopic, getFeed, isAdmin, listProfileVisitors, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
@@ -17,10 +17,10 @@ import { timeAgo } from '../../lib/format';
 import { deleteProfileImage, pickAndUploadProfileImage, profileImageUrl, type ProfileImageKind } from '../../lib/images';
 import type { FeedTopic } from '../../lib/types';
 import { fonts } from '../../theme/colors';
-import { useTheme, type ThemePreference } from '../../theme/ThemeProvider';
+import { useTheme } from '../../theme/ThemeProvider';
 
 export default function ProfileScreen() {
-  const { colors, preference, setPreference } = useTheme();
+  const { colors, isDark, setPreference } = useTheme();
   const { scrollY, onScroll } = useCollapsingTitle();
   const tabSpace = useTabBarSpace(20);
   const { profile, refreshProfile } = useAuth();
@@ -150,6 +150,33 @@ export default function ProfileScreen() {
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 16, paddingBottom: tabSpace }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <T variant="title" style={{ flex: 1 }}>Profile</T>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Profile visitors${visitors?.total ? `, ${visitors.total} in the last 30 days` : ''}${visitors?.fresh ? `, ${visitors.fresh} new` : ''}`}
+              onPress={() => router.push('/visitors')}
+              style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}
+            >
+              <Icon name="eye" size={22} color={colors.text} />
+              {visitors?.fresh ? (
+                <View
+                  style={{
+                    position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9,
+                    backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.bg,
+                  }}
+                >
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 10, color: colors.onAccent }}>{visitors.fresh > 9 ? '9+' : visitors.fresh}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              onPress={() => setPreference(isDark ? 'light' : 'dark')}
+              style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}
+            >
+              <Icon name={isDark ? 'sun' : 'moon'} size={22} color={colors.text} />
+            </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Settings"
@@ -158,6 +185,7 @@ export default function ProfileScreen() {
           >
             <Icon name="settings" size={22} color={colors.text} />
           </Pressable>
+          </View>
         </View>
 
         <View>
@@ -310,31 +338,6 @@ export default function ProfileScreen() {
           <Icon name="chevronRight" size={18} color={colors.muted} />
         </Pressable>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Profile visitors${visitors?.fresh ? `, ${visitors.fresh} new` : ''}`}
-          onPress={() => router.push('/visitors')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}
-        >
-          <Icon name="eye" size={24} color={colors.accentText} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">Profile visitors</T>
-            <T variant="small" muted>
-              {visitors
-                ? visitors.total
-                  ? `${visitors.total} in the last 30 days${hasPlus ? '' : ' · see who with Nooks Plus'}`
-                  : 'No visitors yet'
-                : 'See who looked at your profile'}
-            </T>
-          </View>
-          {visitors?.fresh ? (
-            <View style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.onAccent }}>{visitors.fresh}</Text>
-            </View>
-          ) : null}
-          <Icon name="chevronRight" size={18} color={colors.muted} />
-        </Pressable>
-
         <View style={{ gap: 8, padding: 16, borderRadius: 20, backgroundColor: colors.card }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Icon name="eye" size={22} color={colors.accentText} />
@@ -351,21 +354,6 @@ export default function ProfileScreen() {
           </T>
         </View>
 
-        <View style={{ gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.card }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Icon name="moon" size={22} color={colors.accentText} />
-            <T variant="label" style={{ flex: 1 }}>Dark mode</T>
-          </View>
-          <Segmented<ThemePreference>
-            value={preference}
-            onChange={setPreference}
-            options={[
-              { key: 'system', label: 'Auto' },
-              { key: 'light', label: 'Light' },
-              { key: 'dark', label: 'Dark' },
-            ]}
-          />
-        </View>
 
 
         <T variant="caps" muted>Your topics</T>

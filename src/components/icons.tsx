@@ -36,6 +36,7 @@ export type IconName =
   | 'lock'
   | 'cake'
   | 'moon'
+  | 'sun'
   | 'doc'
   | 'help'
   | 'shield'
@@ -120,6 +121,12 @@ export function Icon({
       )}
       {name === 'cake' && <Path {...common} d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0M12 12V8M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5z" />}
       {name === 'moon' && <Path {...common} d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />}
+      {name === 'sun' && (
+        <>
+          <Circle {...common} cx={12} cy={12} r={4} />
+          <Path {...common} d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+        </>
+      )}
       {name === 'doc' && <Path {...common} d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" />}
       {name === 'help' && (
         <>
