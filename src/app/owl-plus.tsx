@@ -132,7 +132,7 @@ export default function OwlPlus() {
                   key={plan.kind}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
-                  accessibilityLabel={`${plan.kind === 'yearly' ? 'Yearly' : 'Monthly'}, ${plan.price}${saving ? `, save ${saving}%` : ''}`}
+                  accessibilityLabel={`${plan.kind === 'yearly' ? 'Yearly' : 'Monthly'}, ${plan.trialDays ? `${plan.trialDays} days free, then ` : ''}${plan.price}${saving ? `, save ${saving}%` : ''}`}
                   onPress={() => setChosen(plan)}
                   style={{
                     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18,
@@ -156,7 +156,11 @@ export default function OwlPlus() {
                         </View>
                       ) : null}
                     </View>
-                    {plan.perMonth && plan.kind === 'yearly' ? <T variant="small" muted>{plan.perMonth} a month</T> : null}
+                    {plan.trialDays ? (
+                      <T variant="small" style={{ color: colors.accentText }}>{plan.trialDays} days free, then {plan.price}{plan.kind === 'yearly' ? ' a year' : ' a month'}</T>
+                    ) : plan.perMonth && plan.kind === 'yearly' ? (
+                      <T variant="small" muted>{plan.perMonth} a month</T>
+                    ) : null}
                   </View>
                   <T variant="label">
                     {plan.price}
@@ -165,11 +169,14 @@ export default function OwlPlus() {
                 </Pressable>
               );
             })}
-            <Button title="Get Nooks Plus" onPress={buy} loading={busy} disabled={!chosen} />
+            <Button
+              title={chosen?.trialDays ? `Start ${chosen.trialDays}-day free trial` : 'Get Nooks Plus'}
+              onPress={buy}
+              loading={busy}
+              disabled={!chosen}
+            />
             <T variant="small" muted style={{ textAlign: 'center' }}>
-              {chosen
-                ? `${chosen.price} every ${chosen.kind === 'yearly' ? 'year' : 'month'} until you cancel. Renews automatically; cancel any time in ${Platform.OS === 'ios' ? 'the App Store' : 'Google Play'} at least 24 hours before it renews.`
-                : ''}
+              {chosen ? termsLine(chosen) : ''}
             </T>
             <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20 }}>
               <Pressable accessibilityRole="button" hitSlop={8} onPress={restore}>
@@ -187,6 +194,16 @@ export default function OwlPlus() {
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+/** What they'll be charged and when, as the stores require next to the buy button. */
+function termsLine(plan: PlusPlan) {
+  const every = plan.kind === 'yearly' ? 'year' : 'month';
+  const store = Platform.OS === 'ios' ? 'the App Store' : 'Google Play';
+  if (plan.trialDays) {
+    return `Free for ${plan.trialDays} days, then ${plan.price} every ${every} until you cancel. You won’t be charged if you cancel in ${store} at least 24 hours before the trial ends. Renews automatically.`;
+  }
+  return `${plan.price} every ${every} until you cancel. Renews automatically; cancel any time in ${store} at least 24 hours before it renews.`;
 }
 
 /** How much cheaper a year is than 12 months, as a whole percentage (null if not cheaper). */

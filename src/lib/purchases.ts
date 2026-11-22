@@ -32,7 +32,14 @@ export async function setupPurchases(userId: string | null) {
   configuredFor = userId;
 }
 
-export type PlusPlan = { pkg: PurchasesPackage; kind: 'monthly' | 'yearly'; price: string; perMonth: string | null };
+export type PlusPlan = {
+  pkg: PurchasesPackage;
+  kind: 'monthly' | 'yearly';
+  price: string;
+  perMonth: string | null;
+  /** Free days before the first charge, if this person can still get the free trial. */
+  trialDays: number | null;
+};
 
 /** The Nooks Plus plans for sale, with prices in the person's own currency. */
 export async function getPlusPlans(): Promise<PlusPlan[]> {
@@ -40,15 +47,49 @@ export async function getPlusPlans(): Promise<PlusPlan[]> {
   const offerings = await Purchases.getOfferings();
   const current = offerings.current;
   if (!current) return [];
-  const plans: PlusPlan[] = [];
-  if (current.annual) {
-    const p = current.annual.product;
-    plans.push({ pkg: current.annual, kind: 'yearly', price: p.priceString, perMonth: p.pricePerMonthString ?? null });
+  const pkgs = [
+    current.annual ? { pkg: current.annual, kind: 'yearly' as const } : null,
+    current.monthly ? { pkg: current.monthly, kind: 'monthly' as const } : null,
+  ].filter((x) => x !== null);
+  const eligible = await trialEligibility(pkgs.map((x) => x.pkg));
+  return pkgs.map(({ pkg, kind }) => ({
+    pkg,
+    kind,
+    price: pkg.product.priceString,
+    perMonth: kind === 'yearly' ? (pkg.product.pricePerMonthString ?? null) : null,
+    trialDays: eligible.has(pkg.product.identifier) ? freeTrialDays(pkg) : null,
+  }));
+}
+
+const UNIT_DAYS: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
+
+/** Length of the product's free trial in days, or null if it has none. */
+function freeTrialDays(pkg: PurchasesPackage): number | null {
+  const p = pkg.product;
+  if (Platform.OS === 'android') {
+    // Google Play only offers the free phase to people who can still get it.
+    const free = p.defaultOption?.freePhase;
+    return free ? free.billingPeriod.value * (UNIT_DAYS[free.billingPeriod.unit] ?? 1) : null;
   }
-  if (current.monthly) {
-    plans.push({ pkg: current.monthly, kind: 'monthly', price: current.monthly.product.priceString, perMonth: null });
+  const intro = p.introPrice;
+  if (!intro || intro.price !== 0) return null;
+  return intro.periodNumberOfUnits * intro.cycles * (UNIT_DAYS[intro.periodUnit] ?? 1);
+}
+
+/**
+ * Which products this person can still get a free trial on. Apple gives one trial per
+ * subscription group, so someone who already had one sees the plain price instead.
+ */
+async function trialEligibility(pkgs: PurchasesPackage[]): Promise<Set<string>> {
+  const ids = pkgs.map((p) => p.product.identifier);
+  if (Platform.OS === 'android') return new Set(ids);
+  try {
+    const res = await Purchases.checkTrialOrIntroductoryPriceEligibility(ids);
+    return new Set(ids.filter((id) => res[id]?.status === Purchases.INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE));
+  } catch {
+    // Unknown: show the plain price rather than promise a trial they might not get.
+    return new Set();
   }
-  return plans;
 }
 
 /** Asks our server to check RevenueCat and switch Nooks Plus on (or off). */
