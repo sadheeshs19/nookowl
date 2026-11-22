@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { markFullScreenAdShown, rewardedAdUnitId, useRewardedAd } from '../lib/ads';
 import { claimAdReward } from '../lib/api';
 import type { Credits } from '../lib/types';
-import { fonts } from '../theme/colors';
+import { fonts, OWL_YELLOW, OWL_YELLOW_TEXT } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './icons';
 import { NooksPlusBadge } from './NooksPlus';
@@ -103,7 +103,11 @@ export function CreditsSheet({
             {adsLeft} {adsLeft === 1 ? 'ad' : 'ads'} left today
           </T>
         ) : null}
-        {message ? <T style={{ textAlign: 'center' }}>{message}</T> : null}
+        {message ? (
+          <View accessibilityLiveRegion="polite" style={{ alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: message.startsWith('+') ? OWL_YELLOW : colors.fill }}>
+            <T variant="label" style={{ textAlign: 'center', color: message.startsWith('+') ? OWL_YELLOW_TEXT : colors.text }}>{message}</T>
+          </View>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => {

@@ -45,6 +45,14 @@ export type ThemeColors = {
   toggleOn: string;
 };
 
+/**
+ * Owl-eye yellow: the small spark for highlights and rewards (the selected tab, Nooks Plus,
+ * rating stars, minutes earned, the call screen). Never for main buttons or for text on the
+ * light page; on a yellow fill, text is always OWL_YELLOW_TEXT.
+ */
+export const OWL_YELLOW = '#F4C430';
+export const OWL_YELLOW_TEXT = '#3D2C00';
+
 /*
  * Built for long, comfortable use:
  * - Light ("paper"): a warm ivory page with soft-white cards and warm near-black ink,
@@ -87,7 +95,7 @@ export const light: ThemeColors = {
   bubbleMine: '#C2410C',
   shadow: '#5A3A1E',
   bar: '#1C1917',
-  tabOn: '#FFB067',
+  tabOn: OWL_YELLOW,
   toggleOn: '#C2410C',
 };
 
@@ -125,7 +133,7 @@ export const dark: ThemeColors = {
   bubbleMine: '#A8441A',
   shadow: 'transparent',
   bar: '#0E0C0B',
-  tabOn: '#FFB067',
+  tabOn: OWL_YELLOW,
   toggleOn: '#C2410C',
 };
 

@@ -1,11 +1,12 @@
 import { Text, View } from 'react-native';
-import { fonts } from '../theme/colors';
+import { fonts, OWL_YELLOW, OWL_YELLOW_TEXT } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 
-/** Nooks Plus colours: gold reads as premium and stays apart from the orange buttons. */
-const GOLD = '#FBBF24';
-const GOLD_TEXT = '#7C2D12';
-const PLUS = '#F59E0B';
+/** Nooks Plus is owl-eye yellow: premium, and apart from the orange buttons. */
+const GOLD = OWL_YELLOW;
+const GOLD_TEXT = OWL_YELLOW_TEXT;
+/** The raised "+": a deeper yellow on the light page so it doesn't wash out. */
+const PLUS_ON_LIGHT = '#D9A400';
 
 /**
  * The Nooks Plus badge: "Nooks+" on a gold pill (same in every theme). `size` is its
@@ -40,11 +41,11 @@ export function NooksPlusBadge({ size = 20, label }: { size?: number; label?: st
 
 /** The big "Nooks" wordmark with a raised gold plus, for the top of the Nooks Plus screen. */
 export function NooksPlusWordmark({ size = 44 }: { size?: number }) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   return (
     <View accessible accessibilityRole="header" accessibilityLabel="Nooks Plus" style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
       <Text style={{ fontFamily: fonts.display, fontSize: size, lineHeight: size * 1.15, letterSpacing: -0.8, color: colors.text }}>Nooks</Text>
-      <Text style={{ fontFamily: fonts.display, fontSize: size * 0.68, lineHeight: size * 0.8, color: PLUS, marginLeft: 2 }}>+</Text>
+      <Text style={{ fontFamily: fonts.display, fontSize: size * 0.68, lineHeight: size * 0.8, color: isDark ? OWL_YELLOW : PLUS_ON_LIGHT, marginLeft: 2 }}>+</Text>
     </View>
   );
 }
