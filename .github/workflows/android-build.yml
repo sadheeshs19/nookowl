@@ -20,7 +20,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      # The ubuntu-latest machine already includes the Android SDK.
 
       - uses: expo/expo-github-action@v8
         with:
