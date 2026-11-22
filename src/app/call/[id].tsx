@@ -15,7 +15,7 @@ import { dialerOf, type Call, type Profile } from '../../lib/types';
 import { useCredits } from '../../lib/credits';
 import { useAgoraCall } from '../../lib/useAgoraCall';
 import { useRealtime } from '../../lib/useRealtime';
-import { fonts, OWL_YELLOW } from '../../theme/colors';
+import { fonts } from '../../theme/colors';
 import { playSound } from '../../lib/sounds';
 
 const PROMPTS = [
@@ -173,10 +173,10 @@ export default function CallScreen() {
           <T variant="title" style={{ textAlign: 'center', color: NIGHT.text }}>Call ended</T>
           {agora.connectedAt ? <T style={{ color: NIGHT.muted }}>You talked for {clock((now - agora.connectedAt) / 1000)}</T> : null}
           {isCaller && friendCall ? (
-            <T variant="small" style={{ color: OWL_YELLOW }}>Free call with a friend</T>
+            <T variant="small" style={{ color: '#FDBA8C' }}>Free call with a friend</T>
           ) : isCaller && credits ? (
             <Pressable accessibilityRole="button" onPress={() => openSheet()}>
-              <T variant="small" style={{ color: OWL_YELLOW }}>
+              <T variant="small" style={{ color: '#FDBA8C' }}>
                 {Math.floor(credits.total_seconds / 60)} call minutes left · Get more
               </T>
             </Pressable>
@@ -198,7 +198,7 @@ export default function CallScreen() {
                 }}
                 style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Text style={{ fontSize: 34, color: n <= rating ? OWL_YELLOW : 'rgba(255,255,255,0.22)' }}>★</Text>
+                <Text style={{ fontSize: 34, color: n <= rating ? '#FBBF24' : 'rgba(255,255,255,0.22)' }}>★</Text>
               </Pressable>
             ))}
           </View>
@@ -274,7 +274,7 @@ export default function CallScreen() {
         {other?.languages.length ? <T style={{ color: NIGHT.muted }}>Speaks {other.languages.join(', ')}</T> : null}
         <Text
           accessibilityLiveRegion="polite"
-          style={{ fontFamily: fonts.body, fontSize: agora.state === 'connected' ? 40 : 20, letterSpacing: agora.state === 'connected' ? 2 : 0.3, color: agora.state === 'connected' && !agora.error ? OWL_YELLOW : NIGHT.text, fontVariant: ['tabular-nums'], opacity: 0.95 }}
+          style={{ fontFamily: fonts.body, fontSize: agora.state === 'connected' ? 40 : 20, letterSpacing: agora.state === 'connected' ? 2 : 0.3, color: NIGHT.text, fontVariant: ['tabular-nums'], opacity: 0.95 }}
         >
           {status}
         </Text>
@@ -337,7 +337,7 @@ function SpeakingAvatar({ name, path, level, ringing }: { name: string; path?: s
           key={i}
           style={{
             position: 'absolute', width: 170, height: 170, borderRadius: 85,
-            backgroundColor: i ? 'rgba(244,196,48,0.26)' : 'rgba(167,139,250,0.30)',
+            backgroundColor: i ? 'rgba(194,65,12,0.28)' : 'rgba(167,139,250,0.30)',
             opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [i ? 0.15 : 0.25, i ? 0.7 : 0.9] }),
             transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1.02, i ? 1.38 : 1.2] }) }],
           }}

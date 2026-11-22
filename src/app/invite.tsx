@@ -8,7 +8,7 @@ import { Button, PressableScale, T } from '../components/ui';
 import { redeemInvite } from '../lib/api';
 import { useCredits } from '../lib/credits';
 import { haptic } from '../lib/haptics';
-import { fonts, OWL_YELLOW, OWL_YELLOW_TEXT, withAlpha } from '../theme/colors';
+import { fonts, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 
 const ANDROID_LINK = 'https://play.google.com/store/apps/details?id=com.nooksowl.app';
@@ -87,13 +87,13 @@ export default function InviteFriends() {
         ) : (
           <>
             {hasPass ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: OWL_YELLOW }}>
-                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: withAlpha(OWL_YELLOW_TEXT, 0.12), alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="phone" size={22} color={OWL_YELLOW_TEXT} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.accent }}>
+                <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: withAlpha(colors.onAccent, 0.18), alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="phone" size={22} color={colors.onAccent} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: OWL_YELLOW_TEXT }}>Free calls are on</Text>
-                  <Text style={{ fontFamily: fonts.body, fontSize: 14, color: OWL_YELLOW_TEXT, opacity: 0.85 }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: colors.onAccent }}>Free calls are on</Text>
+                  <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.onAccent, opacity: 0.9 }}>
                     Unlimited calls · until {passEnds(invite.pass_until!)}
                   </Text>
                 </View>
