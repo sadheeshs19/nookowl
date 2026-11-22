@@ -1,0 +1,42 @@
+name: Android build (Play Store)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      # Builds on this GitHub machine instead of EAS's servers (no EAS build quota used).
+      # Uses the EAS "production" environment variables and Play signing key,
+      # and bumps the version code on EAS like a normal build.
+      - name: Build .aab
+        run: eas build -p android --profile production --local --non-interactive --output nooksowl.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nooksowl-android-aab
+          path: nooksowl.aab
+          retention-days: 14
