@@ -43,8 +43,8 @@ export function NooksPlusBadge({ size = 20, label }: { size?: number; label?: st
 
 /**
  * The big "Nooks" wordmark with a raised gold plus, for the top of the Nooks Plus screen.
- * With `animated`, the plus flies in from the back while spinning, then turns slowly and steadily
- * like a windmill. Tapping it gives it a gust: one quicker turn on top. The plus is drawn as two bars
+ * With `animated`, the plus flies in from the back while spinning, then keeps going in beats:
+ * a fast full turn, a pause, another fast turn. Tapping it gives an extra turn. The plus is drawn as two bars
  * (not a text character) so it spins around its exact centre. Still when Reduce Motion is on.
  */
 export function NooksPlusWordmark({ size = 44, animated }: { size?: number; animated?: boolean }) {
@@ -53,21 +53,27 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
   const still = !animated || reduceMotion;
   const depth = useRef(new Animated.Value(still ? 1 : 0)).current; // 0 far away, 1 in place
   const gust = useRef(new Animated.Value(0)).current; // fly-in turn plus any taps, in whole turns
-  const wind = useRef(new Animated.Value(0)).current; // the slow steady turning, 0..1 per loop
+  const wind = useRef(new Animated.Value(0)).current; // the repeating fast turn, 0..1 per beat
   const gusts = useRef(0);
 
   useEffect(() => {
     if (still) return;
+    // Pause, then one fast turn that speeds up and slows down; repeat. A full turn looks the same as
+    // upright, so the loop restarting from 0 is seamless.
     const windmill = Animated.loop(
-      Animated.timing(wind, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: true }),
+      Animated.sequence([
+        Animated.delay(1600),
+        Animated.timing(wind, { toValue: 1, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+      ]),
     );
     gusts.current = 1;
     const intro = Animated.parallel([
       Animated.timing(depth, { toValue: 1, duration: 900, delay: 200, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }),
       Animated.timing(gust, { toValue: 1, duration: 1600, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]);
-    intro.start();
-    windmill.start();
+    intro.start(({ finished }) => {
+      if (finished) windmill.start();
+    });
     return () => {
       intro.stop();
       windmill.stop();
@@ -79,7 +85,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
     haptic.select();
     gusts.current = Math.ceil(gusts.current) + 1;
     Animated.spring(depth, { toValue: 1, useNativeDriver: true }).start();
-    Animated.timing(gust, { toValue: gusts.current, duration: 1200, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(gust, { toValue: gusts.current, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
   };
 
   const rotate = Animated.add(gust, wind).interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'], extrapolate: 'extend' });
