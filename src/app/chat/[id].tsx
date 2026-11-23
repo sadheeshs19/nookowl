@@ -247,15 +247,15 @@ export default function Chat() {
                   borderRadius: 18,
                   borderBottomRightRadius: mine ? 6 : 18,
                   borderBottomLeftRadius: mine ? 18 : 6,
-                  backgroundColor: mine ? colors.bubbleMine : colors.card,
-                  borderWidth: mine ? 0 : 0.5,
+                  backgroundColor: mine ? colors.bubbleMine : colors.bubbleTheirs,
+                  borderWidth: 0.5,
                   borderColor: colors.border,
                 }}
               >
                 {item.audio_path ? (
                   <VoiceNote path={item.audio_path} durationMs={item.audio_ms ?? 0} mine={mine} />
                 ) : (
-                  <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: mine ? colors.onAccent : colors.text }}>
+                  <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: mine ? colors.bubbleMineText : colors.bubbleText }}>
                     {item.body}
                   </Text>
                 )}

@@ -36,9 +36,10 @@ export function VoiceNote({ path, durationMs, mine }: { path: string; durationMs
 
   const total = durationMs / 1000;
   const progress = status.duration ? status.currentTime / status.duration : 0;
-  const fg = mine ? colors.onAccent : colors.text;
-  const played = mine ? colors.onAccent : colors.accentText;
-  const rest = mine ? withAlpha(colors.onAccent, 0.45) : colors.dashed;
+  // Bubbles are white on both sides now, so the player uses the same colours for both.
+  const fg = mine ? colors.bubbleMineText : colors.bubbleText;
+  const played = colors.accent;
+  const rest = withAlpha(fg, 0.3);
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, width: 230 }}>
@@ -53,7 +54,7 @@ export function VoiceNote({ path, durationMs, mine }: { path: string; durationMs
           borderRadius: 20,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: mine ? withAlpha(colors.onAccent, 0.22) : colors.accent,
+          backgroundColor: colors.accent,
         }}
       >
         {!url ? (

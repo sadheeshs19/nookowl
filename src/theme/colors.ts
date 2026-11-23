@@ -34,7 +34,11 @@ export type ThemeColors = {
   /** Switch track when off. */
   toggleOff: string;
   /** Background of my own chat bubbles (a calmer orange in dark mode). */
+  /** Chat bubbles: both sides are white; my text is tinted so my side still reads as mine. */
   bubbleMine: string;
+  bubbleMineText: string;
+  bubbleTheirs: string;
+  bubbleText: string;
   /** Soft shadow under cards in light mode ('transparent' in dark mode, where a hairline edge does the job). */
   shadow: string;
   /** Solid colour of the logo bar and the floating tab island (always deep, so white sits on it). */
@@ -57,7 +61,7 @@ export const light: ThemeColors = {
   bg: '#F6F2EC',
   card: '#FFFDF9',
   surface: '#F0EBE3',
-  chatBg: '#F6F2EC',
+  chatBg: '#EAE3D8',
   border: 'rgba(70,50,30,0.10)',
   border2: 'rgba(70,50,30,0.17)',
   dashed: '#A3998D',
@@ -84,7 +88,10 @@ export const light: ThemeColors = {
   fill: 'rgba(110,88,64,0.10)',
   segmentOn: '#FFFDF9',
   toggleOff: '#E6E0D7',
-  bubbleMine: '#C2410C',
+  bubbleMine: '#FFFFFF',
+  bubbleMineText: '#7C2D12',
+  bubbleTheirs: '#FFFFFF',
+  bubbleText: '#231E1A',
   shadow: '#5A3A1E',
   bar: '#1C1917',
   tabOn: '#FFB067',
@@ -95,7 +102,7 @@ export const dark: ThemeColors = {
   bg: '#161412',
   card: '#201D1A',
   surface: '#2A2622',
-  chatBg: '#12100F',
+  chatBg: '#2A2622',
   border: 'rgba(255,235,210,0.08)',
   border2: 'rgba(255,235,210,0.15)',
   dashed: '#6E655C',
@@ -122,7 +129,10 @@ export const dark: ThemeColors = {
   fill: 'rgba(255,235,210,0.08)',
   segmentOn: '#3A3531',
   toggleOff: '#3A3531',
-  bubbleMine: '#A8441A',
+  bubbleMine: '#ECE5DC',
+  bubbleMineText: '#1C1917',
+  bubbleTheirs: '#ECE5DC',
+  bubbleText: '#1C1917',
   shadow: 'transparent',
   bar: '#0E0C0B',
   tabOn: '#FFB067',
