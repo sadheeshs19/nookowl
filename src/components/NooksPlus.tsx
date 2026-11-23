@@ -43,38 +43,68 @@ export function NooksPlusBadge({ size = 20, label }: { size?: number; label?: st
 
 /**
  * The big "Nooks" wordmark with a raised gold plus, for the top of the Nooks Plus screen.
- * With `animated`, the plus spins in, slows down and settles with a small bounce; tapping it spins it again.
+ * With `animated`, the plus flies in from the back while spinning, then keeps going in beats:
+ * a quick spin, a pause, another spin. Tapping it gives an extra spin.
  * It stays still when the phone's Reduce Motion setting is on.
  */
 export function NooksPlusWordmark({ size = 44, animated }: { size?: number; animated?: boolean }) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
-  const turn = useRef(new Animated.Value(animated && !reduceMotion ? 0 : 1)).current;
-  const pop = useRef(new Animated.Value(animated && !reduceMotion ? 0 : 1)).current;
+  const still = !animated || reduceMotion;
+  // turn counts whole spins (1 = one full turn); depth goes 0 (far away) to 1 (in place).
+  const turn = useRef(new Animated.Value(0)).current;
+  const depth = useRef(new Animated.Value(still ? 1 : 0)).current;
+  const spins = useRef(0);
+  const loop = useRef<Animated.CompositeAnimation | null>(null);
 
-  const spin = useCallback(() => {
-    if (reduceMotion) return;
-    turn.setValue(0);
-    pop.setValue(0.4);
-    Animated.parallel([
-      // Two and a quarter turns that slow right down, then a tiny overshoot back to upright.
-      Animated.timing(turn, { toValue: 1, duration: 1400, easing: Easing.bezier(0.15, 0.85, 0.3, 1.12), useNativeDriver: true }),
-      Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }),
-    ]).start();
-  }, [pop, reduceMotion, turn]);
+  const beat = useCallback(() => {
+    spins.current += 1;
+    return Animated.timing(turn, { toValue: spins.current, duration: 650, easing: Easing.inOut(Easing.cubic), useNativeDriver: true });
+  }, [turn]);
+
+  const startBeats = useCallback(() => {
+    const next = () => {
+      loop.current = Animated.sequence([Animated.delay(1800), beat()]);
+      loop.current.start(({ finished }) => {
+        if (finished) next();
+      });
+    };
+    next();
+  }, [beat]);
 
   useEffect(() => {
-    if (!animated) return;
-    const t = setTimeout(spin, 250);
-    return () => clearTimeout(t);
-  }, [animated, spin]);
+    if (still) return;
+    // Fly in from the back while spinning twice, settle, then spin in beats.
+    spins.current = 2;
+    const intro = Animated.parallel([
+      Animated.timing(depth, { toValue: 1, duration: 900, delay: 200, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }),
+      Animated.timing(turn, { toValue: 2, duration: 1100, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+    ]);
+    loop.current = intro;
+    intro.start(({ finished }) => {
+      if (finished) startBeats();
+    });
+    return () => loop.current?.stop();
+  }, [depth, startBeats, still, turn]);
 
-  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['-90deg', '720deg'] });
+  const tapSpin = () => {
+    if (still) return;
+    haptic.select();
+    loop.current?.stop();
+    Animated.spring(depth, { toValue: 1, useNativeDriver: true }).start();
+    beat().start(({ finished }) => {
+      if (finished) startBeats();
+    });
+  };
+
+  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'], extrapolate: 'extend' });
+  const scale = depth.interpolate({ inputRange: [0, 1], outputRange: [0.1, 1] });
   const plus = (
     <Animated.Text
       style={{
         fontFamily: fonts.display, fontSize: size * 0.68, lineHeight: size * 0.8, color: PLUS, marginLeft: 2,
-        transform: [{ rotate }, { scale: pop }],
+        opacity: depth.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
+        transform: [{ perspective: 400 }, { scale }, { rotate }],
       }}
     >
       +
@@ -86,10 +116,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
       {animated ? (
         <Pressable
           accessible={false}
-          onPress={() => {
-            haptic.select();
-            spin();
-          }}
+          onPress={tapSpin}
           hitSlop={12}
         >
           {plus}
