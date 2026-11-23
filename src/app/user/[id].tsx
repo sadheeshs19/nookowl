@@ -8,7 +8,7 @@ import { PresenceLine } from '../../components/PresenceLine';
 import { countryLabel } from '../../lib/countries';
 import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Card, Empty, T } from '../../components/ui';
-import { block, getFeed, getOrStartConversation, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
+import { block, getFeed, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
@@ -61,13 +61,13 @@ export default function UserProfile() {
   const requestCall = async () => {
     if (!person) return;
     if (credits && credits.total_seconds < 60) {
-      openSheet('You need at least a minute of call time to send a call request. Watch a short ad to get more.');
+      openSheet('You need at least a minute of call time to send a request, in case they call you. Watch a short ad to get more.');
       return;
     }
     try {
       await sendCallRequest(person.id);
       setRequested(true);
-      Alert.alert('Call request sent', `We’ll ring you if ${person.username} accepts.`);
+      Alert.alert('Request sent', `${person.username} can call or message you if they accept.`);
     } catch (e) {
       Alert.alert('Could not send the request', e instanceof Error ? e.message : '');
     }
@@ -76,7 +76,8 @@ export default function UserProfile() {
   const chat = async () => {
     if (!person) return;
     try {
-      const conv = person.conversation_id ? { id: person.conversation_id } : await getOrStartConversation(person.id);
+      if (!person.conversation_id) return;
+      const conv = { id: person.conversation_id };
       router.push({ pathname: '/chat/[id]', params: { id: conv.id } });
     } catch (e) {
       Alert.alert('Could not start a chat', e instanceof Error ? e.message : '');
@@ -137,7 +138,8 @@ export default function UserProfile() {
     );
   }
 
-  const canChat = !!person.conversation_id || person.allow_card_chats !== false;
+  // New people connect with one request; the chat button is only for people you already chat with.
+  const canChat = !!person.conversation_id;
   const canRequest = person.open_to_calls && person.can_call && !requested;
   const details = [countryLabel(person.country), person.city, person.languages.length ? `Speaks ${person.languages.join(', ')}` : null]
     .filter(Boolean)
@@ -196,19 +198,19 @@ export default function UserProfile() {
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {canRequest ? (
-            <Button title="Call request" color={colors.onCall} icon={<Icon name="phone" size={18} color={colors.onCall} />} onPress={requestCall} style={{ flex: 1, backgroundColor: colors.call }} />
+            <Button title="Connect" color={colors.onCall} icon={<Icon name="phone" size={18} color={colors.onCall} />} onPress={requestCall} style={{ flex: 1, backgroundColor: colors.call }} />
           ) : null}
           {canChat ? (
             <Button
               kind="secondary"
-              title={person.conversation_id ? 'Open chat' : 'Chat'}
+              title="Open chat"
               icon={<Icon name="message" size={18} color={colors.text} />}
               onPress={chat}
               style={{ flex: 1 }}
             />
           ) : null}
         </View>
-        {requested ? <T variant="small" muted>Call request sent. We’ll ring you if they accept.</T> : null}
+        {requested ? <T variant="small" muted>Request sent. They can call or message you if they accept.</T> : null}
 
         <View style={{ gap: 10 }}>
           <T variant="label">Topics</T>
