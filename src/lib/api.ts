@@ -186,12 +186,6 @@ export async function declineCallRequest(id: string) {
   check(await supabase.from('call_requests').update({ status: 'declined' }).eq('id', id));
 }
 
-/** The person who got a request chose to message instead of calling: open an active chat with the requester. */
-export async function acceptRequestWithMessage(req: CallRequest): Promise<Conversation> {
-  check(await supabase.from('call_requests').update({ status: 'accepted' }).eq('id', req.id));
-  return activateConversationWith(req.from_id);
-}
-
 export async function cancelCallRequest(id: string) {
   check(await supabase.from('call_requests').update({ status: 'cancelled' }).eq('id', id));
 }

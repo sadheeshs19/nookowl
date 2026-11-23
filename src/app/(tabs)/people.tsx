@@ -12,7 +12,7 @@ import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
-import { getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
+import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
@@ -95,13 +95,13 @@ export default function People() {
       });
       if (dir === 1 && person) {
         if (credits && credits.total_seconds < 60) {
-          openSheet('You need at least a minute of call time to send a request, in case they call you. Watch a short ad to get more.');
+          openSheet('You need at least a minute of call time to send a call request. Watch a short ad to get more.');
           return;
         }
         sendCallRequest(person.id)
           .then(() => {
             haptic.success();
-            showToast(`Request sent to ${person.username}. They’ll call or message you if they accept.`);
+            showToast(`Call request sent to ${person.username}. We’ll ring you if they accept.`);
           })
           .catch((e) => {
             haptic.warn();
@@ -132,6 +132,16 @@ export default function People() {
     }),
   );
 
+  const chat = async () => {
+    if (!current) return;
+    try {
+      const conv = await getOrStartConversation(current.id);
+      router.push({ pathname: '/chat/[id]', params: { id: conv.id } });
+    } catch (e) {
+      Alert.alert('Could not start a chat', e instanceof Error ? e.message : '');
+    }
+  };
+
   const rotate = x.interpolate({ inputRange: [-300, 0, 300], outputRange: ['-16deg', '0deg', '16deg'] });
   const reqOpacity = x.interpolate({ inputRange: [0, SWIPE_AT], outputRange: [0, 1], extrapolate: 'clamp' });
   const passOpacity = x.interpolate({ inputRange: [-SWIPE_AT, 0], outputRange: [1, 0], extrapolate: 'clamp' });
@@ -141,7 +151,7 @@ export default function People() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1, gap: 4 }}>
           <T variant="title">People</T>
-          {section === 'discover' ? <T muted>Swipe right to connect. They choose to call or message.</T> : null}
+          {section === 'discover' ? <T muted>Swipe right to send a call request</T> : null}
         </View>
         <CreditsPill seconds={credits?.total_seconds} onPress={() => openSheet()} />
       </View>
@@ -274,7 +284,7 @@ export default function People() {
               {...pan.panHandlers}
               accessible
               accessibilityLabel={`Profile of ${current.username}`}
-              accessibilityActions={[{ name: 'activate', label: 'Connect' }]}
+              accessibilityActions={[{ name: 'activate', label: 'Send call request' }]}
               style={{
                 position: 'absolute', left: 0, right: 0, top: 0, bottom: 14,
                 borderRadius: 28, backgroundColor: colors.card,
@@ -284,7 +294,7 @@ export default function People() {
               }}
             >
               <Animated.Text style={[stamp, { left: 20, color: colors.online, borderColor: colors.online, opacity: reqOpacity, transform: [{ rotate: '-12deg' }] }]}>
-                CONNECT
+                CALL REQUEST
               </Animated.Text>
               <Animated.Text style={[stamp, { right: 20, color: colors.muted, borderColor: colors.muted, opacity: passOpacity, transform: [{ rotate: '12deg' }] }]}>
                 PASS
@@ -335,9 +345,10 @@ export default function People() {
 
       {current ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 28, paddingVertical: 14 }}>
-          {/* One request; the other person decides whether to call or message back. */}
+          {/* Same order as the swipe: pass on the left, call request on the right. */}
           <RoundButton label="Pass" icon="close" onPress={() => advance(-1)} />
-          <RoundButton label="Connect" icon="phone" big onPress={() => advance(1)} />
+          {current.allow_card_chats !== false ? <RoundButton label="Chat" icon="message" onPress={chat} /> : null}
+          <RoundButton label="Call request" icon="phone" big onPress={() => advance(1)} />
         </View>
       ) : null}
     </SafeAreaView>
