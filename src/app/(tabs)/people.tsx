@@ -305,7 +305,6 @@ export default function People() {
                 ) : (
                   <NightCover seed={current.id} />
                 )}
-                <OpenBadge />
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -393,20 +392,3 @@ function RoundButton({ label, icon, onPress, big, tint }: { label: string; icon:
   );
 }
 
-/** Green "Open to calls" pill on the card cover: why this person shows up in People. */
-function OpenBadge() {
-  return (
-    <View
-      accessibilityLabel="Open to calls"
-      style={{
-        position: 'absolute', left: 14, top: 12,
-        flexDirection: 'row', alignItems: 'center', gap: 6,
-        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999,
-        backgroundColor: 'rgba(0,0,0,0.55)',
-      }}
-    >
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#4ADE80', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.85)' }} />
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: '#FFFFFF' }}>Open to calls</Text>
-    </View>
-  );
-}
