@@ -5,7 +5,7 @@ import { RowSkeletons } from './Skeleton';
 import { Icon } from './icons';
 import { Avatar, Button, Card, Empty, T } from './ui';
 import { haptic } from '../lib/haptics';
-import { acceptCallRequest, declineCallRequest, getCallRequests } from '../lib/api';
+import { acceptCallRequest, acceptRequestWithMessage, declineCallRequest, getCallRequests } from '../lib/api';
 import { minutesLeft, timeAgo } from '../lib/format';
 import type { CallRequest } from '../lib/types';
 import { useRealtime } from '../lib/useRealtime';
@@ -82,6 +82,20 @@ export function CallRequestsList({
     }
   };
 
+  const message = async (r: CallRequest) => {
+    setBusyId(r.id);
+    try {
+      const conv = await acceptRequestWithMessage(r);
+      haptic.success();
+      router.push({ pathname: '/chat/[id]', params: { id: conv.id } });
+    } catch (e) {
+      Alert.alert('Could not open the chat', e instanceof Error ? e.message : '');
+    } finally {
+      setBusyId(null);
+      reload();
+    }
+  };
+
   const decline = async (id: string) => {
     setBusyId(id);
     try {
@@ -101,7 +115,7 @@ export function CallRequestsList({
         <View style={{ gap: 14, marginBottom: 4 }}>
           {header}
           <T variant="small" muted>
-            People who want to talk with you. Requests expire after 15 minutes. When you accept, we ring them, and the call is free for you.
+            People who want to connect with you. You choose how: call them (we ring them, and the call is free for you) or message them. Requests expire after 15 minutes.
           </T>
         </View>
       }
@@ -132,9 +146,17 @@ export function CallRequestsList({
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button kind="secondary" title="Decline" style={{ flex: 1 }} onPress={() => decline(item.id)} disabled={busyId === item.id} />
             <Button
-              title="Accept and call"
+              kind="secondary"
+              title="Message"
+              style={{ flex: 1 }}
+              icon={<Icon name="message" size={18} color={colors.text} />}
+              onPress={() => message(item)}
+              disabled={busyId === item.id}
+            />
+            <Button
+              title="Call"
               color={colors.onCall}
-              style={{ flex: 1.4, backgroundColor: colors.call }}
+              style={{ flex: 1, backgroundColor: colors.call }}
               icon={<Icon name="phone" size={18} color={colors.onCall} />}
               onPress={() => accept(item)}
               loading={busyId === item.id}
