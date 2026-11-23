@@ -345,9 +345,10 @@ export default function People() {
 
       {current ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 28, paddingVertical: 14 }}>
+          {/* Same order as the swipe: pass on the left, call request on the right. */}
           <RoundButton label="Pass" icon="close" onPress={() => advance(-1)} />
-          <RoundButton label="Call request" icon="phone" big onPress={() => advance(1)} />
           {current.allow_card_chats !== false ? <RoundButton label="Chat" icon="message" onPress={chat} /> : null}
+          <RoundButton label="Call request" icon="phone" big onPress={() => advance(1)} />
         </View>
       ) : null}
     </SafeAreaView>
