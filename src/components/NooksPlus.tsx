@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { useReduceMotion } from '../lib/useReduceMotion';
@@ -43,82 +43,66 @@ export function NooksPlusBadge({ size = 20, label }: { size?: number; label?: st
 
 /**
  * The big "Nooks" wordmark with a raised gold plus, for the top of the Nooks Plus screen.
- * With `animated`, the plus flies in from the back while spinning, then keeps going in beats:
- * a quick spin, a pause, another spin. Tapping it gives an extra spin.
- * It stays still when the phone's Reduce Motion setting is on.
+ * With `animated`, the plus flies in from the back while spinning, then turns slowly and steadily
+ * like a windmill. Tapping it gives it a gust: one quicker turn on top. The plus is drawn as two bars
+ * (not a text character) so it spins around its exact centre. Still when Reduce Motion is on.
  */
 export function NooksPlusWordmark({ size = 44, animated }: { size?: number; animated?: boolean }) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const still = !animated || reduceMotion;
-  // turn counts whole spins (1 = one full turn); depth goes 0 (far away) to 1 (in place).
-  const turn = useRef(new Animated.Value(0)).current;
-  const depth = useRef(new Animated.Value(still ? 1 : 0)).current;
-  const spins = useRef(0);
-  const loop = useRef<Animated.CompositeAnimation | null>(null);
-
-  const beat = useCallback(() => {
-    spins.current += 1;
-    return Animated.timing(turn, { toValue: spins.current, duration: 650, easing: Easing.inOut(Easing.cubic), useNativeDriver: true });
-  }, [turn]);
-
-  const startBeats = useCallback(() => {
-    const next = () => {
-      loop.current = Animated.sequence([Animated.delay(1800), beat()]);
-      loop.current.start(({ finished }) => {
-        if (finished) next();
-      });
-    };
-    next();
-  }, [beat]);
+  const depth = useRef(new Animated.Value(still ? 1 : 0)).current; // 0 far away, 1 in place
+  const gust = useRef(new Animated.Value(0)).current; // fly-in turn plus any taps, in whole turns
+  const wind = useRef(new Animated.Value(0)).current; // the slow steady turning, 0..1 per loop
+  const gusts = useRef(0);
 
   useEffect(() => {
     if (still) return;
-    // Fly in from the back while spinning twice, settle, then spin in beats.
-    spins.current = 2;
+    const windmill = Animated.loop(
+      Animated.timing(wind, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: true }),
+    );
+    gusts.current = 1;
     const intro = Animated.parallel([
-      Animated.timing(depth, { toValue: 1, duration: 900, delay: 200, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }),
-      Animated.timing(turn, { toValue: 2, duration: 1100, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(depth, { toValue: 1, duration: 900, delay: 200, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }),
+      Animated.timing(gust, { toValue: 1, duration: 1600, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]);
-    loop.current = intro;
-    intro.start(({ finished }) => {
-      if (finished) startBeats();
-    });
-    return () => loop.current?.stop();
-  }, [depth, startBeats, still, turn]);
+    intro.start();
+    windmill.start();
+    return () => {
+      intro.stop();
+      windmill.stop();
+    };
+  }, [depth, gust, still, wind]);
 
-  const tapSpin = () => {
+  const tapGust = () => {
     if (still) return;
     haptic.select();
-    loop.current?.stop();
+    gusts.current = Math.ceil(gusts.current) + 1;
     Animated.spring(depth, { toValue: 1, useNativeDriver: true }).start();
-    beat().start(({ finished }) => {
-      if (finished) startBeats();
-    });
+    Animated.timing(gust, { toValue: gusts.current, duration: 1200, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
   };
 
-  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'], extrapolate: 'extend' });
+  const rotate = Animated.add(gust, wind).interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'], extrapolate: 'extend' });
   const scale = depth.interpolate({ inputRange: [0, 1], outputRange: [0.1, 1] });
+  const box = size * 0.72;
+  const bar = size * 0.15;
   const plus = (
-    <Animated.Text
+    <Animated.View
       style={{
-        fontFamily: fonts.display, fontSize: size * 1.05, lineHeight: size * 1.1, color: PLUS, marginLeft: 3, marginTop: -size * 0.14,
+        width: box, height: box, marginLeft: size * 0.08, marginTop: size * 0.02,
         opacity: depth.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
         transform: [{ perspective: 400 }, { scale }, { rotate }],
       }}
     >
-      +
-    </Animated.Text>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: (box - bar) / 2, height: bar, borderRadius: bar / 2, backgroundColor: PLUS }} />
+      <View style={{ position: 'absolute', top: 0, bottom: 0, left: (box - bar) / 2, width: bar, borderRadius: bar / 2, backgroundColor: PLUS }} />
+    </Animated.View>
   );
   return (
     <View accessible accessibilityRole="header" accessibilityLabel="Nooks Plus" style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
       <Text style={{ fontFamily: fonts.display, fontSize: size, lineHeight: size * 1.15, letterSpacing: -0.8, color: colors.text }}>Nooks</Text>
       {animated ? (
-        <Pressable
-          accessible={false}
-          onPress={tapSpin}
-          hitSlop={12}
-        >
+        <Pressable accessible={false} onPress={tapGust} hitSlop={12}>
           {plus}
         </Pressable>
       ) : (
