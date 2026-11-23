@@ -102,7 +102,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
   const plus = (
     <Animated.Text
       style={{
-        fontFamily: fonts.display, fontSize: size * 0.68, lineHeight: size * 0.8, color: PLUS, marginLeft: 2,
+        fontFamily: fonts.display, fontSize: size * 1.05, lineHeight: size * 1.1, color: PLUS, marginLeft: 3, marginTop: -size * 0.14,
         opacity: depth.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
         transform: [{ perspective: 400 }, { scale }, { rotate }],
       }}
