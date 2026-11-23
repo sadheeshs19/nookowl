@@ -13,6 +13,7 @@ import { useTheme } from '../theme/ThemeProvider';
 
 const FEATURES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'phone', title: 'Unlimited calls', body: 'Call as much as you like. No minutes to count, no ads to watch.' },
+  { icon: 'message', title: 'Message before calling', body: 'Say hi to anyone in People before you call. Everyone else can chat after a call.' },
   { icon: 'eye', title: 'See who visited you', body: 'Everyone who looked at your profile in the last 30 days.' },
   { icon: 'lock', title: 'Incognito', body: 'Hide from People and browse profiles without being seen. You can still message and send call requests.' },
   { icon: 'filter', title: 'Filter by gender and age', body: 'Choose who you see in People. It never overrides who people allow to reach them.' },

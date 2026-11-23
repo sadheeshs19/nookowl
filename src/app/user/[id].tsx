@@ -21,7 +21,7 @@ export default function UserProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const { session } = useAuth();
-  const { credits, openSheet } = useCredits();
+  const { credits, openSheet, hasPlus } = useCredits();
   const [person, setPerson] = useState<ProfileView | null>(null);
   const [topics, setTopics] = useState<FeedTopic[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,6 +75,11 @@ export default function UserProfile() {
 
   const chat = async () => {
     if (!person) return;
+    // No chat yet: messaging before a call is a Nooks Plus perk.
+    if (!person.conversation_id && !hasPlus) {
+      router.push('/owl-plus');
+      return;
+    }
     try {
       const conv = person.conversation_id ? { id: person.conversation_id } : await getOrStartConversation(person.id);
       router.push({ pathname: '/chat/[id]', params: { id: conv.id } });

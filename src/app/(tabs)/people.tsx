@@ -132,8 +132,13 @@ export default function People() {
     }),
   );
 
+  // Strangers connect by calling. Messaging first is a Nooks Plus perk; everyone else sees the offer.
   const chat = async () => {
     if (!current) return;
+    if (!hasPlus) {
+      router.push('/owl-plus');
+      return;
+    }
     try {
       const conv = await getOrStartConversation(current.id);
       router.push({ pathname: '/chat/[id]', params: { id: conv.id } });
