@@ -3,6 +3,11 @@ name: iOS build (TestFlight)
 on:
   workflow_dispatch:
     inputs:
+      profile:
+        description: EAS build profile (production = App Store/TestFlight, development = dev client for your iPhone)
+        type: choice
+        options: [production, development]
+        default: production
       submit:
         description: Upload the build to TestFlight
         type: boolean
@@ -31,7 +36,7 @@ jobs:
       # Uses the EAS "production" environment variables and Apple signing credentials,
       # and bumps the build number on EAS like a normal build.
       - name: Build .ipa
-        run: eas build -p ios --profile production --local --non-interactive --output nooksowl.ipa
+        run: eas build -p ios --profile ${{ inputs.profile }} --local --non-interactive --output nooksowl.ipa
 
       - uses: actions/upload-artifact@v4
         with:
@@ -39,6 +44,11 @@ jobs:
           path: nooksowl.ipa
           retention-days: 14
 
+      # Development builds: put the .ipa on EAS so it gets an install link/QR for your iPhone.
+      - name: Upload dev build to EAS
+        if: ${{ inputs.profile == 'development' }}
+        run: eas upload -p ios --build-path nooksowl.ipa --non-interactive
+
       - name: Upload to TestFlight
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit && inputs.profile == 'production' }}
         run: eas submit -p ios --profile production --path nooksowl.ipa --non-interactive
