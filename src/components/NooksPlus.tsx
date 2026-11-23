@@ -105,8 +105,8 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
         transform: [{ perspective: 400 }, { scale }, { rotate }],
       }}
     >
-      <View style={{ position: 'absolute', left: 0, right: 0, top: (box - bar) / 2, height: bar, borderRadius: bar / 2, backgroundColor: PLUS }} />
-      <View style={{ position: 'absolute', top: 0, bottom: 0, left: (box - bar) / 2, width: bar, borderRadius: bar / 2, backgroundColor: PLUS }} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: (box - bar) / 2, height: bar, backgroundColor: PLUS }} />
+      <View style={{ position: 'absolute', top: 0, bottom: 0, left: (box - bar) / 2, width: bar, backgroundColor: PLUS }} />
     </Animated.View>
   );
   return (
