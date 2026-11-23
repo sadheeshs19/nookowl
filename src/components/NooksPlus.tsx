@@ -54,6 +54,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
   const depth = useRef(new Animated.Value(still ? 1 : 0)).current; // 0 far away, 1 in place
   const gust = useRef(new Animated.Value(0)).current; // fly-in turn plus any taps, in whole turns
   const wind = useRef(new Animated.Value(0)).current; // the repeating fast turn, 0..1 per beat
+  const puff = useRef(new Animated.Value(0)).current; // 0 relaxed, 1 chest out after a spin
   const gusts = useRef(0);
 
   useEffect(() => {
@@ -66,8 +67,14 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
     const beat = () => {
       if (!alive) return;
       wind.setValue(0);
-      Animated.timing(wind, { toValue: 1, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
-        pause = setTimeout(beat, 1600);
+      Animated.sequence([
+        Animated.timing(wind, { toValue: 1, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+        // Chest out: wider and a little taller, hold it proudly, then relax.
+        Animated.timing(puff, { toValue: 1, duration: 220, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
+        Animated.timing(puff, { toValue: 1, duration: 450, useNativeDriver: true }),
+        Animated.spring(puff, { toValue: 0, friction: 5, tension: 90, useNativeDriver: true }),
+      ]).start(() => {
+        pause = setTimeout(beat, 1200);
       });
     };
     gusts.current = 1;
@@ -82,8 +89,9 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
       clearTimeout(pause);
       intro.stop();
       wind.stopAnimation();
+      puff.stopAnimation();
     };
-  }, [depth, gust, still, wind]);
+  }, [depth, gust, puff, still, wind]);
 
   const tapGust = () => {
     if (still) return;
@@ -95,14 +103,20 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
 
   const rotate = Animated.add(gust, wind).interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'], extrapolate: 'extend' });
   const scale = depth.interpolate({ inputRange: [0, 1], outputRange: [0.1, 1] });
-  const box = size * 0.72;
-  const bar = size * 0.15;
+  const box = size * 0.5;
+  const bar = size * 0.115;
   const plus = (
     <Animated.View
       style={{
-        width: box, height: box, marginLeft: size * 0.08, marginTop: size * 0.02,
+        width: box, height: box, marginLeft: size * 0.1, marginTop: size * 0.06,
         opacity: depth.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
-        transform: [{ perspective: 400 }, { scale }, { rotate }],
+        transform: [
+          { perspective: 400 },
+          { scale },
+          { rotate },
+          { scaleX: puff.interpolate({ inputRange: [0, 1], outputRange: [1, 1.32] }) },
+          { scaleY: puff.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) },
+        ],
       }}
     >
       <View style={{ position: 'absolute', left: 0, right: 0, top: (box - bar) / 2, height: bar, borderRadius: bar / 2, backgroundColor: PLUS }} />
