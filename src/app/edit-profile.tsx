@@ -12,10 +12,12 @@ import { INTERESTS } from '../lib/interests';
 import { useTheme } from '../theme/ThemeProvider';
 
 const BIO_MAX = 160;
+const TALK_MAX = 80;
 
 export default function EditProfile() {
   const { colors } = useTheme();
   const { profile, refreshProfile } = useAuth();
+  const [talkAbout, setTalkAbout] = useState(profile?.talk_about ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
   const [city, setCity] = useState(profile?.city ?? '');
   const [country, setCountry] = useState<string | null>(profile?.country ?? null);
@@ -36,6 +38,7 @@ export default function EditProfile() {
     setBusy(true);
     try {
       await updateProfileDetails({
+        talk_about: talkAbout.trim() || null,
         bio: bio.trim() || null,
         country,
         city: city.trim() || null,
@@ -63,6 +66,18 @@ export default function EditProfile() {
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 8, gap: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+          <View style={{ gap: 6 }}>
+            <Field
+              label="Talk to me about"
+              value={talkAbout}
+              onChangeText={setTalkAbout}
+              placeholder="Books, chai, or your travel stories"
+              maxLength={TALK_MAX}
+            />
+            <T variant="small" muted>Shown big on your card in People, so people know what to call you about. Optional.</T>
+            <T variant="small" muted style={{ alignSelf: 'flex-end' }}>{talkAbout.length}/{TALK_MAX}</T>
+          </View>
+
           <View style={{ gap: 6 }}>
             <Field
               label="Bio"

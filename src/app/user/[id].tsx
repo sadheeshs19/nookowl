@@ -183,6 +183,12 @@ export default function UserProfile() {
             </T>
           </View>
         ) : null}
+        {person.talk_about ? (
+          <View style={{ gap: 4 }}>
+            <T variant="small" muted>Wants to talk about</T>
+            <Text style={{ fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 28, color: colors.text }}>“{person.talk_about}”</Text>
+          </View>
+        ) : null}
         {person.bio ? <T>{person.bio}</T> : null}
         {person.interests.length ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

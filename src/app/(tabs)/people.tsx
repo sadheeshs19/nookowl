@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Image, PanResponder, Pressable, Text, View } from 'react-native';
+import { Alert, Animated, PanResponder, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PersonCardSkeleton } from '../../components/Skeleton';
 import { useTabBarSpace } from '../../components/GlassTabBar';
@@ -8,7 +8,6 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
 import { countryLabel } from '../../lib/countries';
-import { NightCover } from '../../components/NightCover';
 import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
@@ -16,7 +15,6 @@ import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '.
 import { CreditsPill } from '../../components/CreditsSheet';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
-import { profileImageUrl } from '../../lib/images';
 import type { Profile } from '../../lib/types';
 import { fonts } from '../../theme/colors';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -274,10 +272,10 @@ export default function People() {
                 style={{
                   position: 'absolute', left: 12, right: 12, top: 14, bottom: 0,
                   borderRadius: 28, backgroundColor: colors.card,
-                  opacity: 0.7, alignItems: 'center', paddingTop: 40,
+                  opacity: 0.7, padding: 22, paddingTop: 24,
                 }}
               >
-                <Avatar name={next.username} path={next.avatar_path} size={88} />
+                <Avatar name={next.username} path={next.avatar_path} size={64} />
               </View>
             ) : null}
             <Animated.View
@@ -288,7 +286,7 @@ export default function People() {
               style={{
                 position: 'absolute', left: 0, right: 0, top: 0, bottom: 14,
                 borderRadius: 28, backgroundColor: colors.card,
-                padding: 22, paddingTop: 0, alignItems: 'center', gap: 12, overflow: 'hidden',
+                padding: 22, paddingTop: 24, gap: 18, overflow: 'hidden',
                 shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 3,
                 transform: [{ translateX: x }, { rotate }],
               }}
@@ -299,39 +297,49 @@ export default function People() {
               <Animated.Text style={[stamp, { right: 20, color: colors.muted, borderColor: colors.muted, opacity: passOpacity, transform: [{ rotate: '12deg' }] }]}>
                 PASS
               </Animated.Text>
-              <View style={{ alignSelf: 'stretch', marginHorizontal: -22, height: 130, backgroundColor: colors.surface }}>
-                {current.cover_path ? (
-                  <Image source={{ uri: profileImageUrl(current.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-                ) : (
-                  <NightCover seed={current.id} />
-                )}
-              </View>
+              {/* Who they are, small. What they want to talk about, big. */}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`View ${current.username}’s full profile`}
                 onPress={() => router.push({ pathname: '/user/[id]', params: { id: current.id } })}
-                style={{ alignItems: 'center', gap: 12 }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}
               >
-                <View style={{ marginTop: -64, padding: 4, borderRadius: 60, backgroundColor: colors.card }}>
-                  <Avatar name={current.username} path={current.avatar_path} size={104} />
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <T variant="heading">{current.username}</T>
-                  <GenderAge gender={current.gender} age={current.age} size="large" />
+                <Avatar name={current.username} path={current.avatar_path} size={64} />
+                <View style={{ flex: 1, gap: 3 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <T variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>{current.username}</T>
+                    <GenderAge gender={current.gender} age={current.age} size="large" />
+                  </View>
+                  {current.city || countryLabel(current.country) ? (
+                    <T variant="small" muted numberOfLines={1}>{[countryLabel(current.country), current.city].filter(Boolean).join(' · ')}</T>
+                  ) : null}
+                  <PresenceLine person={current} />
                 </View>
               </Pressable>
-              <PresenceLine person={current} center />
-              {current.city || countryLabel(current.country) ? (
-                <T variant="small" muted>{[countryLabel(current.country), current.city].filter(Boolean).join(' · ')}</T>
+              {current.talk_about ? (
+                <View style={{ gap: 6 }}>
+                  <T variant="small" muted>Wants to talk about</T>
+                  <Text style={{ fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 32, color: colors.text }}>“{current.talk_about}”</Text>
+                </View>
               ) : null}
-              {current.bio ? <T style={{ textAlign: 'center' }}>{current.bio}</T> : null}
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
-                {[...current.languages, ...current.interests].slice(0, 6).map((tag) => (
-                  <View key={tag} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.surface }}>
-                    <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text }}>{tag}</Text>
+              {current.bio ? <T>{current.bio}</T> : null}
+              {current.interests.length || current.languages.length ? (
+                <View style={{ gap: 8 }}>
+                  <T variant="small" muted>Into</T>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {current.interests.slice(0, 6).map((tag) => (
+                      <View key={tag} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.noticeBg }}>
+                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.noticeFg }}>{tag}</Text>
+                      </View>
+                    ))}
+                    {current.languages.slice(0, 3).map((tag) => (
+                      <View key={tag} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.surface }}>
+                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text }}>{tag}</Text>
+                      </View>
+                    ))}
                   </View>
-                ))}
-              </View>
+                </View>
+              ) : null}
             </Animated.View>
           </>
         )}
