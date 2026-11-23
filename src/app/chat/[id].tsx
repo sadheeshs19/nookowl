@@ -212,9 +212,9 @@ export default function Chat() {
             accessibilityRole="button"
             accessibilityLabel={`Call ${other?.username ?? ''}`}
             onPress={call}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.call, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Icon name="phone" size={20} color={colors.onAccent} />
+            <Icon name="phone" size={20} color={colors.onCall} />
           </Pressable>
         ) : null}
         <Pressable accessibilityRole="button" accessibilityLabel="More options: report or block" onPress={more} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>

@@ -380,12 +380,12 @@ function RoundButton({ label, icon, onPress, big, tint }: { label: string; icon:
         style={{
           width: size, height: size, borderRadius: size / 2,
           alignItems: 'center', justifyContent: 'center',
-          backgroundColor: big ? colors.accent : colors.card,
-          shadowColor: big ? colors.accent : '#000', shadowOpacity: big ? 0.35 : 0.08, shadowRadius: big ? 14 : 10,
+          backgroundColor: big ? colors.call : colors.card,
+          shadowColor: big ? colors.call : '#000', shadowOpacity: big ? 0.35 : 0.08, shadowRadius: big ? 14 : 10,
           shadowOffset: { width: 0, height: 6 }, elevation: big ? 6 : 2,
         }}
       >
-        <Icon name={icon} size={big ? 28 : 24} color={big ? colors.onAccent : tint ?? colors.text} />
+        <Icon name={icon} size={big ? 28 : 24} color={big ? colors.onCall : tint ?? colors.text} />
       </PressableScale>
       <T variant="small" muted>{label}</T>
     </View>

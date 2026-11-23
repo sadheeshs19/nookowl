@@ -133,8 +133,9 @@ export function CallRequestsList({
             <Button kind="secondary" title="Decline" style={{ flex: 1 }} onPress={() => decline(item.id)} disabled={busyId === item.id} />
             <Button
               title="Accept and call"
-              style={{ flex: 1.4 }}
-              icon={<Icon name="phone" size={18} color={colors.onAccent} />}
+              color={colors.onCall}
+              style={{ flex: 1.4, backgroundColor: colors.call }}
+              icon={<Icon name="phone" size={18} color={colors.onCall} />}
               onPress={() => accept(item)}
               loading={busyId === item.id}
             />

@@ -34,11 +34,14 @@ export type ThemeColors = {
   /** Switch track when off. */
   toggleOff: string;
   /** Background of my own chat bubbles (a calmer orange in dark mode). */
-  /** Chat bubbles: both sides are white; my text is tinted so my side still reads as mine. */
+  /** Chat bubbles: plain white with black text (black with white text in dark mode), both sides. */
   bubbleMine: string;
   bubbleMineText: string;
   bubbleTheirs: string;
   bubbleText: string;
+  /** Call buttons are yellow, with dark icons and text on them. */
+  call: string;
+  onCall: string;
   /** Soft shadow under cards in light mode ('transparent' in dark mode, where a hairline edge does the job). */
   shadow: string;
   /** Solid colour of the logo bar and the floating tab island (always deep, so white sits on it). */
@@ -89,9 +92,11 @@ export const light: ThemeColors = {
   segmentOn: '#FFFDF9',
   toggleOff: '#E6E0D7',
   bubbleMine: '#FFFFFF',
-  bubbleMineText: '#7C2D12',
+  bubbleMineText: '#000000',
   bubbleTheirs: '#FFFFFF',
-  bubbleText: '#231E1A',
+  bubbleText: '#000000',
+  call: '#FACC15',
+  onCall: '#1C1917',
   shadow: '#5A3A1E',
   bar: '#1C1917',
   tabOn: '#FFB067',
@@ -129,10 +134,12 @@ export const dark: ThemeColors = {
   fill: 'rgba(255,235,210,0.08)',
   segmentOn: '#3A3531',
   toggleOff: '#3A3531',
-  bubbleMine: '#ECE5DC',
-  bubbleMineText: '#1C1917',
-  bubbleTheirs: '#ECE5DC',
-  bubbleText: '#1C1917',
+  bubbleMine: '#000000',
+  bubbleMineText: '#FFFFFF',
+  bubbleTheirs: '#000000',
+  bubbleText: '#FFFFFF',
+  call: '#FACC15',
+  onCall: '#1C1917',
   shadow: 'transparent',
   bar: '#0E0C0B',
   tabOn: '#FFB067',

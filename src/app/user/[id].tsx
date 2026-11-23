@@ -196,7 +196,7 @@ export default function UserProfile() {
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {canRequest ? (
-            <Button title="Call request" icon={<Icon name="phone" size={18} color={colors.onAccent} />} onPress={requestCall} style={{ flex: 1 }} />
+            <Button title="Call request" color={colors.onCall} icon={<Icon name="phone" size={18} color={colors.onCall} />} onPress={requestCall} style={{ flex: 1, backgroundColor: colors.call }} />
           ) : null}
           {canChat ? (
             <Button

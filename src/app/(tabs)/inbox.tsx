@@ -192,9 +192,9 @@ export default function Inbox() {
                       accessibilityRole="button"
                       accessibilityLabel={`Call ${h.username}`}
                       onPress={() => callBack(h)}
-                      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}
+                      style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.call, alignItems: 'center', justifyContent: 'center' }}
                     >
-                      <Icon name="phone" size={18} color={colors.onAccent} />
+                      <Icon name="phone" size={18} color={colors.onCall} />
                     </Pressable>
                   </View>
                 ))}
