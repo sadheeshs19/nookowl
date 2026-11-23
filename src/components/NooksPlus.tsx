@@ -66,7 +66,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
     const beat = () => {
       if (!alive) return;
       wind.setValue(0);
-      Animated.timing(wind, { toValue: 1, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
+      Animated.timing(wind, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
         pause = setTimeout(beat, 1600);
       });
     };
@@ -90,7 +90,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
     haptic.select();
     gusts.current = Math.ceil(gusts.current) + 1;
     Animated.spring(depth, { toValue: 1, useNativeDriver: true }).start();
-    Animated.timing(gust, { toValue: gusts.current, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(gust, { toValue: gusts.current, duration: 900, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
   };
 
   const rotate = Animated.add(gust, wind).interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'], extrapolate: 'extend' });
