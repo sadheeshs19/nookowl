@@ -66,12 +66,22 @@ export function TopicCard({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`View ${topic.username}’s profile`}
+          accessibilityLabel={`View ${topic.username}’s profile${topic.open_to_calls ? ', open to calls' : ''}`}
           disabled={!onOpenAuthor}
           onPress={onOpenAuthor}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}
         >
-          <Avatar name={topic.username} path={topic.avatar_path} />
+          <View>
+            <Avatar name={topic.username} path={topic.avatar_path} />
+            {topic.open_to_calls ? (
+              <View
+                style={{
+                  position: 'absolute', right: -1, bottom: -1, width: 13, height: 13, borderRadius: 7,
+                  backgroundColor: colors.online, borderWidth: 2, borderColor: colors.card,
+                }}
+              />
+            ) : null}
+          </View>
           <View style={{ flex: 1, gap: 2 }}>
             <T variant="label">{topic.username}</T>
             {meta ? <T variant="small" muted numberOfLines={1}>{meta}</T> : null}

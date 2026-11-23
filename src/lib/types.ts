@@ -52,6 +52,8 @@ export type FeedTopic = {
   mood?: string | null;
   /** Whether the author lets people send notes about this topic. */
   allow_notes?: boolean;
+  /** The author is open to calls and would accept a call from me: green dot on their avatar. */
+  open_to_calls?: boolean;
 };
 
 export type TopicComment = {
