@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, PanResponder, Pressable, Text, View } from 'react-native';
+import { Alert, Animated, Image, PanResponder, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PersonCardSkeleton } from '../../components/Skeleton';
 import { useTabBarSpace } from '../../components/GlassTabBar';
@@ -8,6 +8,8 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
 import { countryLabel } from '../../lib/countries';
+import { NightCover } from '../../components/NightCover';
+import { profileImageUrl } from '../../lib/images';
 import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
@@ -272,10 +274,10 @@ export default function People() {
                 style={{
                   position: 'absolute', left: 12, right: 12, top: 14, bottom: 0,
                   borderRadius: 28, backgroundColor: colors.card,
-                  opacity: 0.7, padding: 22, paddingTop: 24,
+                  opacity: 0.7, paddingLeft: 26, paddingTop: 84,
                 }}
               >
-                <Avatar name={next.username} path={next.avatar_path} size={64} />
+                <Avatar name={next.username} path={next.avatar_path} size={68} />
               </View>
             ) : null}
             <Animated.View
@@ -286,7 +288,7 @@ export default function People() {
               style={{
                 position: 'absolute', left: 0, right: 0, top: 0, bottom: 14,
                 borderRadius: 28, backgroundColor: colors.card,
-                padding: 22, paddingTop: 24, gap: 18, overflow: 'hidden',
+                padding: 22, paddingTop: 0, gap: 16, overflow: 'hidden',
                 shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 3,
                 transform: [{ translateX: x }, { rotate }],
               }}
@@ -297,15 +299,24 @@ export default function People() {
               <Animated.Text style={[stamp, { right: 20, color: colors.muted, borderColor: colors.muted, opacity: passOpacity, transform: [{ rotate: '12deg' }] }]}>
                 PASS
               </Animated.Text>
-              {/* Who they are, small. What they want to talk about, big. */}
+              {/* Cover photo, then who they are (small) and what they want to talk about (big). */}
+              <View style={{ marginHorizontal: -22, height: 110, backgroundColor: colors.surface }}>
+                {current.cover_path ? (
+                  <Image source={{ uri: profileImageUrl(current.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                ) : (
+                  <NightCover seed={current.id} />
+                )}
+              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`View ${current.username}’s full profile`}
                 onPress={() => router.push({ pathname: '/user/[id]', params: { id: current.id } })}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}
+                style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: -50 }}
               >
-                <Avatar name={current.username} path={current.avatar_path} size={64} />
-                <View style={{ flex: 1, gap: 3 }}>
+                <View style={{ padding: 4, borderRadius: 40, backgroundColor: colors.card }}>
+                  <Avatar name={current.username} path={current.avatar_path} size={68} />
+                </View>
+                <View style={{ flex: 1, gap: 3, marginTop: 52 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <T variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>{current.username}</T>
                     <GenderAge gender={current.gender} age={current.age} size="large" />
