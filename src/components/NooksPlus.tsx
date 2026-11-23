@@ -58,28 +58,30 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
 
   useEffect(() => {
     if (still) return;
-    // Pause, then one fast turn that speeds up and slows down; repeat. A full turn looks the same as
-    // upright, so the loop restarting from 0 is seamless.
-    const windmill = Animated.loop(
-      Animated.sequence([
-        Animated.delay(1600),
-        Animated.timing(wind, { toValue: 1, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
-      ]),
-    );
+    // Beats: pause, then one fast turn that speeds up and slows down, again and again.
+    // Scheduled by hand (not Animated.loop + delay, which can stall after a round or two
+    // with the native driver). Each turn goes from 0 to 1; a full turn looks upright, so resetting is seamless.
+    let alive = true;
+    let pause: ReturnType<typeof setTimeout>;
+    const beat = () => {
+      if (!alive) return;
+      wind.setValue(0);
+      Animated.timing(wind, { toValue: 1, duration: 550, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
+        pause = setTimeout(beat, 1600);
+      });
+    };
     gusts.current = 1;
     const intro = Animated.parallel([
       Animated.timing(depth, { toValue: 1, duration: 900, delay: 200, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }),
       Animated.timing(gust, { toValue: 1, duration: 1600, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]);
     intro.start();
-    // The beats run on their own value, so a tap (or anything else that interrupts the fly-in)
-    // can't stop them. They start once the fly-in is done.
-    wind.setValue(0);
-    const startBeats = setTimeout(() => windmill.start(), 1800);
+    pause = setTimeout(beat, 3400);
     return () => {
-      clearTimeout(startBeats);
+      alive = false;
+      clearTimeout(pause);
       intro.stop();
-      windmill.stop();
+      wind.stopAnimation();
     };
   }, [depth, gust, still, wind]);
 
