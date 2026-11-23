@@ -1,4 +1,4 @@
-import { Linking, NativeModules, Platform } from 'react-native';
+import { Linking, NativeModules, Platform, TurboModuleRegistry } from 'react-native';
 import Purchases, { type PurchasesPackage } from 'react-native-purchases';
 import { supabase } from './supabase';
 
@@ -9,7 +9,8 @@ const API_KEY = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_K
  * Whether subscriptions can work in this build: the native module is there (builds made
  * before Nooks Plus don't have it) and a RevenueCat key is set.
  */
-export const PURCHASES_AVAILABLE = NativeModules.RNPurchases != null && !!API_KEY;
+export const PURCHASES_AVAILABLE =
+  (NativeModules.RNPurchases != null || TurboModuleRegistry.get('RNPurchases') != null) && !!API_KEY;
 
 let configuredFor: string | null = null;
 
