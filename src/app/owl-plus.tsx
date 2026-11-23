@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Animated, Easing, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/icons';
 import { NooksPlusWordmark } from '../components/NooksPlus';
 import { Button, T } from '../components/ui';
 import { useCredits } from '../lib/credits';
+import { useReduceMotion } from '../lib/useReduceMotion';
 import { haptic } from '../lib/haptics';
 import { buyPlan, getPlusPlans, manageSubscription, PURCHASES_AVAILABLE, restorePlus, type PlusPlan } from '../lib/purchases';
 import { fonts } from '../theme/colors';
@@ -19,6 +20,36 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'filter', title: 'Filter by gender and age', body: 'Choose who you see in People. It never overrides who people allow to reach them.' },
   { icon: 'close', title: 'No ads', body: 'No ads after calls.' },
 ];
+
+/** One perk: a gold icon tile and its text. Rows slide up one after another as the screen opens. */
+function FeatureRow({ feature, index }: { feature: (typeof FEATURES)[number]; index: number }) {
+  const { colors } = useTheme();
+  const reduceMotion = useReduceMotion();
+  const enter = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduceMotion) return;
+    Animated.timing(enter, {
+      toValue: 1, duration: 420, delay: 350 + index * 90, easing: Easing.out(Easing.cubic), useNativeDriver: true,
+    }).start();
+  }, [enter, index, reduceMotion]);
+  return (
+    <Animated.View
+      style={{
+        flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, backgroundColor: colors.card,
+        opacity: enter,
+        transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
+      }}
+    >
+      <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#FDE9B5', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={feature.icon} size={21} color="#92400E" />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T variant="label">{feature.title}</T>
+        <T variant="small" muted>{feature.body}</T>
+      </View>
+    </Animated.View>
+  );
+}
 
 /** What Nooks Plus, the premium tier, includes. */
 export default function OwlPlus() {
@@ -82,21 +113,15 @@ export default function OwlPlus() {
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 20 }}>
         <View style={{ alignItems: 'center', gap: 12 }}>
-          <NooksPlusWordmark size={48} />
+          <NooksPlusWordmark size={52} animated />
           <T muted style={{ textAlign: 'center' }}>
             {hasPlus ? 'Nooks Plus is on. Thanks for supporting Nooks Owl!' : 'More ways to find the right people to talk to.'}
           </T>
         </View>
 
         <View style={{ gap: 10 }}>
-          {FEATURES.map((f) => (
-            <View key={f.title} style={{ flexDirection: 'row', gap: 14, padding: 16, borderRadius: 18, backgroundColor: colors.card }}>
-              <Icon name={f.icon} size={22} color={colors.accentText} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <T variant="label">{f.title}</T>
-                <T variant="small" muted>{f.body}</T>
-              </View>
-            </View>
+          {FEATURES.map((f, i) => (
+            <FeatureRow key={f.title} feature={f} index={i} />
           ))}
         </View>
 
