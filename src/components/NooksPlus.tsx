@@ -71,10 +71,13 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
       Animated.timing(depth, { toValue: 1, duration: 900, delay: 200, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }),
       Animated.timing(gust, { toValue: 1, duration: 1600, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
     ]);
-    intro.start(({ finished }) => {
-      if (finished) windmill.start();
-    });
+    intro.start();
+    // The beats run on their own value, so a tap (or anything else that interrupts the fly-in)
+    // can't stop them. They start once the fly-in is done.
+    wind.setValue(0);
+    const startBeats = setTimeout(() => windmill.start(), 1800);
     return () => {
+      clearTimeout(startBeats);
       intro.stop();
       windmill.stop();
     };
