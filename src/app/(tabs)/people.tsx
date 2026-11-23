@@ -191,6 +191,23 @@ export default function People() {
               <T variant="small" style={{ color: colors.accent }}>Clear</T>
             </Pressable>
           ) : null}
+          {!me?.open_to_calls ? (
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel="You’re hidden from People"
+              accessibilityHint="Opens Profile, where you can turn on Open to calls"
+              onPress={() => router.navigate('/(tabs)/profile')}
+              feedback="select"
+              scaleTo={0.96}
+              style={{
+                marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36,
+                paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.noticeBg,
+              }}
+            >
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.muted }} />
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.noticeFg }}>You’re hidden</Text>
+            </PressableScale>
+          ) : null}
         </View>
       ) : null}
       <FilterSheet
@@ -227,14 +244,6 @@ export default function People() {
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg, paddingBottom: tabSpace - 8 }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14 }}>{header}</View>
-
-      {!me?.open_to_calls ? (
-        <View style={{ marginHorizontal: 20, marginBottom: 10, padding: 12, borderRadius: 14, backgroundColor: colors.noticeBg }}>
-          <T variant="small" style={{ color: colors.noticeFg }}>
-            You’re hidden from this list. Turn on “Open to calls” in Profile so people can find you too.
-          </T>
-        </View>
-      ) : null}
 
       <View style={{ flex: 1, marginHorizontal: 20 }}>
         {loading ? (
@@ -296,6 +305,7 @@ export default function People() {
                 ) : (
                   <NightCover seed={current.id} />
                 )}
+                <OpenBadge />
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -383,3 +393,20 @@ function RoundButton({ label, icon, onPress, big, tint }: { label: string; icon:
   );
 }
 
+/** Green "Open to calls" pill on the card cover: why this person shows up in People. */
+function OpenBadge() {
+  return (
+    <View
+      accessibilityLabel="Open to calls"
+      style={{
+        position: 'absolute', left: 14, top: 12,
+        flexDirection: 'row', alignItems: 'center', gap: 6,
+        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999,
+        backgroundColor: 'rgba(0,0,0,0.55)',
+      }}
+    >
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#4ADE80', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.85)' }} />
+      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: '#FFFFFF' }}>Open to calls</Text>
+    </View>
+  );
+}
