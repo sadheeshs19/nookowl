@@ -98,9 +98,9 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
           <Svg width={tailW} height={tailH}>
             <Defs>
               <LinearGradient id="nooksPlusTail" x1="0" y1="1" x2="1" y2="0">
-                <Stop offset="0" stopColor="#F59E0B" stopOpacity={0.15} />
-                <Stop offset="0.6" stopColor="#F59E0B" stopOpacity={0.85} />
-                <Stop offset="1" stopColor="#D97706" stopOpacity={0.9} />
+                <Stop offset="0" stopColor="#FCD34D" stopOpacity={0.1} />
+                <Stop offset="0.6" stopColor="#FCD34D" stopOpacity={0.6} />
+                <Stop offset="1" stopColor="#FDE68A" stopOpacity={0.5} />
               </LinearGradient>
             </Defs>
             <Path d={tailPath} fill="url(#nooksPlusTail)" />
@@ -108,16 +108,9 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
         </Animated.View>
         <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: box, height: box, transform: [{ translateX }, { translateY }, { scale }] }}>
           <Svg width={box} height={box}>
-            <Defs>
-              <LinearGradient id="nooksPlusGold" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor="#FFFBEB" />
-                <Stop offset="0.5" stopColor="#FEF08A" />
-                <Stop offset="1" stopColor="#FCD34D" />
-              </LinearGradient>
-            </Defs>
             <Path
               d={`M ${half - bar / 2} ${edge / 2} H ${half + bar / 2} V ${half - bar / 2} H ${box - edge / 2} V ${half + bar / 2} H ${half + bar / 2} V ${box - edge / 2} H ${half - bar / 2} V ${half + bar / 2} H ${edge / 2} V ${half - bar / 2} H ${half - bar / 2} Z`}
-              fill="url(#nooksPlusGold)"
+              fill="#F59E0B"
               stroke="#B45309"
               strokeWidth={edge}
               strokeLinejoin="miter"
