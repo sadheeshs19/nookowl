@@ -115,7 +115,7 @@ export default function Onboarding() {
             <T muted>People see your nickname, age, gender, country, city and languages. Never your email.</T>
           </View>
 
-          <Field label="Nickname" value={username} onChangeText={setUsername} placeholder="arjun.talks" autoCapitalize="none" autoCorrect={false} />
+          <Field label="Nickname" value={username} onChangeText={setUsername} placeholder="oliver.talks" autoCapitalize="none" autoCorrect={false} />
           <Field
             label="Birth year"
             hint="Used to check you’re 18 or over. Your birth year is never shown."
@@ -141,7 +141,7 @@ export default function Onboarding() {
             <T variant="small" muted>Shown on your profile. You can choose who’s allowed to call you in Profile.</T>
           </View>
           <CountryPicker value={country} onChange={setCountry} />
-          <Field label="City (optional)" value={city} onChangeText={setCity} placeholder="Kochi" />
+          <Field label="City (optional)" value={city} onChangeText={setCity} placeholder="Manchester" />
           <Field label="A line about you (optional)" value={bio} onChangeText={setBio} placeholder="Movies, travel stories, or honestly anything." maxLength={160} multiline />
 
           <LanguagePicker label="Languages you can talk in" value={languages} onChange={setLanguages} />

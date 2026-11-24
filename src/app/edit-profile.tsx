@@ -92,7 +92,7 @@ export default function EditProfile() {
           </View>
 
           <CountryPicker value={country} onChange={setCountry} />
-          <Field label="City (optional)" value={city} onChangeText={setCity} placeholder="Kochi" maxLength={40} />
+          <Field label="City (optional)" value={city} onChangeText={setCity} placeholder="Manchester" maxLength={40} />
 
           <LanguagePicker label="Languages you can talk in" value={languages} onChange={setLanguages} />
 
