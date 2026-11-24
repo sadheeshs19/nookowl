@@ -2,7 +2,7 @@ import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { OwlHero } from '../components/OwlHero';
+import { ChalkboardOwl } from '../components/ChalkboardOwl';
 import { Button, Field, PressableScale, T } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { authRedirectUrl } from '../lib/magicLink';
@@ -99,7 +99,7 @@ export default function Welcome() {
           contentContainerStyle={{ flexGrow: 1, padding: 24, gap: 20, justifyContent: 'center' }}
           keyboardShouldPersistTaps="handled"
         >
-          <OwlHero height={240} />
+          <ChalkboardOwl height={250} />
 
           {!sentTo ? (
             <>
