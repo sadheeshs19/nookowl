@@ -1,18 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Animated, Alert, Pressable, RefreshControl, Text, TextInput, View, Platform } from 'react-native';
+import { Animated, Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurTargetView } from 'expo-blur';
 import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
-import { BookShelfStrip } from '../../components/BookShelfStrip';
 import { GlassTopBackground, useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
 import { NoteSheet } from '../../components/NoteSheet';
-import { Button, Chip, Empty, T } from '../../components/ui';
+import { Button, Empty, T } from '../../components/ui';
 import { getFeed, getTrendingTags, setLiked } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { FeedTopic } from '../../lib/types';
@@ -34,6 +33,7 @@ export default function Topics() {
   const { session } = useAuth();
   const me = session?.user.id;
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [topics, setTopics] = useState<FeedTopic[]>([]);
   const [tags, setTags] = useState<string[]>(DEFAULT_TAGS);
   const [loading, setLoading] = useState(true);
@@ -85,82 +85,75 @@ export default function Topics() {
 
   const q = query.trim().replace(/^#/, '');
 
-  const header = (
-    <View style={{ gap: 14, paddingBottom: 12 }}>
-      {/* A row of books from the owl's library, tucked under the logo bar. It scrolls away with the feed. */}
-      <View pointerEvents="none" style={{ marginHorizontal: -20, marginTop: -20, marginBottom: 6 }}>
-        <BookShelfStrip />
-      </View>
-      <View style={{ gap: 10 }}>
-        <T variant="title">What do you want to talk about?</T>
-      </View>
+  // Search stays out of the way until you ask for it (the magnifier in the top bar), so topics come first.
+  const showSearch = searchOpen || !!query;
 
-      <View style={{ justifyContent: 'center' }}>
-        <View style={{ position: 'absolute', left: 14, zIndex: 1 }} pointerEvents="none">
-          <Icon name="search" size={20} color={colors.muted} />
-        </View>
-        <TextInput
-          accessibilityLabel="Search topics"
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search topics, tags, languages"
-          placeholderTextColor={colors.muted}
-          returnKeyType="search"
-          autoCorrect={false}
-          style={{
-            height: 48,
-            borderRadius: 14,
-            backgroundColor: colors.card,
-            borderWidth: 0.5,
-            borderColor: colors.border2,
-            paddingLeft: 44,
-            paddingRight: 44,
-            fontFamily: fonts.body,
-            fontSize: 16,
-            color: colors.text,
-          }}
-        />
-        {query ? (
+  const header = (
+    <View style={{ gap: 12, paddingBottom: 6 }}>
+      {showSearch ? (
+        <View style={{ justifyContent: 'center' }}>
+          <View style={{ position: 'absolute', left: 14, zIndex: 1 }} pointerEvents="none">
+            <Icon name="search" size={20} color={colors.muted} />
+          </View>
+          <TextInput
+            accessibilityLabel="Search topics"
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search topics, tags, languages"
+            placeholderTextColor={colors.muted}
+            returnKeyType="search"
+            autoCorrect={false}
+            autoFocus={searchOpen && !query}
+            style={{
+              height: 46, borderRadius: 14, backgroundColor: colors.card, borderWidth: 0.5, borderColor: colors.border2,
+              paddingLeft: 44, paddingRight: 44, fontFamily: fonts.body, fontSize: 16, color: colors.text,
+            }}
+          />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Clear search"
-            onPress={() => setQuery('')}
+            accessibilityLabel="Close search"
+            onPress={() => {
+              setQuery('');
+              setSearchOpen(false);
+            }}
             style={{ position: 'absolute', right: 2, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           >
             <Icon name="close" size={18} color={colors.muted} />
           </Pressable>
-        ) : null}
-      </View>
-
-      <View style={{ gap: 8 }}>
-        <T variant="caps" muted>Trending</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {tags.map((tag) => {
-            const on = q.toLowerCase() === tag.toLowerCase();
-            return <Chip key={tag} label={`#${tag}`} selected={on} onPress={() => setQuery(on ? '' : tag)} />;
-          })}
         </View>
-      </View>
+      ) : (
+        // The one way in to posting: reads like the question, opens the composer.
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Post a topic"
+          onPress={() => router.push('/topic/new')}
+          style={{
+            minHeight: 52, borderRadius: 16, backgroundColor: colors.card, ...cardEdge(colors),
+            flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16,
+          }}
+        >
+          <Icon name="plus" size={20} color={colors.accentText} />
+          <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.muted }}>What do you want to talk about?</Text>
+        </Pressable>
+      )}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push('/topic/new')}
-        style={{
-          minHeight: 52,
-          borderRadius: 16,
-          backgroundColor: colors.card,
-          ...cardEdge(colors),
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: 16,
-        }}
-      >
-        <Icon name="plus" size={20} color={colors.accentText} />
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.muted }}>
-          Post a topic to start a conversation
-        </Text>
-      </Pressable>
+      {/* Trending tags: one quiet row you can swipe, instead of a block of chips. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 6 }}>
+        {tags.map((tag) => {
+          const on = q.toLowerCase() === tag.toLowerCase();
+          return (
+            <Pressable
+              key={tag}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              onPress={() => setQuery(on ? '' : tag)}
+              style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: on ? colors.chipOnBg : colors.fill }}
+            >
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: on ? colors.chipOnFg : colors.muted }}>#{tag}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       {q && !loading ? (
         <T variant="small" muted>
@@ -241,7 +234,18 @@ export default function Topics() {
         }}
       >
         <GlassTopBackground blurTarget={blurTarget} />
-        <NestLogo color={colors.text} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <NestLogo color={colors.text} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Search topics"
+            onPress={() => setSearchOpen(true)}
+            hitSlop={8}
+            style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Icon name="search" size={22} color={colors.text} />
+          </Pressable>
+        </View>
       </View>
       <NoteSheet topic={noteFor} onClose={() => setNoteFor(null)} />
     </SafeAreaView>

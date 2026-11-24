@@ -7,7 +7,7 @@ import { cardStyle } from '../lib/cardStyles';
 import type { FeedTopic } from '../lib/types';
 import { timeAgo } from '../lib/format';
 import { Icon } from './icons';
-import { Avatar, Button, T } from './ui';
+import { Avatar, T } from './ui';
 
 const NIGHT_STARS = [
   [0.08, 0.14, 1.1], [0.22, 0.32, 0.8], [0.37, 0.1, 1.3], [0.55, 0.24, 0.9], [0.7, 0.08, 1.2],
@@ -115,13 +115,13 @@ export function TopicCard({
       </View>
 
       {topic.tags.length ? (
-        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.accentText, marginTop: -2 }}>
+        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.muted, marginTop: -2 }}>
           {topic.tags.map((t) => `#${t}`).join('  ')}
         </Text>
       ) : null}
 
       {topic.last_comment_body ? (
-        <Text style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: colors.muted }} numberOfLines={2}>
+        <Text style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: colors.muted }} numberOfLines={1}>
           <Text style={{ fontFamily: fonts.bodySemi, color: colors.text }}>{topic.last_comment_username} </Text>
           {topic.last_comment_body}
         </Text>
@@ -142,11 +142,14 @@ export function TopicCard({
           <Icon name="comment" color={colors.muted} size={20} />
           <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted }}>{topic.comment_count}</Text>
         </Pressable>
+        {/* A private note to the author: a small action here, not a big button, so the topic stays the focus. */}
+        {!isMine && topic.allow_notes !== false ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Send a note to the author" onPress={onNote} style={[pill, { marginLeft: 'auto' }]}>
+            <Icon name="message" color={colors.muted} size={19} />
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted }}>Note</Text>
+          </Pressable>
+        ) : null}
       </View>
-
-      {!isMine && topic.allow_notes !== false ? (
-        <Button kind="secondary" title="Send a note" icon={<Icon name="message" size={18} color={colors.text} />} onPress={onNote} />
-      ) : null}
     </View>
   );
 }
