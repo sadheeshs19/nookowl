@@ -96,11 +96,12 @@ export function GlassTopBackground({ blurTarget }: { blurTarget?: RefObject<Comp
         blurMethod="dimezisBlurViewSdk31Plus"
         blurTarget={blurTarget}
       />
-      {/* A little extra white so it reads as glass even where Android can't blur. */}
+      {/* Tinted with the page colour (not white), so the bar blends into the screen instead of standing out
+          as a white strip; still frosted where posts scroll under it. */}
       <View
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: isDark ? 'rgba(32,29,26,0.55)' : 'rgba(255,253,249,0.6)' },
+          { backgroundColor: isDark ? 'rgba(22,20,18,0.72)' : 'rgba(246,242,236,0.78)' },
         ]}
       />
       <View

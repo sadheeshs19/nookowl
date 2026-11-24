@@ -171,7 +171,7 @@ export default function Topics() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         keyExtractor={(t) => t.id}
-        contentContainerStyle={{ padding: 20, paddingTop: barHeight + 20, gap: 12, paddingBottom: tabSpace }}
+        contentContainerStyle={{ padding: 20, paddingTop: barHeight + 10, gap: 12, paddingBottom: tabSpace }}
         scrollIndicatorInsets={{ top: barHeight - insets.top }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
