@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Easing, Text, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { useReduceMotion } from '../lib/useReduceMotion';
 import { useTheme } from '../theme/ThemeProvider';
@@ -15,14 +15,13 @@ const CHALK = '#F5F3EA';
 /**
  * The welcome scene: a green chalkboard, and the owl as the teacher (graduation cap, chalk in its wing)
  * writing はじめまして ("nice to meet you") one character at a time. While it writes it leans towards the
- * board and its wing jiggles; then it turns to face you and the translation appears. After a pause the
+ * board and its wing jiggles; then it turns to face you. After a pause the
  * board is wiped and it writes again. Still, with the word already written, when Reduce Motion is on.
  */
 export function ChalkboardOwl({ height = 250 }: { height?: number }) {
   const { isDark } = useTheme();
   const still = useReduceMotion();
   const chars = useMemo(() => WORD.map(() => new Animated.Value(still ? 1 : 0)), [still]);
-  const [meaning] = useState(() => new Animated.Value(still ? 1 : 0));
   const [lean] = useState(() => new Animated.Value(0)); // 1 = turned towards the board, writing
   const [scribble] = useState(() => new Animated.Value(0)); // small back-and-forth while writing
   const [bob] = useState(() => new Animated.Value(0));
@@ -56,9 +55,8 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
         jiggle.stop();
         scribble.setValue(0);
         if (!alive || !finished) return;
-        // Done: turn to face the class and show what it means.
+        // Done: turn to face the class.
         Animated.spring(lean, { toValue: 0, useNativeDriver: true, speed: 6, bounciness: 8 }).start();
-        Animated.timing(meaning, { toValue: 1, duration: 500, delay: 200, useNativeDriver: true }).start();
         wait = setTimeout(wipe, 5200);
       });
     };
@@ -66,7 +64,6 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
       if (!alive) return;
       Animated.parallel([
         ...chars.map((c) => Animated.timing(c, { toValue: 0, duration: 450, useNativeDriver: true })),
-        Animated.timing(meaning, { toValue: 0, duration: 450, useNativeDriver: true }),
       ]).start(() => {
         wait = setTimeout(write, 700);
       });
@@ -79,7 +76,7 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
       breathe.stop();
       chars.forEach((c) => c.stopAnimation());
     };
-  }, [bob, chars, lean, meaning, scribble, still]);
+  }, [bob, chars, lean, scribble, still]);
 
   const owlSize = height * 0.5;
   const boardHeight = height * 0.56;
@@ -126,11 +123,6 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
             </Animated.Text>
           ))}
         </View>
-        <Animated.View style={{ opacity: meaning, transform: [{ translateY: meaning.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }}>
-          <Text style={{ color: CHALK, opacity: 0.75, fontSize: 13, marginTop: 4, letterSpacing: 0.3 }}>
-            hajimemashite · nice to meet you
-          </Text>
-        </Animated.View>
       </View>
 
       {/* Chalk tray under the board */}
