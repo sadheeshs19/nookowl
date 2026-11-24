@@ -63,6 +63,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
   const box = size * 0.5; // the plus
   const half = box / 2;
   const bar = size * 0.13;
+  const edge = size * 0.025; // outline around the plus
   // The tail lives in its own drawing; the plus centre sits at (headX, headY) in it.
   const tailW = size * 1.25;
   const tailH = size * 0.95;
@@ -97,9 +98,9 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
           <Svg width={tailW} height={tailH}>
             <Defs>
               <LinearGradient id="nooksPlusTail" x1="0" y1="1" x2="1" y2="0">
-                <Stop offset="0" stopColor="#F59E0B" stopOpacity={0.25} />
-                <Stop offset="0.55" stopColor="#FBBF24" stopOpacity={0.9} />
-                <Stop offset="1" stopColor="#F59E0B" stopOpacity={1} />
+                <Stop offset="0" stopColor="#FCD34D" stopOpacity={0.15} />
+                <Stop offset="0.6" stopColor="#FCD34D" stopOpacity={0.75} />
+                <Stop offset="1" stopColor="#FDE68A" stopOpacity={0.55} />
               </LinearGradient>
             </Defs>
             <Path d={tailPath} fill="url(#nooksPlusTail)" />
@@ -109,14 +110,17 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
           <Svg width={box} height={box}>
             <Defs>
               <LinearGradient id="nooksPlusGold" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor="#FDE68A" />
-                <Stop offset="0.45" stopColor="#FBBF24" />
-                <Stop offset="1" stopColor="#D97706" />
+                <Stop offset="0" stopColor="#FCD34D" />
+                <Stop offset="0.5" stopColor="#F59E0B" />
+                <Stop offset="1" stopColor="#C2410C" />
               </LinearGradient>
             </Defs>
             <Path
-              d={`M ${half - bar / 2} 0 H ${half + bar / 2} V ${half - bar / 2} H ${box} V ${half + bar / 2} H ${half + bar / 2} V ${box} H ${half - bar / 2} V ${half + bar / 2} H 0 V ${half - bar / 2} H ${half - bar / 2} Z`}
+              d={`M ${half - bar / 2} ${edge / 2} H ${half + bar / 2} V ${half - bar / 2} H ${box - edge / 2} V ${half + bar / 2} H ${half + bar / 2} V ${box - edge / 2} H ${half - bar / 2} V ${half + bar / 2} H ${edge / 2} V ${half - bar / 2} H ${half - bar / 2} Z`}
               fill="url(#nooksPlusGold)"
+              stroke="#92400E"
+              strokeWidth={edge}
+              strokeLinejoin="miter"
             />
           </Svg>
         </Animated.View>
