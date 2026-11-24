@@ -98,9 +98,9 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
           <Svg width={tailW} height={tailH}>
             <Defs>
               <LinearGradient id="nooksPlusTail" x1="0" y1="1" x2="1" y2="0">
-                <Stop offset="0" stopColor="#FCD34D" stopOpacity={0.1} />
-                <Stop offset="0.6" stopColor="#FCD34D" stopOpacity={0.6} />
-                <Stop offset="1" stopColor="#FDE68A" stopOpacity={0.5} />
+                <Stop offset="0" stopColor="#FDE047" stopOpacity={0.1} />
+                <Stop offset="0.6" stopColor="#FDE047" stopOpacity={0.55} />
+                <Stop offset="1" stopColor="#FEF08A" stopOpacity={0.5} />
               </LinearGradient>
             </Defs>
             <Path d={tailPath} fill="url(#nooksPlusTail)" />
@@ -110,8 +110,8 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
           <Svg width={box} height={box}>
             <Path
               d={`M ${half - bar / 2} ${edge / 2} H ${half + bar / 2} V ${half - bar / 2} H ${box - edge / 2} V ${half + bar / 2} H ${half + bar / 2} V ${box - edge / 2} H ${half - bar / 2} V ${half + bar / 2} H ${edge / 2} V ${half - bar / 2} H ${half - bar / 2} Z`}
-              fill="#F59E0B"
-              stroke="#B45309"
+              fill={colors.call}
+              stroke="#A16207"
               strokeWidth={edge}
               strokeLinejoin="miter"
             />
