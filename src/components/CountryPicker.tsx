@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from './icons';
 import { T } from './ui';
 import { COUNTRIES, flagOf, phoneCountry } from '../lib/countries';
+import { OwlIcon } from './OwlHero';
 import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -46,7 +47,7 @@ export function CountryPicker({ value, onChange, label = 'Country' }: { value: s
           borderRadius: 14, borderWidth: 0.5, borderColor: colors.border2, backgroundColor: colors.card,
         }}
       >
-        <Text style={{ fontSize: 20 }}>{current ? flagOf(current.code) : '🦉'}</Text>
+        {current ? <Text style={{ fontSize: 20 }}>{flagOf(current.code)}</Text> : <OwlIcon size={28} />}
         <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: colors.text }}>
           {current ? current.name : 'Nooks'}
         </Text>
@@ -93,7 +94,7 @@ export function CountryPicker({ value, onChange, label = 'Country' }: { value: s
                     backgroundColor: pressed ? colors.fill : 'transparent',
                   })}
                 >
-                  <Text style={{ fontSize: 22 }}>{item.code ? flagOf(item.code) : '🦉'}</Text>
+                  {item.code ? <Text style={{ fontSize: 22 }}>{flagOf(item.code)}</Text> : <OwlIcon size={30} />}
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: selected ? fonts.bodySemi : fonts.body, fontSize: 16, color: colors.text }}>{item.name}</Text>
                     {note ? <T variant="small" muted>{note}</T> : null}
