@@ -15,6 +15,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import { cardEdge, fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 import { initial } from '../lib/format';
@@ -204,8 +205,29 @@ export function Button({
   );
 }
 
-export function Avatar({ name, path, size = 40 }: { name: string | null | undefined; path?: string | null; size?: number }) {
+export function Avatar({
+  name,
+  path,
+  size = 40,
+  plus,
+}: {
+  name: string | null | undefined;
+  path?: string | null;
+  size?: number;
+  /** Nooks Plus member: the yellow "+" sits on the top-right of the photo. */
+  plus?: boolean;
+}) {
   const { colors } = useTheme();
+  if (plus) {
+    // Members: a hologram ring around their photo, and the Nooks Plus "+" on the top-right corner.
+    return (
+      <View style={{ width: size, height: size }}>
+        <Avatar name={name} path={path} size={size} />
+        <HoloRing size={size} />
+        <PlusMark size={Math.max(13, Math.round(size * 0.3))} style={{ position: 'absolute', top: -size * 0.04, right: -size * 0.04 }} />
+      </View>
+    );
+  }
   const uri = profileImageUrl(path);
   if (uri) {
     return (
@@ -359,3 +381,139 @@ export function Segmented<K extends string>({
     </View>
   );
 }
+
+
+/**
+ * The Nooks Plus member mark on photos: just the gem-cut platinum and opal "+" (the same one as on the Nooks Plus
+ * page), sitting on the corner of the photo. Its own soft shadow keeps it readable on any picture.
+ */
+export function PlusMark({ size = 16, style }: { size?: number; style?: object }) {
+  return (
+    <View accessibilityLabel="Nooks Plus member" style={style}>
+      <GoldPlus size={size} />
+    </View>
+  );
+}
+
+/** A glint of light: a soft white glow with a thin four-point flare, like sun catching polished metal. */
+export function glintPaths(x: number, y: number, r: number) {
+  const v = `M ${x} ${y - r * 1.6} Q ${x} ${y} ${x + r * 0.18} ${y} Q ${x} ${y} ${x} ${y + r * 1.6} Q ${x} ${y} ${x - r * 0.18} ${y} Q ${x} ${y} ${x} ${y - r * 1.6} Z`;
+  const h = `M ${x - r * 1.6} ${y} Q ${x} ${y} ${x} ${y + r * 0.18} Q ${x} ${y} ${x + r * 1.6} ${y} Q ${x} ${y} ${x} ${y - r * 0.18} Q ${x} ${y} ${x - r * 1.6} ${y} Z`;
+  return { glow: { cx: x, cy: y, r: r * 0.9 }, flares: [v, h] };
+}
+
+/**
+ * The Nooks Plus "+": a gem-cut "+" like a stone set in platinum — a pearly opal face with a band of light
+ * across it, high-polish platinum facets (lit from the top-left), a soft shadow and a glint of light.
+ * The same "+" on the Nooks Plus page and on members' photos.
+ */
+export function GoldPlus({ size }: { size: number }) {
+  const box = size;
+  const half = box / 2;
+  const pb = box * 0.3; // arm width
+  const pt = box * 0.075; // bevel depth
+  const p0 = half - pb / 2;
+  const p1 = half + pb / 2;
+  // Gem-cut: each arm's tip has its corners clipped at an angle, like a cut jewel.
+  const k = pb * 0.32;
+  const shape = (lo: number, hi: number, a0: number, a1: number, cut: number): [number, number][] => [
+    [a0, lo + cut], [a0 + cut, lo], [a1 - cut, lo], [a1, lo + cut], [a1, a0],
+    [hi - cut, a0], [hi, a0 + cut], [hi, a1 - cut], [hi - cut, a1], [a1, a1],
+    [a1, hi - cut], [a1 - cut, hi], [a0 + cut, hi], [a0, hi - cut], [a0, a1],
+    [lo + cut, a1], [lo, a1 - cut], [lo, a0 + cut], [lo + cut, a0], [a0, a0],
+  ];
+  const outerPts = shape(0, box, p0, p1, k);
+  const facePts = shape(pt, box - pt, p0 + pt, p1 - pt, k * 0.7);
+  const toPath = (pts: [number, number][]) => `M ${pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L ')} Z`;
+  const outer = toPath(outerPts);
+  const face = toPath(facePts);
+  // The bevel facets between the edge and the face, shaded by which way each one faces (light from the top-left).
+  const facets = outerPts.map(([ax, ay], i) => {
+    const [bx, by] = outerPts[(i + 1) % outerPts.length];
+    const [cx2, cy2] = facePts[(i + 1) % facePts.length];
+    const [dx2, dy2] = facePts[i];
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const facing = ((by - ay) / len) * -0.7071 + (-(bx - ax) / len) * -0.7071; // outward normal · light
+    const fill = facing > 0.3 ? 'url(#gpLit)' : facing > -0.3 ? 'url(#gpMid)' : 'url(#gpShade)';
+    return { d: `M ${ax.toFixed(2)} ${ay.toFixed(2)} L ${bx.toFixed(2)} ${by.toFixed(2)} L ${cx2.toFixed(2)} ${cy2.toFixed(2)} L ${dx2.toFixed(2)} ${dy2.toFixed(2)} Z`, fill };
+  });
+  const glint = glintPaths(p1 - pt * 1.2, pt * 2.2, box * 0.09);
+  return (
+    <Svg width={box} height={box * 1.06}>
+      <Defs>
+        {/* High-polish platinum facets: bright where the light hits, deep steel where it doesn't */}
+        <LinearGradient id="gpLit" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="1" stopColor="#E3E7ED" />
+        </LinearGradient>
+        <LinearGradient id="gpMid" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#C3C9D2" />
+          <Stop offset="1" stopColor="#8D95A1" />
+        </LinearGradient>
+        <LinearGradient id="gpShade" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#4B525D" />
+          <Stop offset="1" stopColor="#1E2228" />
+        </LinearGradient>
+        {/* An opal face: soft pearly colours that shift from lilac to ice blue, mint and peach */}
+        <LinearGradient id="gpFace" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#FBF7FF" />
+          <Stop offset="0.25" stopColor="#E4D9FF" />
+          <Stop offset="0.45" stopColor="#D3ECFF" />
+          <Stop offset="0.62" stopColor="#DDFBEF" />
+          <Stop offset="0.8" stopColor="#FFEBD9" />
+          <Stop offset="1" stopColor="#F2D8F2" />
+        </LinearGradient>
+        <LinearGradient id="gpDepth" x1="1" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#B9C2D6" />
+          <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0} />
+          <Stop offset="1" stopColor="#9AA6BC" />
+        </LinearGradient>
+        <LinearGradient id="gpSheen" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0.32" stopColor="#FFFFFF" stopOpacity={0} />
+          <Stop offset="0.44" stopColor="#FFFFFF" stopOpacity={0.85} />
+          <Stop offset="0.56" stopColor="#FFFFFF" stopOpacity={0} />
+        </LinearGradient>
+        <RadialGradient id="gpGlint" cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={1} />
+          <Stop offset="0.4" stopColor="#FFFFFF" stopOpacity={0.6} />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Path d={outer} fill="#000000" opacity={0.25} transform={`translate(0 ${box * 0.05})`} />
+      {facets.map((f, i) => (
+        <Path key={i} d={f.d} fill={f.fill} />
+      ))}
+      <Path d={face} fill="url(#gpFace)" />
+      <Path d={face} fill="url(#gpDepth)" opacity={0.55} />
+      <Path d={face} fill="url(#gpSheen)" />
+      {/* A fine bright line where the stone meets its platinum setting */}
+      <Path d={face} fill="none" stroke="#FFFFFF" strokeOpacity={0.7} strokeWidth={Math.max(0.4, box * 0.008)} />
+      <Circle cx={glint.glow.cx} cy={glint.glow.cy} r={glint.glow.r} fill="url(#gpGlint)" />
+      {glint.flares.map((d, i) => (
+        <Path key={`g${i}`} d={d} fill="#FFFFFF" />
+      ))}
+    </Svg>
+  );
+}
+
+/**
+ * A thick hologram ring around a Nooks Plus member's photo. It's a real foil texture (an image, not
+ * flat colours): a silver base with soft iridescent colour shifts, a rounded metal edge, sharp glare
+ * where the light hits, and fine diffraction lines, so it looks like real holographic foil.
+ * The ring's inner edge sits on the edge of the photo (the image's hole is 80% of its width).
+ */
+export function HoloRing({ size }: { size: number }) {
+  const w = size / 0.8;
+  const pad = (w - size) / 2;
+  return (
+    <Image
+      accessible={false}
+      source={HOLO_RING}
+      style={{ position: 'absolute', left: -pad, top: -pad, width: w, height: w }}
+      resizeMode="contain"
+    />
+  );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const HOLO_RING = require('../../assets/plus/holo-ring.png');

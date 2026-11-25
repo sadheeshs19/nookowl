@@ -107,16 +107,20 @@ export default function People() {
   const advance = useCallback(
     (dir: 1 | -1) => {
       const person = shown[index];
+      // Out of call minutes: you can't swipe right. The card springs back (so you don't lose this person)
+      // and the minutes sheet opens. Nooks Plus has unlimited calls, so it's never blocked.
+      if (dir === 1 && person && !hasPlus && credits && credits.total_seconds < 60) {
+        haptic.warn();
+        Animated.spring(x, { toValue: 0, useNativeDriver: true, bounciness: 10 }).start();
+        openSheet('You’ve used up your call time for now. Watch a short ad to get more minutes, then try again.');
+        return;
+      }
       haptic.swipe();
       Animated.spring(x, { toValue: dir * 560, useNativeDriver: true, speed: 18, bounciness: 0, restDisplacementThreshold: 20, restSpeedThreshold: 20 }).start(() => {
         x.setValue(0);
         setIndex((i) => i + 1);
       });
       if (dir === 1 && person) {
-        if (credits && credits.total_seconds < 60) {
-          openSheet('You need at least a minute of call time to send a call request. Watch a short ad to get more.');
-          return;
-        }
         sendCallRequest(person.id)
           .then(() => {
             haptic.success();
@@ -135,7 +139,7 @@ export default function People() {
           });
       }
     },
-    [credits, index, openSheet, shown, x],
+    [credits, hasPlus, index, openSheet, shown, x],
   );
 
   // The gesture handler is created once; it calls the latest `advance` through a ref.
@@ -318,11 +322,11 @@ export default function People() {
                 }}
               >
                 {/* Same layout as the card on top (cover, photo in the centre), so the next card doesn't jump. */}
-                <View style={{ alignSelf: 'stretch', height: 135, backgroundColor: colors.surface }}>
+                <View style={{ alignSelf: 'stretch', height: 110, backgroundColor: colors.surface }}>
                   <ProfileCover path={next.cover_path} seed={next.id} />
                 </View>
-                <View style={{ marginTop: -46, padding: 4, borderRadius: 50, backgroundColor: colors.card }}>
-                  <Avatar name={next.username} path={next.avatar_path} size={72} />
+                <View style={{ marginTop: -58, padding: 4, borderRadius: 50, backgroundColor: colors.card }}>
+                  <Avatar name={next.username} path={next.avatar_path} size={84} plus={next.is_plus} />
                 </View>
               </View>
             ) : null}
@@ -334,25 +338,25 @@ export default function People() {
               style={{
                 position: 'absolute', left: 0, right: 0, top: 0, bottom: 14,
                 borderRadius: 28, backgroundColor: colors.card,
-                padding: 18, paddingTop: 0, gap: 12, overflow: 'hidden',
+                padding: 22, paddingTop: 0, gap: 16, overflow: 'hidden',
                 shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 3,
                 transform: [{ translateX: x }, { rotate }],
               }}
             >
               {/* Cover strip, then the photo in the centre overlapping it. */}
-              <View style={{ marginHorizontal: -18, height: 135, backgroundColor: colors.surface }}>
+              <View style={{ marginHorizontal: -22, height: 110, backgroundColor: colors.surface }}>
                 <ProfileCover path={current.cover_path} seed={current.id} />
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`View ${current.username}’s full profile`}
                 onPress={() => router.push({ pathname: '/user/[id]', params: { id: current.id } })}
-                style={{ alignItems: 'center', gap: 6, marginTop: -46 }}
+                style={{ alignItems: 'center', gap: 8, marginTop: -58 }}
               >
                 {/* Online right now: a soft green glow pulses around the photo. */}
                 <OnlineGlow online={activeLabel(current.last_seen_at)?.text === 'Online'}>
                   <View style={{ padding: 4, borderRadius: 50, backgroundColor: colors.card }}>
-                    <Avatar name={current.username} path={current.avatar_path} size={72} />
+                    <Avatar name={current.username} path={current.avatar_path} size={84} plus={current.is_plus} />
                   </View>
                 </OnlineGlow>
                 <View style={{ alignItems: 'center', gap: 3, maxWidth: '100%' }}>
@@ -502,12 +506,12 @@ function OnlineGlow({ online, children }: { online: boolean; children: ReactNode
       <Animated.View
         pointerEvents="none"
         style={{
-          position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 3, borderColor: colors.online,
+          position: 'absolute', width: 108, height: 108, borderRadius: 54, borderWidth: 3, borderColor: colors.online,
           opacity: still ? 0.6 : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
           transform: [{ scale: still ? 1 : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1.22] }) }],
         }}
       />
-      <View style={{ position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: colors.online }} />
+      <View style={{ position: 'absolute', width: 108, height: 108, borderRadius: 54, borderWidth: 2, borderColor: colors.online }} />
       {children}
     </View>
   );

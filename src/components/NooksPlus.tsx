@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import { GoldPlus } from './ui';
 import { useReduceMotion } from '../lib/useReduceMotion';
 import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
@@ -62,8 +63,6 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
 
   const box = size * 0.5; // the plus
   const half = box / 2;
-  const bar = size * 0.13;
-  const edge = size * 0.025; // outline around the plus
   // The tail lives in its own drawing; the plus centre sits at (headX, headY) in it.
   const tailW = size * 1.25;
   const tailH = size * 0.95;
@@ -107,15 +106,7 @@ export function NooksPlusWordmark({ size = 44, animated }: { size?: number; anim
           </Svg>
         </Animated.View>
         <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: box, height: box, transform: [{ translateX }, { translateY }, { scale }] }}>
-          <Svg width={box} height={box}>
-            <Path
-              d={`M ${half - bar / 2} ${edge / 2} H ${half + bar / 2} V ${half - bar / 2} H ${box - edge / 2} V ${half + bar / 2} H ${half + bar / 2} V ${box - edge / 2} H ${half - bar / 2} V ${half + bar / 2} H ${edge / 2} V ${half - bar / 2} H ${half - bar / 2} Z`}
-              fill={colors.call}
-              stroke="#A16207"
-              strokeWidth={edge}
-              strokeLinejoin="miter"
-            />
-          </Svg>
+          <GoldPlus size={box} />
         </Animated.View>
       </View>
     </View>

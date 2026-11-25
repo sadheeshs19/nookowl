@@ -76,7 +76,7 @@ export function TopicCard({
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}
         >
           <View>
-            <Avatar name={topic.username} path={topic.avatar_path} />
+            <Avatar name={topic.username} path={topic.avatar_path} plus={topic.is_plus} />
             {topic.open_to_calls ? (
               <View
                 style={{

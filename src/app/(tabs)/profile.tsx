@@ -233,7 +233,7 @@ export default function ProfileScreen() {
             style={{ marginTop: -46, marginLeft: 16, alignSelf: 'flex-start' }}
           >
             <View style={{ padding: 4, borderRadius: 50, backgroundColor: colors.bg }}>
-              <Avatar name={profile.username} path={profile.avatar_path} size={88} />
+              <Avatar name={profile.username} path={profile.avatar_path} size={88} plus={hasPlus} />
               {uploading === 'avatar' ? (
                 <View style={{ position: 'absolute', top: 4, left: 4, width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.overlay }}>
                   <ActivityIndicator color="#FFFFFF" />

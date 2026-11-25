@@ -161,7 +161,7 @@ export default function UserProfile() {
               transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }],
             }}
           >
-            <Avatar name={person.username} path={person.avatar_path} size={88} />
+            <Avatar name={person.username} path={person.avatar_path} size={88} plus={person.is_plus} />
           </Animated.View>
         </View>
         <Animated.View style={{ gap: 16, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>

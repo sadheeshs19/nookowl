@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { CallPrompt } from '../../components/CallPrompt';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { interstitialAdUnitId, markFullScreenAdShown, shouldShowAfterCallAd, useInterstitialAd } from '../../lib/ads';
 import { Alert, Animated, Easing, Pressable, Text, View } from 'react-native';
@@ -18,14 +19,6 @@ import { useRealtime } from '../../lib/useRealtime';
 import { fonts } from '../../theme/colors';
 import { playSound } from '../../lib/sounds';
 
-const PROMPTS = [
-  'What’s the best thing that happened to you this week?',
-  'What’s a place you’d love to visit, and why?',
-  'What are you really good at that most people don’t know?',
-  'What’s a small thing that always makes your day better?',
-  'What did you want to be when you were a kid?',
-  'What’s a song you can’t stop listening to lately?',
-];
 
 const RING_TIMEOUT_MS = 45000;
 
@@ -36,7 +29,6 @@ export default function CallScreen() {
   const [call, setCall] = useState<Call | null>(null);
   const [other, setOther] = useState<Profile | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [prompt, setPrompt] = useState(0);
   const [endedHere, setEndedHere] = useState(false);
   // The call is over once either side ends it.
   const phase: 'live' | 'after' = endedHere || call?.status === 'ended' ? 'after' : 'live';
@@ -288,18 +280,8 @@ export default function CallScreen() {
           </View>
         ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint="Shows another conversation starter"
-          onPress={() => {
-            haptic.tap();
-            setPrompt((p) => (p + 1) % PROMPTS.length);
-          }}
-          style={{ alignSelf: 'stretch', padding: 16, borderRadius: 22, backgroundColor: NIGHT.glass, gap: 6, marginTop: 8 }}
-        >
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: NIGHT.muted }}>Stuck? Try asking</Text>
-          <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: NIGHT.text }}>{PROMPTS[prompt]}</Text>
-        </Pressable>
+        {/* Something to talk about: Would you rather / On this day, the same card for both people. */}
+        {id ? <CallPrompt callId={id} /> : null}
       </View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>

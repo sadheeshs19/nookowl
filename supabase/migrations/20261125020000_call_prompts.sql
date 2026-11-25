@@ -1,0 +1,106 @@
+-- Conversation starters on the call screen: "Would you rather" (kind 'wyr') and "On this day" (kind 'otd').
+-- Edit them right here in Supabase (Table Editor → call_prompts): add rows, change text, or set active = false
+-- to hide one. No app update needed. For 'otd', month (1-12), day and year are required.
+-- Keep them light: no politics, wars or disasters.
+
+create table if not exists public.call_prompts (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('wyr', 'otd')),
+  text text not null check (char_length(text) between 5 and 300),
+  month int check (month between 1 and 12),
+  day int check (day between 1 and 31),
+  year int,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  check (kind = 'wyr' or (month is not null and day is not null and year is not null))
+);
+
+alter table public.call_prompts enable row level security;
+drop policy if exists "anyone signed in can read prompts" on public.call_prompts;
+create policy "anyone signed in can read prompts" on public.call_prompts
+  for select to authenticated using (active);
+
+-- Starter set (only added if the table is empty, so re-running this doesn't duplicate them).
+insert into public.call_prompts (kind, text, month, day, year)
+select * from (values
+  ('wyr', 'Would you rather live by the sea or in the mountains?', null, null, null),
+  ('wyr', 'Would you rather be able to fly or be invisible?', null, null, null),
+  ('wyr', 'Would you rather only eat sweet food or only salty food for a year?', null, null, null),
+  ('wyr', 'Would you rather have a cook or a cleaner for life?', null, null, null),
+  ('wyr', 'Would you rather travel 100 years into the past or 100 years into the future?', null, null, null),
+  ('wyr', 'Would you rather speak every language or play every instrument?', null, null, null),
+  ('wyr', 'Would you rather live without music or without movies?', null, null, null),
+  ('wyr', 'Would you rather always be 10 minutes early or always 10 minutes late?', null, null, null),
+  ('wyr', 'Would you rather have a pet dragon or a pet unicorn?', null, null, null),
+  ('wyr', 'Would you rather be famous for something silly or unknown for something great?', null, null, null),
+  ('wyr', 'Would you rather give up your phone for a week or give up sweets for a month?', null, null, null),
+  ('wyr', 'Would you rather read minds or see the future?', null, null, null),
+  ('wyr', 'Would you rather spend a year travelling or a year doing nothing at home?', null, null, null),
+  ('wyr', 'Would you rather have a rewind button or a pause button for your life?', null, null, null),
+  ('wyr', 'Would you rather be the funniest person in the room or the smartest?', null, null, null),
+  ('wyr', 'Would you rather live in a big city or a small village?', null, null, null),
+  ('wyr', 'Would you rather never have to sleep or never have to eat?', null, null, null),
+  ('wyr', 'Would you rather go on a road trip or a train trip across the country?', null, null, null),
+  ('wyr', 'Would you rather watch only one film over and over or never watch the same film twice?', null, null, null),
+  ('wyr', 'Would you rather have summer all year or winter all year?', null, null, null),
+  ('wyr', 'Would you rather be a great singer or a great dancer?', null, null, null),
+  ('wyr', 'Would you rather explore space or explore the deep ocean?', null, null, null),
+  ('wyr', 'Would you rather have free coffee for life or free travel once a year?', null, null, null),
+  ('wyr', 'Would you rather know where you’ll live in 10 years or what job you’ll have?', null, null, null),
+  ('wyr', 'Would you rather be stuck in a lift with your favourite celebrity or your best friend?', null, null, null),
+  ('wyr', 'Would you rather live in a treehouse or a houseboat?', null, null, null),
+  ('wyr', 'Would you rather only whisper or only shout for a day?', null, null, null),
+  ('wyr', 'Would you rather have unlimited books or unlimited films?', null, null, null),
+  ('wyr', 'Would you rather cook every meal yourself or never cook again but eat only fast food?', null, null, null),
+  ('wyr', 'Would you rather be able to talk to animals or understand every baby?', null, null, null),
+  ('wyr', 'Would you rather win the lottery or find your dream job?', null, null, null),
+  ('wyr', 'Would you rather have no internet for a month or no hot water for a month?', null, null, null),
+  ('wyr', 'Would you rather wake up at 5am every day or stay up until 3am every night?', null, null, null),
+  ('wyr', 'Would you rather meet your 10-year-old self or your 80-year-old self?', null, null, null),
+  ('wyr', 'Would you rather be a character in a cartoon or in a video game?', null, null, null),
+  ('wyr', 'Would you rather have a photographic memory or be able to forget anything you want?', null, null, null),
+  ('wyr', 'Would you rather live in the world of your favourite book or your favourite film?', null, null, null),
+  ('wyr', 'Would you rather teleport anywhere or pause time?', null, null, null),
+  ('wyr', 'Would you rather have a house full of plants or a house full of books?', null, null, null),
+  ('wyr', 'Would you rather learn to surf or learn to ski?', null, null, null),
+  ('otd', 'Steve Jobs showed the world the first iPhone. What was your first phone?', 1, 9, 2007),
+  ('otd', 'Wikipedia went online. What’s the last rabbit hole you fell down on the internet?', 1, 15, 2001),
+  ('otd', 'Apple released the first Macintosh. Are you a Mac, Windows or phone-only person?', 1, 24, 1984),
+  ('otd', 'Explorer 1, the first US satellite, went into space. Would you ever go to space if you could?', 1, 31, 1958),
+  ('otd', 'Facebook launched from a university dorm room. Which app do you open first in the morning?', 2, 4, 2004),
+  ('otd', 'Galileo was born. If you could have dinner with any scientist, who would it be?', 2, 15, 1564),
+  ('otd', 'Pluto was discovered. Should Pluto still be a planet?', 2, 18, 1930),
+  ('otd', 'Concorde made its first flight. Where would you fly if it were only a 2-hour trip?', 3, 2, 1969),
+  ('otd', 'Alexander Graham Bell made the first telephone call. Do you prefer calling or texting?', 3, 10, 1876),
+  ('otd', 'Albert Einstein was born. Were you a maths person or a words person at school?', 3, 14, 1879),
+  ('otd', 'The first ever tweet was sent. If you could only post one sentence today, what would it be?', 3, 21, 2006),
+  ('otd', 'The first call from a handheld mobile phone was made. Who do you call the most?', 4, 3, 1973),
+  ('otd', 'Yuri Gagarin became the first person in space. What would you look at first from up there?', 4, 12, 1961),
+  ('otd', 'The first YouTube video, “Me at the zoo”, was uploaded. What’s a video you’ve watched way too many times?', 4, 23, 2005),
+  ('otd', 'Roger Bannister ran the first mile under 4 minutes. What’s something you once thought was impossible for you?', 5, 6, 1954),
+  ('otd', 'Pac-Man came out in Japan. What was the first game you got hooked on?', 5, 22, 1980),
+  ('otd', 'Edmund Hillary and Tenzing Norgay reached the top of Everest. Mountains or beaches?', 5, 29, 1953),
+  ('otd', 'Sally Ride became the first American woman in space. Who’s someone you really look up to?', 6, 18, 1983),
+  ('otd', 'The first Harry Potter book was published. Which Hogwarts house would you be in?', 6, 26, 1997),
+  ('otd', 'The first iPhone went on sale. What app could you never live without?', 6, 29, 2007),
+  ('otd', 'The Sony Walkman went on sale. What song would be on repeat on your Walkman?', 7, 1, 1979),
+  ('otd', 'Mars Pathfinder landed on Mars. Would you move to Mars if you could come back?', 7, 4, 1997),
+  ('otd', 'Apollo 11 landed on the Moon. What would your first words on the Moon be?', 7, 20, 1969),
+  ('otd', 'MTV started with “Video Killed the Radio Star”. What song would you start a TV channel with?', 8, 1, 1981),
+  ('otd', 'The first website went live. What would your own website be about?', 8, 6, 1991),
+  ('otd', 'Google was founded. What’s the strangest thing you’ve ever searched for?', 9, 4, 1998),
+  ('otd', 'Star Trek first aired. If you could have one sci-fi gadget, what would it be?', 9, 8, 1966),
+  ('otd', 'Alexander Fleming discovered penicillin, partly by accident. What’s a happy accident in your life?', 9, 28, 1928),
+  ('otd', 'Walt Disney World opened. What’s your favourite animated film?', 10, 1, 1971),
+  ('otd', 'Sputnik 1, the first satellite, went into orbit. Do you like looking at the night sky?', 10, 4, 1957),
+  ('otd', 'Chuck Yeager flew faster than sound for the first time. What’s the fastest you’ve ever gone?', 10, 14, 1947),
+  ('otd', 'The first iPod was announced. What’s the one album you’d take to a desert island?', 10, 23, 2001),
+  ('otd', 'Wilhelm Röntgen discovered X-rays. If you had one superpower vision, what would it be?', 11, 8, 1895),
+  ('otd', 'Toy Story came out, the first fully computer-animated film. Which toy from your childhood would come alive?', 11, 22, 1995),
+  ('otd', 'Charles Darwin published On the Origin of Species. What’s your favourite animal, and why?', 11, 24, 1859),
+  ('otd', 'The first text message, “Merry Christmas”, was sent. What was the last message that made you smile?', 12, 3, 1992),
+  ('otd', 'The first Nobel Prizes were given out. What would you win a prize for?', 12, 10, 1901),
+  ('otd', 'The Wright brothers made the first powered flight. Window seat or aisle seat?', 12, 17, 1903),
+  ('otd', 'Snow White, the first full-length Disney film, premiered. Which film could you watch again and again?', 12, 21, 1937)
+) as v(kind, text, month, day, year)
+where not exists (select 1 from public.call_prompts);

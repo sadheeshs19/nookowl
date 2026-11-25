@@ -7,6 +7,8 @@ export type Profile = {
   languages: string[];
   interests: string[];
   open_to_calls: boolean;
+  /** Nooks Plus member (shown as the yellow "+" on their photo). */
+  is_plus?: boolean;
   avatar_path: string | null;
   cover_path: string | null;
   gender: import('./gender').Gender | null;
@@ -60,6 +62,8 @@ export type FeedTopic = {
   allow_notes?: boolean;
   /** The author is open to calls and would accept a call from me: green dot on their avatar. */
   open_to_calls?: boolean;
+  /** The author is a Nooks Plus member. */
+  is_plus?: boolean;
 };
 
 export type TopicComment = {
