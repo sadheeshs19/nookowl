@@ -90,19 +90,30 @@ export async function deleteProfileImage(path: string | null | undefined) {
   );
 }
 
-/** The built-in covers people can pick instead of uploading a photo. */
-export type CoverPreset = 'shelf' | 'night';
+/** The Nooks+ covers: only members can pick them (the server checks too). */
+export type PlusCover = 'plus-monogram' | 'plus-monogram-lavender' | 'plus-holo' | 'plus-chrome' | 'plus-aurora' | 'plus-foil';
+export const PLUS_COVERS: PlusCover[] = ['plus-monogram', 'plus-monogram-lavender', 'plus-holo', 'plus-chrome', 'plus-aurora', 'plus-foil'];
 
 /**
- * Built-in covers are saved as a path in the person's own folder (the database only accepts
- * paths there), e.g. "<id>/preset-night". No file exists at that path; the app draws the picture.
+ * The covers people can pick (there's no uploading your own): the bookshelf (the default), the night sky
+ * and plain black for everyone, and the Nooks+ covers for members.
+ */
+export type CoverPreset = 'shelf' | 'night' | 'black' | PlusCover;
+
+export function isPlusCover(preset: CoverPreset | null | undefined): preset is PlusCover {
+  return !!preset && (PLUS_COVERS as string[]).includes(preset);
+}
+
+/**
+ * Covers are saved as a path in the person's own folder (the database only accepts paths there),
+ * e.g. "<id>/preset-night". No file exists at that path; the app draws or bundles the picture.
  */
 export function presetCoverPath(userId: string, preset: CoverPreset) {
   return `${userId}/preset-${preset}`;
 }
 
-/** Which built-in cover a saved path means, or null for an uploaded photo (or no cover). */
+/** Which built-in cover a saved path means, or null for no cover (or an old uploaded photo). */
 export function coverPreset(path: string | null | undefined): CoverPreset | null {
-  const m = path?.match(/\/preset-(shelf|night)$/);
+  const m = path?.match(/\/preset-(shelf|night|black|plus-monogram|plus-monogram-lavender|plus-holo|plus-chrome|plus-aurora|plus-foil)$/);
   return m ? (m[1] as CoverPreset) : null;
 }

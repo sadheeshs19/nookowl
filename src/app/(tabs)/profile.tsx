@@ -90,7 +90,7 @@ export default function ProfileScreen() {
     }
   };
 
-  // The bottom sheet for choosing a cover (upload, night sky or bookshelf).
+  // The bottom sheet for choosing a cover (bookshelf, night sky, plain black, or a Nooks+ cover).
   const [coverSheet, setCoverSheet] = useState(false);
 
   const changeImage = async (kind: ProfileImageKind) => {
@@ -214,7 +214,7 @@ export default function ProfileScreen() {
             onPress={() => setCoverSheet(true)}
             style={{ height: 150, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.fill }}
           >
-            <ProfileCover path={profile.cover_path} seed={profile.id} />
+            <ProfileCover path={profile.cover_path} seed={profile.id} plus={hasPlus} />
             {uploading === 'cover' ? (
               <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.overlay }}>
                 <ActivityIndicator color="#FFFFFF" />
@@ -437,8 +437,9 @@ export default function ProfileScreen() {
         current={profile.cover_path}
         seed={profile.id}
         onClose={() => setCoverSheet(false)}
-        onUpload={() => changeImage('cover')}
+        hasPlus={hasPlus}
         onPreset={chooseCoverPreset}
+        onGetPlus={() => router.push('/owl-plus')}
       />
     </SafeAreaView>
   );

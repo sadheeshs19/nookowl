@@ -153,7 +153,7 @@ export default function UserProfile() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32, gap: 16 }}>
         <View>
           <Animated.View style={{ height: 150, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.fill, opacity: enter }}>
-            <ProfileCover path={person.cover_path} seed={person.id} />
+            <ProfileCover path={person.cover_path} seed={person.id} plus={person.is_plus} />
           </Animated.View>
           <Animated.View
             style={{

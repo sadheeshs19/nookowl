@@ -214,17 +214,16 @@ export function Avatar({
   name: string | null | undefined;
   path?: string | null;
   size?: number;
-  /** Nooks Plus member: the yellow "+" sits on the top-right of the photo. */
+  /** Nooks Plus member: the hologram "+" sits on the top-right of the photo. */
   plus?: boolean;
 }) {
   const { colors } = useTheme();
   if (plus) {
-    // Members: a hologram ring around their photo, and the Nooks Plus "+" on the top-right corner.
+    // Members: the hologram Nooks Plus "+" on the top-right corner of their photo.
     return (
       <View style={{ width: size, height: size }}>
         <Avatar name={name} path={path} size={size} />
-        <HoloRing size={size} />
-        <PlusMark size={Math.max(13, Math.round(size * 0.3))} style={{ position: 'absolute', top: -size * 0.04, right: -size * 0.04 }} />
+        <PlusMark size={Math.max(14, Math.round(size * 0.32))} style={{ position: 'absolute', top: -size * 0.04, right: -size * 0.04 }} />
       </View>
     );
   }
@@ -384,16 +383,33 @@ export function Segmented<K extends string>({
 
 
 /**
- * The Nooks Plus member mark on photos: just the gem-cut platinum and opal "+" (the same one as on the Nooks Plus
- * page), sitting on the corner of the photo. Its own soft shadow keeps it readable on any picture.
+ * The Nooks Plus member mark on photos: the hologram "+" (the same one as on the Nooks Plus page), sitting on
+ * the corner of the photo. Its dark outline and soft shadow keep it readable on any picture.
  */
 export function PlusMark({ size = 16, style }: { size?: number; style?: object }) {
   return (
     <View accessibilityLabel="Nooks Plus member" style={style}>
-      <GoldPlus size={size} />
+      <HoloPlus size={size} />
     </View>
   );
 }
+
+/**
+ * The Nooks Plus "+": liquid-chrome hologram (the same colours as the "Nooks" wordmark on the Nooks Plus page),
+ * no background, with a thin dark outline and a soft shadow (assets/plus/plus-mark.png, made by
+ * scripts/make-plus-mark.py). `size` is the "+"'s width; the picture is a little bigger to leave room for the shadow.
+ */
+export function HoloPlus({ size }: { size: number }) {
+  const w = size / 0.78;
+  const pad = (w - size) / 2;
+  return (
+    <View style={{ width: size, height: size }}>
+      <Image accessible={false} source={PLUS_MARK} style={{ position: 'absolute', left: -pad, top: -pad, width: w, height: w }} />
+    </View>
+  );
+}
+
+const PLUS_MARK = require('../../assets/plus/plus-mark.png');
 
 /** A glint of light: a soft white glow with a thin four-point flare, like sun catching polished metal. */
 export function glintPaths(x: number, y: number, r: number) {
@@ -496,24 +512,4 @@ export function GoldPlus({ size }: { size: number }) {
   );
 }
 
-/**
- * A thick hologram ring around a Nooks Plus member's photo. It's a real foil texture (an image, not
- * flat colours): a silver base with soft iridescent colour shifts, a rounded metal edge, sharp glare
- * where the light hits, and fine diffraction lines, so it looks like real holographic foil.
- * The ring's inner edge sits on the edge of the photo (the image's hole is 80% of its width).
- */
-export function HoloRing({ size }: { size: number }) {
-  const w = size / 0.8;
-  const pad = (w - size) / 2;
-  return (
-    <Image
-      accessible={false}
-      source={HOLO_RING}
-      style={{ position: 'absolute', left: -pad, top: -pad, width: w, height: w }}
-      resizeMode="contain"
-    />
-  );
-}
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const HOLO_RING = require('../../assets/plus/holo-ring.png');

@@ -53,3 +53,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useTheme() {
   return useContext(ThemeContext);
 }
+
+/**
+ * Shows its children in the dark theme's colours, whatever the app's theme is (the People card is
+ * always dark). Components inside it get the dark colours from useTheme() as usual.
+ */
+export function DarkTheme({ children }: { children: ReactNode }) {
+  const parent = useContext(ThemeContext);
+  const value = useMemo<ThemeContextValue>(() => ({ ...parent, colors: dark, isDark: true }), [parent]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

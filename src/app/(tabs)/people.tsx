@@ -7,6 +7,7 @@ import { PersonCardSkeleton } from '../../components/Skeleton';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
+import { NooksPlusLabel } from '../../components/NooksPlus';
 import { PresenceLine } from '../../components/PresenceLine';
 import { activeLabel } from '../../lib/format';
 import { useReduceMotion } from '../../lib/useReduceMotion';
@@ -20,8 +21,8 @@ import { CreditsPill } from '../../components/CreditsSheet';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import type { Profile } from '../../lib/types';
-import { fonts } from '../../theme/colors';
-import { useTheme } from '../../theme/ThemeProvider';
+import { dark as darkColors, fonts } from '../../theme/colors';
+import { DarkTheme, useTheme } from '../../theme/ThemeProvider';
 import { haptic } from '../../lib/haptics';
 
 const SWIPE_AT = 110;
@@ -30,6 +31,7 @@ type Section = 'discover' | 'requests';
 
 export default function People() {
   const { colors } = useTheme();
+  const cardColors = darkColors; // the People card is always dark
   const tabSpace = useTabBarSpace(8);
   // People has two sections: Discover (swipe cards) and Requests (call requests sent to me).
   // A push notification or link can open Requests with ?section=requests.
@@ -313,108 +315,113 @@ export default function People() {
           />
         ) : (
           <>
-            {next ? (
-              <View
-                style={{
-                  position: 'absolute', left: 12, right: 12, top: 14, bottom: 0,
-                  borderRadius: 28, backgroundColor: colors.card,
-                  opacity: 0.7, overflow: 'hidden', alignItems: 'center',
-                }}
-              >
-                {/* Same layout as the card on top (cover, photo in the centre), so the next card doesn't jump. */}
-                <View style={{ alignSelf: 'stretch', height: 110, backgroundColor: colors.surface }}>
-                  <ProfileCover path={next.cover_path} seed={next.id} />
-                </View>
-                <View style={{ marginTop: -58, padding: 4, borderRadius: 50, backgroundColor: colors.card }}>
-                  <Avatar name={next.username} path={next.avatar_path} size={84} plus={next.is_plus} />
-                </View>
-              </View>
-            ) : null}
-            <Animated.View
-              {...pan.panHandlers}
-              accessible
-              accessibilityLabel={`Profile of ${current.username}`}
-              accessibilityActions={[{ name: 'activate', label: 'Ask to talk' }]}
-              style={{
-                position: 'absolute', left: 0, right: 0, top: 0, bottom: 14,
-                borderRadius: 28, backgroundColor: colors.card,
-                padding: 22, paddingTop: 0, gap: 16, overflow: 'hidden',
-                shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 3,
-                transform: [{ translateX: x }, { rotate }],
-              }}
-            >
-              {/* Cover strip, then the photo in the centre overlapping it. */}
-              <View style={{ marginHorizontal: -22, height: 110, backgroundColor: colors.surface }}>
-                <ProfileCover path={current.cover_path} seed={current.id} />
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`View ${current.username}’s full profile`}
-                onPress={() => router.push({ pathname: '/user/[id]', params: { id: current.id } })}
-                style={{ alignItems: 'center', gap: 8, marginTop: -58 }}
-              >
-                {/* Online right now: a soft green glow pulses around the photo. */}
-                <OnlineGlow online={activeLabel(current.last_seen_at)?.text === 'Online'}>
-                  <View style={{ padding: 4, borderRadius: 50, backgroundColor: colors.card }}>
-                    <Avatar name={current.username} path={current.avatar_path} size={84} plus={current.is_plus} />
+            {/* The card is always dark, also in light mode (DarkTheme gives everything inside it the dark colours). */}
+            <DarkTheme>
+              {next ? (
+                <View
+                  style={{
+                    position: 'absolute', left: 12, right: 12, top: 14, bottom: 0,
+                    borderRadius: 28, backgroundColor: cardColors.card,
+                    opacity: 0.7, overflow: 'hidden', alignItems: 'center',
+                  }}
+                >
+                  {/* Same layout as the card on top (cover, photo in the centre), so the next card doesn't jump. */}
+                  <View style={{ alignSelf: 'stretch', height: 110, backgroundColor: cardColors.surface }}>
+                    <ProfileCover path={next.cover_path} seed={next.id} plus={next.is_plus} />
                   </View>
-                </OnlineGlow>
-                <View style={{ alignItems: 'center', gap: 3, maxWidth: '100%' }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-                    <T variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>{current.username}</T>
-                    <GenderAge gender={current.gender} age={current.age} size="large" />
+                  <View style={{ marginTop: -58, padding: 4, borderRadius: 50, backgroundColor: cardColors.card }}>
+                    <Avatar name={next.username} path={next.avatar_path} size={84} />
                   </View>
-                  {current.city || countryLabel(current.country) ? (
-                    <T variant="small" muted numberOfLines={1} style={{ textAlign: 'center' }}>{[countryLabel(current.country), current.city].filter(Boolean).join(' · ')}</T>
-                  ) : null}
-                  {/* The languages they speak, right after where they are. */}
-                  {current.languages.length ? (
-                    <T variant="small" muted numberOfLines={1} style={{ textAlign: 'center' }}>Speaks {current.languages.slice(0, 4).join(', ')}</T>
-                  ) : null}
-                  <PresenceLine person={current} center />
-                  {/* What you have in common: a reason to say hello. */}
-                  {shared ? (
-                    <T variant="small" numberOfLines={1} style={{ textAlign: 'center', marginTop: 2, color: colors.accentText, fontFamily: fonts.bodySemi }}>
-                      ✨ {shared}
-                    </T>
-                  ) : null}
-                </View>
-              </Pressable>
-              {/* Interests: their hashtags (or, if they haven't picked any, their interests), on a soft panel. */}
-              {(() => {
-                const tags = current.hashtags?.length ? current.hashtags : current.interests;
-                return (
-                  <View style={{ gap: 4, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: colors.noticeBg }}>
-                    <T variant="small" style={{ color: colors.noticeFg }}>Interests</T>
-                    {tags.length ? (
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2 }}>
-                        {tags.slice(0, 6).map((t) => (
-                          <Text key={t} style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.text }}>
-                            #{t.replace(/\s+/g, '')}
-                          </Text>
-                        ))}
-                      </View>
-                    ) : (
-                      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.text }}>Happy to just chat 🙂</Text>
-                    )}
-                  </View>
-                );
-              })()}
-              {current.bio ? (
-                <View style={cardSection}>
-                  <T numberOfLines={2}>{current.bio}</T>
                 </View>
               ) : null}
-              {/* Swiping right warms the card yellow, left greys it; the stamps grow as you drag. */}
-              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.call, opacity: talkTint }]} />
-              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.muted, opacity: passTint }]} />
-              <Animated.Text style={[stamp, { left: 20, color: colors.online, borderColor: colors.online, opacity: reqOpacity, transform: [{ rotate: '-12deg' }, { scale: talkScale }] }]}>
-                TALK
-              </Animated.Text>
-              <Animated.Text style={[stamp, { right: 20, color: colors.muted, borderColor: colors.muted, opacity: passOpacity, transform: [{ rotate: '12deg' }, { scale: passScale }] }]}>
-                PASS
-              </Animated.Text>
-            </Animated.View>
+              <Animated.View
+                {...pan.panHandlers}
+                accessible
+                accessibilityLabel={`Profile of ${current.username}`}
+                accessibilityActions={[{ name: 'activate', label: 'Ask to talk' }]}
+                style={{
+                  position: 'absolute', left: 0, right: 0, top: 0, bottom: 14,
+                  borderRadius: 28, backgroundColor: cardColors.card,
+                  padding: 22, paddingTop: 0, gap: 16, overflow: 'hidden',
+                  shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 3,
+                  transform: [{ translateX: x }, { rotate }],
+                }}
+              >
+                {/* Cover strip, then the photo in the centre overlapping it. */}
+                <View style={{ marginHorizontal: -22, height: 110, backgroundColor: cardColors.surface }}>
+                  <ProfileCover path={current.cover_path} seed={current.id} plus={current.is_plus} />
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`View ${current.username}’s full profile`}
+                  onPress={() => router.push({ pathname: '/user/[id]', params: { id: current.id } })}
+                  style={{ alignItems: 'center', gap: 8, marginTop: -58 }}
+                >
+                  {/* Online right now: a soft green glow pulses around the photo. */}
+                  <OnlineGlow online={activeLabel(current.last_seen_at)?.text === 'Online'}>
+                    <View style={{ padding: 4, borderRadius: 50, backgroundColor: cardColors.card }}>
+                      <Avatar name={current.username} path={current.avatar_path} size={84} />
+                    </View>
+                  </OnlineGlow>
+                  <View style={{ alignItems: 'center', gap: 3, maxWidth: '100%' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
+                      <T variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>{current.username}</T>
+                      <GenderAge gender={current.gender} age={current.age} size="large" />
+                    </View>
+                    {/* Nooks Plus members: a small hologram "Nooks+" under the name (not on the photo here). */}
+                    {current.is_plus ? <NooksPlusLabel /> : null}
+                    {current.city || countryLabel(current.country) ? (
+                      <T variant="small" muted numberOfLines={1} style={{ textAlign: 'center' }}>{[countryLabel(current.country), current.city].filter(Boolean).join(' · ')}</T>
+                    ) : null}
+                    {/* The languages they speak, right after where they are. */}
+                    {current.languages.length ? (
+                      <T variant="small" muted numberOfLines={1} style={{ textAlign: 'center' }}>Speaks {current.languages.slice(0, 4).join(', ')}</T>
+                    ) : null}
+                    <PresenceLine person={current} center />
+                    {/* What you have in common: a reason to say hello. */}
+                    {shared ? (
+                      <T variant="small" numberOfLines={1} style={{ textAlign: 'center', marginTop: 2, color: cardColors.accentText, fontFamily: fonts.bodySemi }}>
+                        ✨ {shared}
+                      </T>
+                    ) : null}
+                  </View>
+                </Pressable>
+                {/* Interests: their hashtags (or, if they haven't picked any, their interests), on a soft panel. */}
+                {(() => {
+                  const tags = current.hashtags?.length ? current.hashtags : current.interests;
+                  return (
+                    <View style={{ gap: 4, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: cardColors.noticeBg }}>
+                      <T variant="small" style={{ color: cardColors.noticeFg }}>Interests</T>
+                      {tags.length ? (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2 }}>
+                          {tags.slice(0, 6).map((t) => (
+                            <Text key={t} style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: cardColors.text }}>
+                              #{t.replace(/\s+/g, '')}
+                            </Text>
+                          ))}
+                        </View>
+                      ) : (
+                        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: cardColors.text }}>Happy to just chat 🙂</Text>
+                      )}
+                    </View>
+                  );
+                })()}
+                {current.bio ? (
+                  <View style={cardSection}>
+                    <T numberOfLines={2}>{current.bio}</T>
+                  </View>
+                ) : null}
+                {/* Swiping right warms the card yellow, left greys it; the stamps grow as you drag. */}
+                <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: cardColors.call, opacity: talkTint }]} />
+                <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: cardColors.muted, opacity: passTint }]} />
+                <Animated.Text style={[stamp, { left: 20, color: cardColors.online, borderColor: cardColors.online, opacity: reqOpacity, transform: [{ rotate: '-12deg' }, { scale: talkScale }] }]}>
+                  TALK
+                </Animated.Text>
+                <Animated.Text style={[stamp, { right: 20, color: cardColors.muted, borderColor: cardColors.muted, opacity: passOpacity, transform: [{ rotate: '12deg' }, { scale: passScale }] }]}>
+                  PASS
+                </Animated.Text>
+              </Animated.View>
+            </DarkTheme>
           </>
         )}
 
