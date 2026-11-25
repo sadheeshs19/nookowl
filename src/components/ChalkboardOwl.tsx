@@ -18,11 +18,33 @@ const CHALK = '#F5F3EA';
  * board and its wing jiggles; then it turns to face you. After a pause the
  * board is wiped and it writes again. Still, with the word already written, when Reduce Motion is on.
  */
-export function ChalkboardOwl({ height = 250 }: { height?: number }) {
+export function ChalkboardOwl({
+  height = 250,
+  word = WORD,
+  label = 'The Nooks owl, as a teacher, writing はじめまして, nice to meet you, on a chalkboard',
+  rounded = true,
+  point = false,
+  letterScale = 0.27,
+  written = false,
+}: {
+  height?: number;
+  /** What the owl writes, one piece at a time (letters or characters). */
+  word?: string[];
+  /** What a screen reader says for the whole picture. */
+  label?: string;
+  /** Rounded corners on the scene (off when it's the top of a card that already rounds them). */
+  rounded?: boolean;
+  /** Keep pointing at the board with the chalk after writing, instead of turning back to the class. */
+  point?: boolean;
+  /** Letter size, as a share of the board's height. */
+  letterScale?: number;
+  /** Already written, no animation at all (the owl stands still, pointing if `point`). */
+  written?: boolean;
+}) {
   const { isDark } = useTheme();
-  const still = useReduceMotion();
-  const chars = useMemo(() => WORD.map(() => new Animated.Value(still ? 1 : 0)), [still]);
-  const [lean] = useState(() => new Animated.Value(0)); // 1 = turned towards the board, writing
+  const still = useReduceMotion() || written;
+  const chars = useMemo(() => word.map(() => new Animated.Value(still ? 1 : 0)), [still, word]);
+  const [lean] = useState(() => new Animated.Value(written && point ? 0.6 : 0)); // 1 = turned towards the board, writing
   const [scribble] = useState(() => new Animated.Value(0)); // small back-and-forth while writing
   const [bob] = useState(() => new Animated.Value(0));
 
@@ -55,8 +77,8 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
         jiggle.stop();
         scribble.setValue(0);
         if (!alive || !finished) return;
-        // Done: turn to face the class.
-        Animated.spring(lean, { toValue: 0, useNativeDriver: true, speed: 6, bounciness: 8 }).start();
+        // Done: turn to face the class (or keep pointing at the board).
+        Animated.spring(lean, { toValue: point ? 0.6 : 0, useNativeDriver: true, speed: 6, bounciness: 8 }).start();
         wait = setTimeout(wipe, 5200);
       });
     };
@@ -76,7 +98,7 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
       breathe.stop();
       chars.forEach((c) => c.stopAnimation());
     };
-  }, [bob, chars, lean, scribble, still]);
+  }, [bob, chars, lean, point, scribble, still]);
 
   const owlSize = height * 0.5;
   const boardHeight = height * 0.56;
@@ -85,8 +107,8 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel="The Nooks owl, as a teacher, writing はじめまして, nice to meet you, on a chalkboard"
-      style={{ height, borderRadius: 28, overflow: 'hidden', backgroundColor: isDark ? '#2A2420' : '#EFE4D3' }}
+      accessibilityLabel={label}
+      style={{ height, borderRadius: rounded ? 28 : 0, overflow: 'hidden', backgroundColor: isDark ? '#2A2420' : '#EFE4D3' }}
     >
       {/* The board, in its wooden frame */}
       <View
@@ -103,11 +125,11 @@ export function ChalkboardOwl({ height = 250 }: { height?: number }) {
           <Path d="M40 120 q40 -6 70 4" stroke={CHALK} strokeOpacity={0.05} strokeWidth={10} fill="none" strokeLinecap="round" />
         </Svg>
         <View style={{ flexDirection: 'row' }}>
-          {WORD.map((ch, i) => (
+          {word.map((ch, i) => (
             <Animated.Text
               key={i}
               style={{
-                fontSize: boardHeight * 0.27,
+                fontSize: boardHeight * letterScale,
                 fontWeight: '600',
                 color: CHALK,
                 textShadowColor: 'rgba(245,243,234,0.55)',

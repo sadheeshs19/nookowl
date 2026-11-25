@@ -19,7 +19,9 @@ import { fonts } from '../../theme/colors';
 import { useTheme } from '../../theme/ThemeProvider';
 
 export default function Inbox() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  // Chat rows are white in light mode (like the chat screen).
+  const rowBg = isDark ? colors.bg : '#FFFFFF';
   const { scrollY, onScroll } = useCollapsingTitle();
   const tabSpace = useTabBarSpace(8);
   const { session } = useAuth();
@@ -232,7 +234,9 @@ export default function Inbox() {
         contentContainerStyle={{ paddingBottom: tabSpace }}
         renderItem={({ item }) => {
           const preview = item.last
-            ? item.last.audio_path
+            ? item.last.image_path
+              ? '📷 Photo'
+              : item.last.audio_path
               ? `Voice note · 0:${String(Math.round((item.last.audio_ms ?? 0) / 1000)).padStart(2, '0')}`
               : item.last.body ?? ''
             : 'Say hello';
@@ -240,7 +244,7 @@ export default function Inbox() {
             <Swipeable
               // The row needs a solid background so the Delete button stays hidden behind it
               // until you swipe.
-              childrenContainerStyle={{ backgroundColor: colors.bg }}
+              childrenContainerStyle={{ backgroundColor: rowBg }}
               friction={2}
               rightThreshold={60}
               overshootRight={false}
@@ -269,7 +273,7 @@ export default function Inbox() {
               onPress={() => router.push({ pathname: '/chat/[id]', params: { id: item.id } })}
               style={({ pressed }) => ({
                 flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14,
-                borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: pressed ? colors.fill : colors.bg,
+                borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: pressed ? colors.fill : rowBg,
               })}
             >
               <Pressable

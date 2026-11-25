@@ -1,19 +1,21 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Image, PanResponder, Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Alert, Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PersonCardSkeleton } from '../../components/Skeleton';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
+import { activeLabel } from '../../lib/format';
+import { useReduceMotion } from '../../lib/useReduceMotion';
 import { countryLabel } from '../../lib/countries';
-import { NightCover } from '../../components/NightCover';
-import { profileImageUrl } from '../../lib/images';
-import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
+import { ProfileCover } from '../../components/ProfileCover';
+import { Avatar, Button, Empty, Segmented, T, PressableScale, Toggle } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
-import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
+import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest, setOpenToCalls } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
@@ -39,7 +41,24 @@ export default function People() {
     if (params.section === 'requests' || params.section === 'discover') setSection(params.section);
   }
   const requests = useCallRequests();
-  const { profile: me } = useAuth();
+  const { profile: me, refreshProfile } = useAuth();
+  // Open to calls, switched right from the People tab (updates at once, undone if saving fails).
+  const [openNow, setOpenNow] = useState(me?.open_to_calls ?? false);
+  useEffect(() => {
+    // Keep in step when it's changed in Profile.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpenNow(me?.open_to_calls ?? false);
+  }, [me?.open_to_calls]);
+  const toggleOpen = async (v: boolean) => {
+    setOpenNow(v);
+    try {
+      await setOpenToCalls(v);
+      await refreshProfile();
+    } catch (e) {
+      setOpenNow(!v);
+      Alert.alert('Could not update', e instanceof Error ? e.message : '');
+    }
+  };
   const { credits, openSheet, hasPlus } = useCredits();
   const [people, setPeople] = useState<Profile[]>([]);
   const [index, setIndex] = useState(0);
@@ -101,7 +120,14 @@ export default function People() {
         sendCallRequest(person.id)
           .then(() => {
             haptic.success();
-            showToast(`Call request sent to ${person.username}. We’ll ring you if they accept.`);
+            // Explain what happens next only the first time; after that the little buzz is enough.
+            AsyncStorage.getItem(TALK_TIP_KEY)
+              .then((seen) => {
+                if (seen) return;
+                showToast(`Asked ${person.username} to talk. We’ll ring you if they say yes.`);
+                AsyncStorage.setItem(TALK_TIP_KEY, '1').catch(() => {});
+              })
+              .catch(() => {});
           })
           .catch((e) => {
             haptic.warn();
@@ -147,9 +173,25 @@ export default function People() {
     }
   };
 
+  // What I have in common with the person on top: up to 2 interests and a language (English is a given, so skipped).
+  const shared = (() => {
+    if (!current || !me) return null;
+    const lower = (a: string[] | null | undefined) => new Set((a ?? []).map((v) => v.toLowerCase()));
+    const myInterests = lower([...(me.interests ?? []), ...(me.hashtags ?? [])]);
+    const myLangs = lower(me.languages);
+    const theirs = Array.from(new Set([...(current.hashtags ?? []), ...current.interests]));
+    const likes = theirs.filter((i) => myInterests.has(i.toLowerCase())).slice(0, 2);
+    const speaks = current.languages.filter((l) => l.toLowerCase() !== 'english' && myLangs.has(l.toLowerCase())).slice(0, 1);
+    const parts = [likes.length ? `You both like ${likes.join(' & ')}` : null, speaks.length ? `Both speak ${speaks[0]}` : null];
+    return parts.filter(Boolean).join(' · ') || null;
+  })();
   const rotate = x.interpolate({ inputRange: [-300, 0, 300], outputRange: ['-16deg', '0deg', '16deg'] });
   const reqOpacity = x.interpolate({ inputRange: [0, SWIPE_AT], outputRange: [0, 1], extrapolate: 'clamp' });
   const passOpacity = x.interpolate({ inputRange: [-SWIPE_AT, 0], outputRange: [1, 0], extrapolate: 'clamp' });
+  const talkTint = x.interpolate({ inputRange: [0, SWIPE_AT], outputRange: [0, 0.16], extrapolate: 'clamp' });
+  const passTint = x.interpolate({ inputRange: [-SWIPE_AT, 0], outputRange: [0.14, 0], extrapolate: 'clamp' });
+  const talkScale = x.interpolate({ inputRange: [0, SWIPE_AT * 1.5], outputRange: [0.8, 1.2], extrapolate: 'clamp' });
+  const passScale = x.interpolate({ inputRange: [-SWIPE_AT * 1.5, 0], outputRange: [1.2, 0.8], extrapolate: 'clamp' });
 
   const header = (
     <View style={{ gap: 14 }}>
@@ -179,7 +221,7 @@ export default function People() {
             scaleTo={0.96}
             style={{
               flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12,
-              borderRadius: 999, backgroundColor: filtering ? colors.accent : colors.fill, maxWidth: '80%',
+              borderRadius: 999, backgroundColor: filtering ? colors.accent : colors.fill, maxWidth: '50%',
             }}
           >
             <Icon name="filter" size={16} color={filtering ? colors.onAccent : colors.text} />
@@ -193,26 +235,19 @@ export default function People() {
           </PressableScale>
           {filtering ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Clear filters" hitSlop={8} onPress={() => changeFilter(NO_FILTER)}>
-              <T variant="small" style={{ color: colors.accent }}>Clear</T>
+              <T variant="small" style={{ color: colors.accentText }}>Clear</T>
             </Pressable>
           ) : null}
-          {!me?.open_to_calls ? (
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="You’re hidden from People"
-              accessibilityHint="Opens Profile, where you can turn on Open to calls"
-              onPress={() => router.navigate('/(tabs)/profile')}
-              feedback="select"
-              scaleTo={0.96}
-              style={{
-                marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36,
-                paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.noticeBg,
-              }}
-            >
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.muted }} />
-              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.noticeFg }}>You’re hidden</Text>
-            </PressableScale>
-          ) : null}
+          {/* Turn yourself on or off for People right here (same switch as in Profile). */}
+          <View
+            style={{
+              marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 36,
+              paddingLeft: 12, borderRadius: 999, backgroundColor: colors.fill,
+            }}
+          >
+            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text }}>Open to calls</Text>
+            <Toggle accessibilityLabel="Open to calls" value={openNow} onValueChange={toggleOpen} onColor={colors.online} />
+          </View>
         </View>
       ) : null}
       <FilterSheet
@@ -279,83 +314,102 @@ export default function People() {
                 style={{
                   position: 'absolute', left: 12, right: 12, top: 14, bottom: 0,
                   borderRadius: 28, backgroundColor: colors.card,
-                  opacity: 0.7, paddingLeft: 26, paddingTop: 84,
+                  opacity: 0.7, overflow: 'hidden', alignItems: 'center',
                 }}
               >
-                <Avatar name={next.username} path={next.avatar_path} size={68} />
+                {/* Same layout as the card on top (cover, photo in the centre), so the next card doesn't jump. */}
+                <View style={{ alignSelf: 'stretch', height: 135, backgroundColor: colors.surface }}>
+                  <ProfileCover path={next.cover_path} seed={next.id} />
+                </View>
+                <View style={{ marginTop: -46, padding: 4, borderRadius: 50, backgroundColor: colors.card }}>
+                  <Avatar name={next.username} path={next.avatar_path} size={72} />
+                </View>
               </View>
             ) : null}
             <Animated.View
               {...pan.panHandlers}
               accessible
               accessibilityLabel={`Profile of ${current.username}`}
-              accessibilityActions={[{ name: 'activate', label: 'Send call request' }]}
+              accessibilityActions={[{ name: 'activate', label: 'Ask to talk' }]}
               style={{
                 position: 'absolute', left: 0, right: 0, top: 0, bottom: 14,
                 borderRadius: 28, backgroundColor: colors.card,
-                padding: 22, paddingTop: 0, gap: 16, overflow: 'hidden',
+                padding: 18, paddingTop: 0, gap: 12, overflow: 'hidden',
                 shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 3,
                 transform: [{ translateX: x }, { rotate }],
               }}
             >
-              <Animated.Text style={[stamp, { left: 20, color: colors.online, borderColor: colors.online, opacity: reqOpacity, transform: [{ rotate: '-12deg' }] }]}>
-                CALL REQUEST
-              </Animated.Text>
-              <Animated.Text style={[stamp, { right: 20, color: colors.muted, borderColor: colors.muted, opacity: passOpacity, transform: [{ rotate: '12deg' }] }]}>
-                PASS
-              </Animated.Text>
-              {/* Cover photo, then who they are (small) and what they want to talk about (big). */}
-              <View style={{ marginHorizontal: -22, height: 110, backgroundColor: colors.surface }}>
-                {current.cover_path ? (
-                  <Image source={{ uri: profileImageUrl(current.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-                ) : (
-                  <NightCover seed={current.id} />
-                )}
+              {/* Cover strip, then the photo in the centre overlapping it. */}
+              <View style={{ marginHorizontal: -18, height: 135, backgroundColor: colors.surface }}>
+                <ProfileCover path={current.cover_path} seed={current.id} />
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`View ${current.username}’s full profile`}
                 onPress={() => router.push({ pathname: '/user/[id]', params: { id: current.id } })}
-                style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: -50 }}
+                style={{ alignItems: 'center', gap: 6, marginTop: -46 }}
               >
-                <View style={{ padding: 4, borderRadius: 40, backgroundColor: colors.card }}>
-                  <Avatar name={current.username} path={current.avatar_path} size={68} />
-                </View>
-                <View style={{ flex: 1, gap: 3, marginTop: 52 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                {/* Online right now: a soft green glow pulses around the photo. */}
+                <OnlineGlow online={activeLabel(current.last_seen_at)?.text === 'Online'}>
+                  <View style={{ padding: 4, borderRadius: 50, backgroundColor: colors.card }}>
+                    <Avatar name={current.username} path={current.avatar_path} size={72} />
+                  </View>
+                </OnlineGlow>
+                <View style={{ alignItems: 'center', gap: 3, maxWidth: '100%' }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
                     <T variant="heading" numberOfLines={1} style={{ flexShrink: 1 }}>{current.username}</T>
                     <GenderAge gender={current.gender} age={current.age} size="large" />
                   </View>
                   {current.city || countryLabel(current.country) ? (
-                    <T variant="small" muted numberOfLines={1}>{[countryLabel(current.country), current.city].filter(Boolean).join(' · ')}</T>
+                    <T variant="small" muted numberOfLines={1} style={{ textAlign: 'center' }}>{[countryLabel(current.country), current.city].filter(Boolean).join(' · ')}</T>
                   ) : null}
-                  <PresenceLine person={current} />
+                  {/* The languages they speak, right after where they are. */}
+                  {current.languages.length ? (
+                    <T variant="small" muted numberOfLines={1} style={{ textAlign: 'center' }}>Speaks {current.languages.slice(0, 4).join(', ')}</T>
+                  ) : null}
+                  <PresenceLine person={current} center />
+                  {/* What you have in common: a reason to say hello. */}
+                  {shared ? (
+                    <T variant="small" numberOfLines={1} style={{ textAlign: 'center', marginTop: 2, color: colors.accentText, fontFamily: fonts.bodySemi }}>
+                      ✨ {shared}
+                    </T>
+                  ) : null}
                 </View>
               </Pressable>
-              {current.talk_about ? (
-                <View style={{ gap: 6 }}>
-                  <T variant="small" muted>Wants to talk about</T>
-                  <Text style={{ fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 32, color: colors.text }}>“{current.talk_about}”</Text>
-                </View>
-              ) : null}
-              {current.bio ? <T>{current.bio}</T> : null}
-              {current.interests.length || current.languages.length ? (
-                <View style={{ gap: 8 }}>
-                  <T variant="small" muted>Into</T>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                    {current.interests.slice(0, 6).map((tag) => (
-                      <View key={tag} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.noticeBg }}>
-                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.noticeFg }}>{tag}</Text>
+              {/* Interests: their hashtags (or, if they haven't picked any, their interests), on a soft panel. */}
+              {(() => {
+                const tags = current.hashtags?.length ? current.hashtags : current.interests;
+                return (
+                  <View style={{ gap: 4, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: colors.noticeBg }}>
+                    <T variant="small" style={{ color: colors.noticeFg }}>Interests</T>
+                    {tags.length ? (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 2 }}>
+                        {tags.slice(0, 6).map((t) => (
+                          <Text key={t} style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.text }}>
+                            #{t.replace(/\s+/g, '')}
+                          </Text>
+                        ))}
                       </View>
-                    ))}
-                    {current.languages.slice(0, 3).map((tag) => (
-                      <View key={tag} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: colors.surface }}>
-                        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text }}>{tag}</Text>
-                      </View>
-                    ))}
+                    ) : (
+                      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20, color: colors.text }}>Happy to just chat 🙂</Text>
+                    )}
                   </View>
+                );
+              })()}
+              {current.bio ? (
+                <View style={cardSection}>
+                  <T numberOfLines={2}>{current.bio}</T>
                 </View>
               ) : null}
+              {/* Swiping right warms the card yellow, left greys it; the stamps grow as you drag. */}
+              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.call, opacity: talkTint }]} />
+              <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.muted, opacity: passTint }]} />
+              <Animated.Text style={[stamp, { left: 20, color: colors.online, borderColor: colors.online, opacity: reqOpacity, transform: [{ rotate: '-12deg' }, { scale: talkScale }] }]}>
+                TALK
+              </Animated.Text>
+              <Animated.Text style={[stamp, { right: 20, color: colors.muted, borderColor: colors.muted, opacity: passOpacity, transform: [{ rotate: '12deg' }, { scale: passScale }] }]}>
+                PASS
+              </Animated.Text>
             </Animated.View>
           </>
         )}
@@ -372,7 +426,7 @@ export default function People() {
           {/* Same order as the swipe: pass on the left, call request on the right. */}
           <RoundButton label="Pass" icon="close" onPress={() => advance(-1)} />
           {current.allow_card_chats !== false ? <RoundButton label="Chat" icon="message" onPress={chat} /> : null}
-          <RoundButton label="Call request" icon="phone" big onPress={() => advance(1)} />
+          <RoundButton label="Talk" icon="talk" big onPress={() => advance(1)} />
         </View>
       ) : null}
     </SafeAreaView>
@@ -392,7 +446,7 @@ const stamp = {
   zIndex: 2,
 };
 
-function RoundButton({ label, icon, onPress, big, tint }: { label: string; icon: 'close' | 'phone' | 'message'; onPress: () => void; big?: boolean; tint?: string }) {
+function RoundButton({ label, icon, onPress, big, tint }: { label: string; icon: 'close' | 'phone' | 'message' | 'talk'; onPress: () => void; big?: boolean; tint?: string }) {
   const { colors } = useTheme();
   const size = big ? 72 : 60;
   return (
@@ -417,3 +471,44 @@ function RoundButton({ label, icon, onPress, big, tint }: { label: string; icon:
   );
 }
 
+/** Each part of a People card under the name. */
+const cardSection = { gap: 8 };
+
+/** Set once the "we'll ring you" tip has been shown after the first Talk request. */
+const TALK_TIP_KEY = 'tip.talkSent';
+
+/** A soft green glow that pulses behind the photo when they're online now (still when Reduce Motion is on). */
+function OnlineGlow({ online, children }: { online: boolean; children: ReactNode }) {
+  const { colors } = useTheme();
+  const still = useReduceMotion();
+  const [pulse] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!online || still) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      pulse.setValue(0);
+    };
+  }, [online, still, pulse]);
+  if (!online) return <>{children}</>;
+  return (
+    <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 3, borderColor: colors.online,
+          opacity: still ? 0.6 : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
+          transform: [{ scale: still ? 1 : pulse.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1.22] }) }],
+        }}
+      />
+      <View style={{ position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: colors.online }} />
+      {children}
+    </View>
+  );
+}

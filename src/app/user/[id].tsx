@@ -1,18 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
 import { countryLabel } from '../../lib/countries';
-import { NightCover } from '../../components/NightCover';
+import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Card, Empty, T } from '../../components/ui';
 import { block, getFeed, getOrStartConversation, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
-import { profileImageUrl } from '../../lib/images';
 import type { FeedTopic, ProfileView } from '../../lib/types';
 import { fonts } from '../../theme/colors';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -154,11 +153,7 @@ export default function UserProfile() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32, gap: 16 }}>
         <View>
           <Animated.View style={{ height: 150, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.fill, opacity: enter }}>
-            {person.cover_path ? (
-              <Image source={{ uri: profileImageUrl(person.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-            ) : (
-              <NightCover seed={person.id} />
-            )}
+            <ProfileCover path={person.cover_path} seed={person.id} />
           </Animated.View>
           <Animated.View
             style={{
@@ -188,10 +183,12 @@ export default function UserProfile() {
             </T>
           </View>
         ) : null}
-        {person.talk_about ? (
+        {person.hashtags?.length ? (
           <View style={{ gap: 4 }}>
-            <T variant="small" muted>Wants to talk about</T>
-            <Text style={{ fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 28, color: colors.text }}>“{person.talk_about}”</Text>
+            <T variant="small" muted>Interests</T>
+            <Text style={{ fontFamily: fonts.displaySemi, fontSize: 20, lineHeight: 28, color: colors.text }}>
+              {person.hashtags.map((t) => `#${t}`).join('  ')}
+            </Text>
           </View>
         ) : null}
         {person.bio ? <T>{person.bio}</T> : null}

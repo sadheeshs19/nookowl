@@ -91,7 +91,7 @@ export function NotesList({
               <View style={{ flex: 1, gap: 2 }}>
                 <T variant="label">
                   {item.username}
-                  {isNew ? <T variant="small" style={{ color: colors.accent }}>  · New</T> : null}
+                  {isNew ? <T variant="small" style={{ color: colors.accentText }}>  · New</T> : null}
                 </T>
                 <T variant="small" muted numberOfLines={1}>
                   On your topic “{item.topic_body}” · {timeAgo(item.created_at)}

@@ -1,7 +1,9 @@
+import { BlurView } from 'expo-blur';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { fonts } from '../theme/colors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GenderAge } from '../components/GenderAge';
 import { Icon } from '../components/icons';
@@ -90,7 +92,7 @@ export default function Visitors() {
           </View>
         }
         contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 8 }}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const isNew = !seenAt || item.visited_at > seenAt;
           if (!item.viewer_id) {
             // Without Nooks Plus: when, but not who.
@@ -104,11 +106,19 @@ export default function Visitors() {
                   backgroundColor: isNew ? colors.noticeBg : colors.card, borderWidth: 0.5, borderColor: colors.border,
                 }}
               >
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="lock" size={18} color={colors.muted} />
-                </View>
+                {/* A blurred stand-in for who it was (not their real photo or name, which free accounts don't get). */}
+                <BlurredVisitor seed={index} />
                 <View style={{ flex: 1, gap: 6 }}>
-                  <View style={{ width: 110, height: 12, borderRadius: 6, backgroundColor: colors.fill }} />
+                  <Text
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                    style={{
+                      fontFamily: fonts.bodySemi, fontSize: 15, color: 'transparent', alignSelf: 'flex-start',
+                      textShadowColor: colors.text, textShadowRadius: 9, textShadowOffset: { width: 0, height: 0 },
+                    }}
+                  >
+                    {FAKE_NAMES[index % FAKE_NAMES.length]}
+                  </Text>
                   <T variant="small" muted>Visited {timeAgo(item.visited_at)}</T>
                 </View>
                 <NooksPlusBadge size={20} />
@@ -153,5 +163,21 @@ export default function Visitors() {
         }
       />
     </SafeAreaView>
+  );
+}
+
+// Made-up names, only ever shown blurred, so a locked row looks like a real person is behind it.
+const FAKE_NAMES = ['maya.talks', 'leo_night', 'sofia.reads', 'arjun.k', 'emma.chats', 'noah_owl'];
+const BLOBS = ['#7C9CC4', '#C48A7C', '#8FB08A', '#B89AC9', '#D2B26A', '#7FB3B5'];
+
+/** A soft, blurred "photo" for a locked visitor: a coloured circle with a head-and-shoulders shape, heavily blurred. */
+function BlurredVisitor({ seed }: { seed: number }) {
+  const bg = BLOBS[seed % BLOBS.length];
+  return (
+    <View style={{ width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: bg }}>
+      <View style={{ position: 'absolute', left: 14, top: 8, width: 16, height: 16, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.75)' }} />
+      <View style={{ position: 'absolute', left: 6, top: 27, width: 32, height: 24, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.75)' }} />
+      <BlurView intensity={28} tint="default" style={StyleSheet.absoluteFill} />
+    </View>
   );
 }

@@ -1,3 +1,4 @@
+import { pickChatPhoto } from './images';
 import { supabase } from './supabase';
 import type {
   Call,
@@ -49,7 +50,7 @@ export async function saveProfile(p: Omit<Profile, 'created_at' | 'avatar_path' 
 }
 
 /** Talk to me about, bio, country, city, languages and interests. */
-export async function updateProfileDetails(d: { talk_about?: string | null; bio: string | null; country: string | null; city: string | null; languages: string[]; interests: string[] }) {
+export async function updateProfileDetails(d: { hashtags?: string[]; talk_about?: string | null; bio: string | null; country: string | null; city: string | null; languages: string[]; interests: string[] }) {
   const id = await me();
   check(await supabase.from('profiles').update(d).eq('id', id));
 }
@@ -141,6 +142,12 @@ export async function getComments(topicId: string): Promise<TopicComment[]> {
       .eq('topic_id', topicId)
       .order('created_at', { ascending: true }),
   ) as TopicComment[];
+}
+
+/** Deletes a comment: your own, or any comment on your own topic. */
+export async function deleteComment(commentId: string) {
+  const rows = check(await supabase.from('topic_comments').delete().eq('id', commentId).select('id')) as { id: string }[];
+  if (!rows.length) throw new Error('This comment can’t be deleted.');
 }
 
 export async function addComment(topicId: string, body: string) {
@@ -339,7 +346,7 @@ export async function listConversations(): Promise<ConversationListItem[]> {
     await supabase
       .from('conversations')
       .select(
-        '*, a:profiles!conversations_user_a_fkey(id, username, avatar_path), b:profiles!conversations_user_b_fkey(id, username, avatar_path), messages(id, conversation_id, sender_id, body, audio_path, audio_ms, created_at)',
+        '*, a:profiles!conversations_user_a_fkey(id, username, avatar_path), b:profiles!conversations_user_b_fkey(id, username, avatar_path), messages(id, conversation_id, sender_id, body, audio_path, audio_ms, image_path, created_at)',
       )
       .neq('status', 'ignored')
       .order('last_message_at', { ascending: false })
@@ -400,6 +407,33 @@ export async function sendVoiceNote(conversationId: string, fileUri: string, dur
       .from('messages')
       .insert({ conversation_id: conversationId, sender_id, audio_path: path, audio_ms: Math.round(durationMs) }),
   );
+}
+
+/**
+ * Picks a photo from the library and sends it in a chat. Only works in accepted chats
+ * (the server refuses photos in message requests). Returns false if they cancelled.
+ */
+export async function sendChatPhoto(conversationId: string): Promise<boolean> {
+  const sender_id = await me();
+  const photo = await pickChatPhoto();
+  if (!photo) return false;
+  const bytes = await (await fetch(photo.uri)).arrayBuffer();
+  const path = `${conversationId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const up = await supabase.storage.from('chat-images').upload(path, bytes, { contentType: 'image/jpeg' });
+  if (up.error) throw new Error(up.error.message);
+  check(
+    await supabase
+      .from('messages')
+      .insert({ conversation_id: conversationId, sender_id, image_path: path, image_w: photo.width, image_h: photo.height }),
+  );
+  return true;
+}
+
+/** A short-lived link to a chat photo (the bucket is private to the two people in the chat). */
+export async function chatPhotoUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from('chat-images').createSignedUrl(path, 60 * 60);
+  if (error) throw new Error(error.message);
+  return data.signedUrl;
 }
 
 export async function voiceNoteUrl(path: string): Promise<string> {

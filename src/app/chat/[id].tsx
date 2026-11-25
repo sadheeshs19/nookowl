@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HootButton } from '../../components/HootButton';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
+import { ChatPhoto } from '../../components/ChatPhoto';
 import { VoiceNote } from '../../components/VoiceNote';
 import { Avatar, Button, T } from '../../components/ui';
 import {
@@ -26,6 +27,7 @@ import {
   sendVoiceNote,
   setConversationStatus,
   startCall,
+  sendChatPhoto,
 } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
@@ -92,6 +94,20 @@ export default function Chat() {
     },
     !!id,
   );
+
+  // Send a photo from the library.
+  const [sendingPhoto, setSendingPhoto] = useState(false);
+  const sendPhoto = async () => {
+    if (!id) return;
+    setSendingPhoto(true);
+    try {
+      await sendChatPhoto(id);
+    } catch (e) {
+      Alert.alert('Could not send the photo', e instanceof Error ? e.message : '');
+    } finally {
+      setSendingPhoto(false);
+    }
+  };
 
   const isRequestToMe = conv?.status === 'request' && conv.created_by !== me;
   const isMyPendingRequest = conv?.status === 'request' && conv.created_by === me;
@@ -179,7 +195,7 @@ export default function Chat() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.chatBg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="back" color={colors.text} />
@@ -242,8 +258,8 @@ export default function Chat() {
                 style={{
                   alignSelf: mine ? 'flex-end' : 'flex-start',
                   maxWidth: '78%',
-                  paddingHorizontal: item.audio_path ? 8 : 14,
-                  paddingVertical: item.audio_path ? 8 : 10,
+                  paddingHorizontal: item.image_path ? 4 : item.audio_path ? 8 : 14,
+                  paddingVertical: item.image_path ? 4 : item.audio_path ? 8 : 10,
                   borderRadius: 18,
                   borderBottomRightRadius: mine ? 6 : 18,
                   borderBottomLeftRadius: mine ? 18 : 6,
@@ -252,7 +268,9 @@ export default function Chat() {
                   borderColor: colors.border,
                 }}
               >
-                {item.audio_path ? (
+                {item.image_path ? (
+                  <ChatPhoto path={item.image_path} width={item.image_w} height={item.image_h} />
+                ) : item.audio_path ? (
                   <VoiceNote path={item.audio_path} durationMs={item.audio_ms ?? 0} mine={mine} />
                 ) : (
                   <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: mine ? colors.bubbleMineText : colors.bubbleText }}>
@@ -293,7 +311,7 @@ export default function Chat() {
             </View>
           </View>
         ) : (
-          <View style={{ gap: 6, padding: 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg }}>
+          <View style={{ gap: 6, padding: 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.chatBg }}>
             {isMyPendingRequest ? (
               <T variant="small" muted style={{ textAlign: 'center' }}>Waiting for {other?.username ?? 'them'} to accept your message request.</T>
             ) : null}
@@ -304,6 +322,19 @@ export default function Chat() {
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {/* Photos: only once you're both chatting (not in a message request). */}
+              {!rec.isRecording && conv?.status === 'active' ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Send a photo"
+                  onPress={sendPhoto}
+                  disabled={sendingPhoto}
+                  hitSlop={4}
+                  style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center', opacity: sendingPhoto ? 0.4 : 1 }}
+                >
+                  {sendingPhoto ? <ActivityIndicator color={colors.muted} /> : <Icon name="camera" size={22} color={colors.text} />}
+                </Pressable>
+              ) : null}
               {!rec.isRecording ? (
                 <TextInput
                   accessibilityLabel="Message"

@@ -99,7 +99,7 @@ export function CountryPicker({ value, onChange, label = 'Country' }: { value: s
                     <Text style={{ fontFamily: selected ? fonts.bodySemi : fonts.body, fontSize: 16, color: colors.text }}>{item.name}</Text>
                     {note ? <T variant="small" muted>{note}</T> : null}
                   </View>
-                  {selected ? <Icon name="check" size={18} color={colors.accent} /> : null}
+                  {selected ? <Icon name="check" size={18} color={colors.accentText} /> : null}
                 </Pressable>
               );
             }}

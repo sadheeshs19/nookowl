@@ -80,7 +80,7 @@ function useBadges(userId: string | undefined) {
 
 export default function TabsLayout() {
   const { ready, session, profile } = useAuth();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const badges = useBadges(session?.user.id);
   const island = useIslandStyle();
 
@@ -97,7 +97,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: USE_ISLAND ? colors.tabOn : colors.accentText,
-        tabBarInactiveTintColor: USE_ISLAND ? TAB_OFF : colors.muted,
+        tabBarInactiveTintColor: USE_ISLAND && isDark ? TAB_OFF : colors.muted,
         tabBarStyle: island,
         tabBarBackground: USE_ISLAND ? () => <GlassBackground /> : undefined,
         tabBarLabelStyle: { fontFamily: fonts.bodySemi, fontSize: 11 },

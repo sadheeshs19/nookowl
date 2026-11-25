@@ -1,215 +1,207 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Modal, Text, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Animated, Easing, Modal, Pressable, Text, View } from 'react-native';
 import { haptic } from '../lib/haptics';
-import { useReduceMotion } from '../lib/useReduceMotion';
 import { fonts } from '../theme/colors';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import { ChalkboardOwl } from './ChalkboardOwl';
+import { Icon, type IconName } from './icons';
 import { BANNER_H, BANNER_W, LibraryBanner } from './LibraryBanner';
 import { NestIcon } from './NestLogo';
 import { PressableScale } from './ui';
 
 const INK = '#1C1A2E';
 const SOFT = '#6B6880';
-const ACCENT = '#C2410C';
+const LINE = '#EFEDF5';
+const YELLOW = '#FACC15'; // the call yellow
+const ON_YELLOW = '#1C1917';
 
-// The pieces of the card, revealed one after another.
-const PARTS = 6; // welcome, owl, title, privacy line, kindness, button
+// What the owl has written on the board on page 2.
+const BE_KIND = ['B', 'e', ' ', 'k', 'i', 'n', 'd'];
+
+type Page = {
+  eyebrow: string;
+  title: string;
+  points: { icon: IconName; tint: string; text: string }[];
+  button: string;
+};
+
+const PAGES: Page[] = [
+  {
+    eyebrow: 'WELCOME TO NOOKS',
+    title: 'Your privacy is safe with us',
+    points: [
+      { icon: 'lock', tint: '#2F6FB0', text: 'Your email is never shown to anyone' },
+      { icon: 'phone', tint: '#3E8E5B', text: 'Calls are never recorded' },
+      { icon: 'shield', tint: '#6B4FA0', text: 'We never sell your data' },
+    ],
+    button: 'Next',
+  },
+  {
+    eyebrow: 'OUR ONE RULE',
+    title: 'Be kind',
+    points: [
+      { icon: 'heart', tint: '#B83A5B', text: 'Treat everyone with respect' },
+      { icon: 'close', tint: '#C2410C', text: 'No harassment or sexual content' },
+      { icon: 'flag', tint: '#45506B', text: 'Report anything that feels wrong' },
+    ],
+    button: 'I understand',
+  },
+];
 
 /**
- * A small white pop-up shown once, right after someone signs up:
- * a welcome over a little library, the owl in its nest, a privacy promise, and a note to be kind.
- * Everything drifts in slowly, and the owl gently bobs in its nest.
+ * Shown once, right after someone signs up: two calm pages in one card.
+ * Page 1: a welcome over the owl's library and the privacy promise.
+ * Page 2: the owl teacher pointing at "Be kind" on a green chalkboard, and the house rules.
+ * Both pages share one layout (picture, eyebrow, title, three points, dots, button) so they feel like a set.
  */
 export function PrivacyPromise({ visible, onContinue }: { visible: boolean; onContinue: () => void }) {
   const [card] = useState(() => new Animated.Value(0));
-  const [parts] = useState(() => Array.from({ length: PARTS }, () => new Animated.Value(0)));
-  const [float] = useState(() => new Animated.Value(0));
-  const [glow] = useState(() => new Animated.Value(0));
-  const still = useReduceMotion();
+  const [content] = useState(() => new Animated.Value(1));
+  const [page, setPage] = useState(0);
+  const [picW, setPicW] = useState(0);
 
   useEffect(() => {
     if (!visible) return;
+    // Always start on the first page when it opens.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPage(0);
+    content.setValue(1);
     card.setValue(0);
-    parts.forEach((p) => p.setValue(0));
+    Animated.timing(card, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [card, content, visible]);
 
-    const slow = (v: Animated.Value, duration: number) =>
-      Animated.timing(v, { toValue: 1, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+  // A quick cross-fade between pages.
+  const goTo = (next: number) => {
+    Animated.timing(content, { toValue: 0, duration: 140, useNativeDriver: true }).start(() => {
+      setPage(next);
+      Animated.timing(content, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    });
+  };
 
-    const intro = Animated.sequence([
-      Animated.delay(200),
-      slow(card, 700),
-      Animated.stagger(260, parts.map((p) => slow(p, 900))),
-    ]);
+  const p = PAGES[page];
+  const picH = picW ? (picW * BANNER_H) / BANNER_W : 0;
 
-    const breathe = (v: Animated.Value, duration: number) =>
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(v, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-          Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        ]),
+  let picture: ReactNode = null;
+  if (picH) {
+    picture =
+      page === 0 ? (
+        <>
+          <LibraryBanner />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: -6, alignItems: 'center' }}>
+            <NestIcon size={92} />
+          </View>
+        </>
+      ) : (
+        <ChalkboardOwl
+          height={picH}
+          word={BE_KIND}
+          label="The Nooks owl, as a teacher, pointing with chalk at the words Be kind on a green chalkboard"
+          rounded={false}
+          point
+          written
+          letterScale={0.33}
+        />
       );
-    const bob = breathe(float, 2400);
-    const pulse = breathe(glow, 3200);
-
-    intro.start();
-    if (!still) {
-      bob.start();
-      pulse.start();
-    }
-    return () => {
-      intro.stop();
-      bob.stop();
-      pulse.stop();
-    };
-  }, [card, parts, float, glow, visible, still]);
-
-  const rise = (i: number, distance = 14) => ({
-    opacity: parts[i],
-    transform: [{ translateY: parts[i].interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }],
-  });
+  }
 
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onContinue}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(12,10,28,0.45)', alignItems: 'center', justifyContent: 'center', padding: 28 }}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(12,10,28,0.5)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <Animated.View
           accessibilityViewIsModal
           style={{
             width: '100%',
             maxWidth: 360,
             backgroundColor: '#FFFFFF',
-            borderRadius: 30,
-            paddingTop: 24,
-            paddingHorizontal: 24,
-            paddingBottom: 22,
-            alignItems: 'center',
+            borderRadius: 28,
+            overflow: 'hidden',
             shadowColor: '#000',
-            shadowOpacity: 0.18,
+            shadowOpacity: 0.2,
             shadowRadius: 30,
             shadowOffset: { width: 0, height: 14 },
             elevation: 12,
             opacity: card,
             transform: [
-              { translateY: card.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) },
-              { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) },
+              { translateY: card.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) },
+              { scale: card.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
             ],
           }}
         >
-          {/* A little library: bookshelves behind the owl, with the welcome on top. */}
-          <Animated.View
-            style={{
-              alignSelf: 'stretch',
-              marginTop: -24,
-              marginHorizontal: -24,
-              marginBottom: 18,
-              aspectRatio: BANNER_W / BANNER_H,
-              borderTopLeftRadius: 30,
-              borderTopRightRadius: 30,
-              overflow: 'hidden',
-            }}
-          >
-            <LibraryBanner />
-            {/* Warm lamplight that slowly glows around the nest */}
-            <Animated.View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: -40,
-                alignItems: 'center',
-                opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.8] }),
-                transform: [{ scale: glow.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1.06] }) }],
-              }}
+          <Animated.View style={{ opacity: content }}>
+            {/* The picture: same size on both pages */}
+            <View
+              onLayout={(e) => setPicW(e.nativeEvent.layout.width)}
+              style={{ aspectRatio: BANNER_W / BANNER_H, backgroundColor: '#EFE4D3', overflow: 'hidden' }}
             >
-              <Svg width={190} height={190}>
-                <Defs>
-                  <RadialGradient id="lamp" cx="50%" cy="50%" r="50%">
-                    <Stop offset="0" stopColor="#FFC98A" stopOpacity="0.85" />
-                    <Stop offset="0.5" stopColor="#FFB067" stopOpacity="0.3" />
-                    <Stop offset="1" stopColor="#FFB067" stopOpacity="0" />
-                  </RadialGradient>
-                </Defs>
-                <Circle cx={95} cy={95} r={95} fill="url(#lamp)" />
-              </Svg>
-            </Animated.View>
+              {picture}
+            </View>
 
-            <Animated.Text
-              style={[
-                {
-                  position: 'absolute',
-                  top: 15,
-                  alignSelf: 'center',
-                  fontFamily: fonts.bodySemi,
-                  fontSize: 13,
-                  letterSpacing: 2.4,
-                  color: '#FFFFFF',
-                },
-                rise(0, 8),
-              ]}
-            >
-              WELCOME TO NOOKS
-            </Animated.Text>
+            <View style={{ paddingHorizontal: 24, paddingTop: 22 }}>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 1.6, color: '#A16207' }}>{p.eyebrow}</Text>
+              <Text
+                accessibilityRole="header"
+                style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 31, letterSpacing: -0.4, color: INK, marginTop: 6 }}
+              >
+                {p.title}
+              </Text>
 
-            <Animated.View
-              style={{
-                position: 'absolute',
-                bottom: -6,
-                alignSelf: 'center',
-                opacity: parts[1],
-                transform: [
-                  { scale: parts[1].interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) },
-                  { translateY: float.interpolate({ inputRange: [0, 1], outputRange: [2, -4] }) },
-                ],
-              }}
-            >
-              <NestIcon size={96} />
-            </Animated.View>
+              <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: LINE }}>
+                {p.points.map((pt) => (
+                  <View
+                    key={pt.text}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: LINE }}
+                  >
+                    <View
+                      style={{
+                        width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center',
+                        backgroundColor: pt.tint + '1A',
+                      }}
+                    >
+                      <Icon name={pt.icon} size={16} color={pt.tint} strokeWidth={2.2} />
+                    </View>
+                    <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 20, color: INK }}>{pt.text}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           </Animated.View>
 
-          <Animated.Text
-            accessibilityRole="header"
-            style={[
-              { fontFamily: fonts.display, fontSize: 25, lineHeight: 30, letterSpacing: -0.4, color: INK, textAlign: 'center' },
-              rise(2),
-            ]}
-          >
-            {'Your privacy is\nsafe with us'}
-          </Animated.Text>
+          <View style={{ paddingHorizontal: 24, paddingTop: 18, paddingBottom: 20, gap: 14 }}>
+            {/* Which page you're on */}
+            <View style={{ flexDirection: 'row', gap: 6, alignSelf: 'center' }} accessibilityElementsHidden>
+              {PAGES.map((_, i) => (
+                <View key={i} style={{ width: page === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: page === i ? YELLOW : '#E5E2EE' }} />
+              ))}
+            </View>
 
-          <Animated.View style={[{ alignItems: 'center' }, rise(3)]}>
-            <Text style={{ fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: SOFT, textAlign: 'center', marginTop: 8 }}>
-              We never show your email, never record your calls, and never sell your data.
-            </Text>
-          </Animated.View>
-
-          <Animated.View style={[{ alignSelf: 'stretch', alignItems: 'center' }, rise(4)]}>
-            <View style={{ height: 1, alignSelf: 'stretch', backgroundColor: '#EFEDF5', marginVertical: 18 }} />
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 16, color: INK, textAlign: 'center' }}>Be kind</Text>
-            <Text style={{ fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: SOFT, textAlign: 'center', marginTop: 6 }}>
-              Treat everyone here with respect. Every voice in Nooks deserves to feel welcome.
-            </Text>
-          </Animated.View>
-
-          <Animated.View style={[{ alignSelf: 'stretch' }, rise(5)]}>
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel="I understand, continue"
+              accessibilityLabel={page === 0 ? 'Next' : 'I understand, continue'}
               onPress={() => {
+                if (page === 0) {
+                  haptic.select();
+                  goTo(1);
+                  return;
+                }
                 haptic.success();
                 onContinue();
               }}
-              style={{
-                minHeight: 52,
-                marginTop: 22,
-                borderRadius: 999,
-                backgroundColor: ACCENT,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={{ minHeight: 52, borderRadius: 999, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 17, color: '#FFFFFF' }}>I understand</Text>
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 17, color: ON_YELLOW }}>{p.button}</Text>
             </PressableScale>
-          </Animated.View>
+
+            {/* Step back to page 1 (keeps the layout the same height on both pages) */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              disabled={page === 0}
+              onPress={() => goTo(0)}
+              hitSlop={8}
+              style={{ alignSelf: 'center', opacity: page === 0 ? 0 : 1 }}
+            >
+              <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: SOFT }}>Back</Text>
+            </Pressable>
+          </View>
         </Animated.View>
       </View>
     </Modal>

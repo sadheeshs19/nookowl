@@ -2,6 +2,8 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'mic'
+  | 'talk'
+  | 'books'
   | 'people'
   | 'phoneIn'
   | 'chat'
@@ -70,6 +72,20 @@ export function Icon({
   };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+      {/* Three books on a little shelf: two standing, the third leaning outward. */}
+      {name === 'books' && (
+        <>
+          <Rect {...common} x={2.5} y={6} width={4.5} height={14} rx={1.2} />
+          <Path {...common} d="M4.75 9.5v2.5" />
+          <Rect {...common} x={9} y={3.5} width={4.5} height={16.5} rx={1.2} />
+          <Path {...common} d="M11.25 7v2.5" />
+          <G transform="rotate(14 15.1 20)">
+            <Rect {...common} x={15.1} y={7} width={4.5} height={13} rx={1.2} />
+            <Path {...common} d="M17.35 10.5v2.5" />
+          </G>
+          <Path {...common} d="M2 21h20" />
+        </>
+      )}
       {name === 'mic' && <Path {...common} d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM19 11a7 7 0 0 1-14 0M12 18v3" />}
       {name === 'micOff' && (
         <>
@@ -92,6 +108,13 @@ export function Icon({
       )}
       {name === 'chat' && <Path {...common} d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />}
       {name === 'comment' && <Path {...common} d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />}
+      {/* Talk: a friendly round speech bubble with a little voice wave inside (softer than a phone). */}
+      {name === 'talk' && (
+        <>
+          <Path {...common} d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+          <Path {...common} d="M9 10.5v3M12 9v6M15 10.5v3" />
+        </>
+      )}
       {name === 'message' && <Path {...common} d="M4 6h16v10H8l-4 4z" />}
       {name === 'user' && (
         <>

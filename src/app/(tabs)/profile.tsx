@@ -1,20 +1,21 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Animated, ActivityIndicator, Alert, Image, Pressable, Text, View } from 'react-native';
+import { Animated, ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle';
 import { useTabBarSpace } from '../../components/GlassTabBar';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NooksPlusBadge } from '../../components/NooksPlus';
-import { NightCover } from '../../components/NightCover';
+import { CoverSheet } from '../../components/CoverSheet';
+import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Card, Empty, T, Toggle } from '../../components/ui';
 import { deleteTopic, getFeed, isAdmin, listProfileVisitors, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
-import { deleteProfileImage, pickAndUploadProfileImage, profileImageUrl, type ProfileImageKind } from '../../lib/images';
+import { deleteProfileImage, pickAndUploadProfileImage, presetCoverPath, type CoverPreset, type ProfileImageKind } from '../../lib/images';
 import type { FeedTopic } from '../../lib/types';
 import { fonts } from '../../theme/colors';
 import { countryLabel } from '../../lib/countries';
@@ -89,6 +90,9 @@ export default function ProfileScreen() {
     }
   };
 
+  // The bottom sheet for choosing a cover (upload, night sky or bookshelf).
+  const [coverSheet, setCoverSheet] = useState(false);
+
   const changeImage = async (kind: ProfileImageKind) => {
     if (!profile) return;
     const old = kind === 'avatar' ? profile.avatar_path : profile.cover_path;
@@ -115,6 +119,19 @@ export default function ProfileScreen() {
       deleteProfileImage(old);
     } catch (e) {
       Alert.alert('Could not remove the photo', e instanceof Error ? e.message : '');
+    }
+  };
+
+  // Pick one of the built-in covers (the bookshelf is the default, saved as no cover at all).
+  const chooseCoverPreset = async (preset: CoverPreset) => {
+    if (!profile) return;
+    const old = profile.cover_path;
+    try {
+      await setProfileImage('cover', preset === 'shelf' ? null : presetCoverPath(profile.id, preset));
+      await refreshProfile();
+      deleteProfileImage(old);
+    } catch (e) {
+      Alert.alert('Could not change the cover', e instanceof Error ? e.message : '');
     }
   };
 
@@ -193,31 +210,21 @@ export default function ProfileScreen() {
         <View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={profile.cover_path ? 'Change cover image' : 'Add a cover image'}
-            onPress={() => imageMenu('cover')}
+            accessibilityLabel="Change cover image"
+            onPress={() => setCoverSheet(true)}
             style={{ height: 150, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.fill }}
           >
-            {profile.cover_path ? (
-              <Image source={{ uri: profileImageUrl(profile.cover_path)! }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-            ) : (
-              <>
-                <NightCover seed={profile.id} />
-                <View style={{ position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.16)' }}>
-                  <Icon name="camera" size={14} color="#FFFFFF" />
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: '#FFFFFF' }}>Change cover</Text>
-                </View>
-              </>
-            )}
+            <ProfileCover path={profile.cover_path} seed={profile.id} />
             {uploading === 'cover' ? (
               <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.overlay }}>
                 <ActivityIndicator color="#FFFFFF" />
               </View>
-            ) : profile.cover_path ? (
+            ) : (
               <View style={{ position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.overlay }}>
                 <Icon name="camera" size={14} color="#FFFFFF" />
-                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: '#FFFFFF' }}>Edit cover</Text>
+                <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: '#FFFFFF' }}>Change cover</Text>
               </View>
-            ) : null}
+            )}
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -291,7 +298,7 @@ export default function ProfileScreen() {
               <T variant="label">Open to calls</T>
               <T variant="small" muted>{open ? 'People can find you and send call requests' : 'You’re hidden from People'}</T>
             </View>
-            <Toggle accessibilityLabel="Open to calls" value={open} onValueChange={toggleOpen} />
+            <Toggle accessibilityLabel="Open to calls" value={open} onValueChange={toggleOpen} onColor={colors.online} />
           </View>
           <View style={{ height: 0.5, marginLeft: 38, backgroundColor: colors.border }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 60 }}>
@@ -425,6 +432,14 @@ export default function ProfileScreen() {
         ) : null}
       </Animated.ScrollView>
       <CompactTitleBar title="Profile" scrollY={scrollY} />
+      <CoverSheet
+        visible={coverSheet}
+        current={profile.cover_path}
+        seed={profile.id}
+        onClose={() => setCoverSheet(false)}
+        onUpload={() => changeImage('cover')}
+        onPreset={chooseCoverPreset}
+      />
     </SafeAreaView>
   );
 }

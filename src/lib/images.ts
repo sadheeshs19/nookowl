@@ -56,11 +56,53 @@ export async function pickAndUploadProfileImage(userId: string, kind: ProfileIma
   return path;
 }
 
+/**
+ * Picks a photo for a chat (no cropping) and shrinks it to at most 1280 px wide.
+ * Returns the local file and its size, or null if they cancelled.
+ */
+export async function pickChatPhoto(): Promise<{ uri: string; width: number; height: number } | null> {
+  let ImagePicker: typeof import('expo-image-picker');
+  let Manip: typeof import('expo-image-manipulator');
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    ImagePicker = require('expo-image-picker');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    Manip = require('expo-image-manipulator');
+  } catch {
+    throw new Error('Update Nooks Owl to the latest version to send photos.');
+  }
+  const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+  if (picked.canceled || !picked.assets[0]) return null;
+  const asset = picked.assets[0];
+  const ctx = Manip.ImageManipulator.manipulate(asset.uri);
+  if ((asset.width ?? 0) > 1280) ctx.resize({ width: 1280 });
+  const rendered = await ctx.renderAsync();
+  const saved = await rendered.saveAsync({ compress: 0.8, format: Manip.SaveFormat.JPEG });
+  return { uri: saved.uri, width: saved.width, height: saved.height };
+}
+
 /** Removes an old image file. Best effort: a leftover file is harmless. */
 export async function deleteProfileImage(path: string | null | undefined) {
-  if (!path) return;
+  if (!path || coverPreset(path)) return;
   await supabase.storage.from(BUCKET).remove([path]).then(
     () => {},
     () => {},
   );
+}
+
+/** The built-in covers people can pick instead of uploading a photo. */
+export type CoverPreset = 'shelf' | 'night';
+
+/**
+ * Built-in covers are saved as a path in the person's own folder (the database only accepts
+ * paths there), e.g. "<id>/preset-night". No file exists at that path; the app draws the picture.
+ */
+export function presetCoverPath(userId: string, preset: CoverPreset) {
+  return `${userId}/preset-${preset}`;
+}
+
+/** Which built-in cover a saved path means, or null for an uploaded photo (or no cover). */
+export function coverPreset(path: string | null | undefined): CoverPreset | null {
+  const m = path?.match(/\/preset-(shelf|night)$/);
+  return m ? (m[1] as CoverPreset) : null;
 }

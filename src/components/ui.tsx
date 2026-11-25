@@ -82,7 +82,18 @@ export function PressableScale({
 }
 
 /** iOS-style switch in the app's accent colour, with a selection haptic. */
-export function Toggle({ value, onValueChange, accessibilityLabel }: { value: boolean; onValueChange: (v: boolean) => void; accessibilityLabel?: string }) {
+export function Toggle({
+  value,
+  onValueChange,
+  accessibilityLabel,
+  onColor,
+}: {
+  value: boolean;
+  onValueChange: (v: boolean) => void;
+  accessibilityLabel?: string;
+  /** Track colour when on, if not the usual yellow (e.g. green for Open to calls). */
+  onColor?: string;
+}) {
   const { colors } = useTheme();
   // A fixed box keeps every switch centred in its row and lined up with the others
   // (Android's switch has uneven built-in spacing).
@@ -95,7 +106,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel }: { value: bo
           haptic.select();
           onValueChange(v);
         }}
-        trackColor={{ true: colors.toggleOn, false: colors.toggleOff }}
+        trackColor={{ true: onColor ?? colors.toggleOn, false: colors.toggleOff }}
         thumbColor="#FFFFFF"
         ios_backgroundColor={colors.toggleOff}
         style={{ margin: 0 }}

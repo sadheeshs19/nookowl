@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { PrivacyPromise } from '../components/PrivacyPromise';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Group, Row, TILE } from '../components/Grouped';
@@ -17,6 +18,7 @@ export default function SettingsScreen() {
   const { colors, preference, setPreference } = useTheme();
   const { profile, refreshProfile, signOut } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const [previewWelcome, setPreviewWelcome] = useState(false);
   const [sounds, setSounds] = useSoundsSetting();
 
   // Leave the signed-in screens behind and land on Welcome. Without this, Settings
@@ -26,13 +28,28 @@ export default function SettingsScreen() {
     router.replace('/welcome');
   };
 
-  const changeGender = async (g: Gender) => {
-    try {
-      await setGender(g);
-      await refreshProfile();
-    } catch (e) {
-      Alert.alert('Could not update', e instanceof Error ? e.message : '');
-    }
+  // Gender can be changed only once (the server enforces it too), so ask first.
+  const changeGender = (g: Gender) => {
+    if (!profile || profile.gender === g || (profile.gender_changes ?? 0) >= 1) return;
+    const label = GENDERS.find((x) => x.key === g)?.label ?? g;
+    Alert.alert(
+      `Change to ${label}?`,
+      'You can only change your gender once. After this it can’t be changed again in the app.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Change',
+          onPress: async () => {
+            try {
+              await setGender(g);
+              await refreshProfile();
+            } catch (e) {
+              Alert.alert('Could not update', e instanceof Error ? e.message : '');
+            }
+          },
+        },
+      ],
+    );
   };
 
   const changeWhoCanCall = async (w: WhoCanCall) => {
@@ -158,11 +175,24 @@ export default function SettingsScreen() {
             tint={TILE.pink}
             title="Gender"
             below={
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {GENDERS.map((g) => (
-                  <Chip key={g.key} label={g.label} selected={profile.gender === g.key} onPress={() => changeGender(g.key)} />
-                ))}
-              </View>
+              (profile.gender_changes ?? 0) >= 1 ? (
+                // Already changed once: show it, but it can't be changed again here.
+                <View style={{ gap: 6 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    <Chip label={GENDERS.find((g) => g.key === profile.gender)?.label ?? 'Prefer not to say'} selected onPress={() => {}} />
+                  </View>
+                  <T variant="small" muted>You’ve already changed this once. To change it again, contact support.</T>
+                </View>
+              ) : (
+                <View style={{ gap: 6 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {GENDERS.map((g) => (
+                      <Chip key={g.key} label={g.label} selected={profile.gender === g.key} onPress={() => changeGender(g.key)} />
+                    ))}
+                  </View>
+                  <T variant="small" muted>You can change this once.</T>
+                </View>
+              )
             }
           />
           <Row icon="card" tint={TILE.teal} title="Edit bio, city and languages" onPress={() => router.push('/edit-profile')} />
@@ -230,7 +260,18 @@ export default function SettingsScreen() {
             onPress={deleting ? undefined : confirmDeleteAccount}
           />
         </Group>
+        {/* Dev only (Expo Go / dev builds, never in the store app): see the one-time welcome screen again. */}
+        {__DEV__ ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setPreviewWelcome(true)}
+            style={{ alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.fill }}
+          >
+            <T variant="small" muted>Dev: preview welcome screen</T>
+          </Pressable>
+        ) : null}
       </ScrollView>
+      {__DEV__ ? <PrivacyPromise visible={previewWelcome} onContinue={() => setPreviewWelcome(false)} /> : null}
     </SafeAreaView>
   );
 }

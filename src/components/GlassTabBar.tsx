@@ -39,7 +39,9 @@ export function useIslandStyle() {
       height: DOCKED_HEIGHT + insets.bottom,
       paddingTop: 8,
       paddingBottom: Math.max(insets.bottom, 8),
-      borderTopWidth: 0,
+      // A hairline on the white bar (light mode) so it doesn't melt into the page.
+      borderTopWidth: isDark ? 0 : StyleSheet.hairlineWidth,
+      borderTopColor: colors.border2,
       backgroundColor: colors.bar,
       elevation: 0,
       shadowOpacity: 0,
@@ -96,12 +98,11 @@ export function GlassTopBackground({ blurTarget }: { blurTarget?: RefObject<Comp
         blurMethod="dimezisBlurViewSdk31Plus"
         blurTarget={blurTarget}
       />
-      {/* Tinted with the page colour (not white), so the bar blends into the screen instead of standing out
-          as a white strip; still frosted where posts scroll under it. */}
+      {/* A little extra white so it reads as glass even where Android can't blur. */}
       <View
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: isDark ? 'rgba(22,20,18,0.72)' : 'rgba(246,242,236,0.78)' },
+          { backgroundColor: isDark ? 'rgba(32,29,26,0.55)' : 'rgba(255,253,249,0.6)' },
         ]}
       />
       <View

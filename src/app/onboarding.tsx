@@ -9,7 +9,7 @@ import { Button, Chip, Field, T, Toggle } from '../components/ui';
 import { isUsernameTaken, redeemInvite, saveProfile } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { GENDERS, type Gender } from '../lib/gender';
-import { INTERESTS } from '../lib/interests';
+import { HashtagPicker } from '../components/HashtagPicker';
 import { fonts } from '../theme/colors';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -25,7 +25,7 @@ export default function Onboarding() {
   const [bio, setBio] = useState('');
   const [languages, setLanguages] = useState<string[]>([]);
   const [gender, setGender] = useState<Gender | null>(null);
-  const [interests, setInterests] = useState<string[]>([]);
+  const [hashtags, setHashtags] = useState<string[]>([]);
   const [openToCalls, setOpenToCalls] = useState(false);
   const [cardChats, setCardChats] = useState(true);
   const [showAge, setShowAge] = useState(true);
@@ -35,9 +35,6 @@ export default function Onboarding() {
   const [inviteCode, setInviteCode] = useState('');
   // New people see our privacy promise first, then set up their profile.
   const [promised, setPromised] = useState(false);
-
-  const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
-    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const thisYear = new Date().getFullYear();
 
@@ -85,7 +82,8 @@ export default function Onboarding() {
         bio: bio.trim() || null,
         languages,
         gender,
-        interests,
+        interests: [],
+        hashtags,
         open_to_calls: openToCalls,
         allow_card_chats: cardChats,
         show_age: showAge,
@@ -146,21 +144,14 @@ export default function Onboarding() {
 
           <LanguagePicker label="Languages you can talk in" value={languages} onChange={setLanguages} />
 
-          <View style={{ gap: 10 }}>
-            <T variant="label">What do you like talking about?</T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {INTERESTS.map((l) => (
-                <Chip key={l} label={l} selected={interests.includes(l)} onPress={() => toggle(interests, setInterests, l)} />
-              ))}
-            </View>
-          </View>
+          <HashtagPicker value={hashtags} onChange={setHashtags} />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.card }}>
             <View style={{ flex: 1, gap: 2 }}>
               <T variant="label">Open to calls</T>
               <T variant="small" muted>Show me in People so others can send me call requests. You can change this anytime.</T>
             </View>
-            <Toggle accessibilityLabel="Open to calls" value={openToCalls} onValueChange={setOpenToCalls} />
+            <Toggle accessibilityLabel="Open to calls" value={openToCalls} onValueChange={setOpenToCalls} onColor={colors.online} />
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.card }}>

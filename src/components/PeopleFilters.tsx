@@ -157,7 +157,7 @@ export function FilterSheet({
             <T variant="title" style={{ flex: 1, fontSize: 22 }}>Filters</T>
             {isSet ? (
               <Pressable accessibilityRole="button" hitSlop={8} onPress={() => onChange(NO_FILTER)}>
-                <T variant="small" style={{ color: colors.accent }}>Reset</T>
+                <T variant="small" style={{ color: colors.accentText }}>Reset</T>
               </Pressable>
             ) : null}
           </View>
@@ -214,7 +214,7 @@ export function FilterSheet({
                           {l ?? 'Any language'}
                         </Text>
                         {l && myLanguages.includes(l) ? <T variant="small" muted>You speak it  </T> : null}
-                        {selected ? <Icon name="check" size={18} color={colors.accent} /> : null}
+                        {selected ? <Icon name="check" size={18} color={colors.accentText} /> : null}
                       </Pressable>
                     );
                   })}

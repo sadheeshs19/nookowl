@@ -7,7 +7,7 @@ import { TopicCard } from '../../components/TopicCard';
 import { Button, Field, PressableScale, T, Toggle } from '../../components/ui';
 import { postTopic } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { CARD_STYLES, MOODS, type CardStyle } from '../../lib/cardStyles';
+import { CARD_STYLES, type CardStyle } from '../../lib/cardStyles';
 import { haptic } from '../../lib/haptics';
 import { parseTags } from '../../lib/format';
 import { fonts } from '../../theme/colors';
@@ -19,7 +19,8 @@ export default function NewTopic() {
   const [body, setBody] = useState('');
   const [tagText, setTagText] = useState(prefill ? `#${prefill}` : '');
   const [style, setStyle] = useState<CardStyle>('sunset');
-  const [mood, setMood] = useState<string | null>(null);
+  // Mood picker removed from the composer; new topics are posted without a mood.
+  const mood: string | null = null;
   // Off by default: the author chooses whether people can send them notes about this topic.
   const [allowNotes, setAllowNotes] = useState(false);
   const { profile } = useAuth();
@@ -100,32 +101,6 @@ export default function NewTopic() {
                 );
               })}
             </ScrollView>
-          </View>
-
-          <View style={{ gap: 10 }}>
-            <T variant="label">Mood (optional)</T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {MOODS.map((m) => {
-                const on = m === mood;
-                return (
-                  <PressableScale
-                    key={m}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Mood ${m}`}
-                    accessibilityState={{ selected: on }}
-                    feedback="select"
-                    scaleTo={0.88}
-                    onPress={() => setMood(on ? null : m)}
-                    style={{
-                      width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
-                      backgroundColor: on ? colors.accent : colors.card,
-                    }}
-                  >
-                    <Text style={{ fontSize: 22 }}>{m}</Text>
-                  </PressableScale>
-                );
-              })}
-            </View>
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.card }}>

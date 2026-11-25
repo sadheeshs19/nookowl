@@ -19,6 +19,10 @@ export type Profile = {
   show_age?: boolean;
   /** "Talk to me about": a short line shown big on their People card. */
   talk_about?: string | null;
+  /** Up to 5 hashtags (without the #), shown under "Interests" on their People card. */
+  hashtags?: string[];
+  /** How many times they've changed their gender since sign-up (only 1 allowed). */
+  gender_changes?: number;
   /** ISO country code shown as a flag; null means "Nooks" (not shown). */
   country?: string | null;
   /** When they last had the app open (null if hidden, e.g. incognito). */
@@ -142,6 +146,10 @@ export type Message = {
   body: string | null;
   audio_path: string | null;
   audio_ms: number | null;
+  /** A photo, stored in chat-images/<conversation id>/… (with its size, to lay it out before it loads). */
+  image_path?: string | null;
+  image_w?: number | null;
+  image_h?: number | null;
   created_at: string;
 };
 

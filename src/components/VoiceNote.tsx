@@ -38,7 +38,7 @@ export function VoiceNote({ path, durationMs, mine }: { path: string; durationMs
   const progress = status.duration ? status.currentTime / status.duration : 0;
   // Bubbles are white on both sides now, so the player uses the same colours for both.
   const fg = mine ? colors.bubbleMineText : colors.bubbleText;
-  const played = colors.accent;
+  const played = colors.accentText;
   const rest = withAlpha(fg, 0.3);
 
   return (
