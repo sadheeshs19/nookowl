@@ -50,9 +50,9 @@ export function TopicSkeletons({ count = 3 }: { count?: number }) {
     <PulseProvider>
       <View style={{ gap: 12 }}>
         {Array.from({ length: count }, (_, i) => (
-          <View key={i} style={{ borderRadius: 22, padding: 16, gap: 12, backgroundColor: colors.card, ...cardEdge(colors) }}>
+          <View key={i} style={{ borderRadius: 22, padding: 14, gap: 10, backgroundColor: colors.card, ...cardEdge(colors) }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Bone w={40} h={40} r={20} />
+              <Bone w={34} h={34} r={17} />
               <View style={{ flex: 1, gap: 6 }}>
                 <Bone w="40%" h={12} />
                 <Bone w="25%" h={10} />
@@ -60,7 +60,7 @@ export function TopicSkeletons({ count = 3 }: { count?: number }) {
             </View>
             <Bone w="92%" h={16} />
             <Bone w="70%" h={16} />
-            <Bone w="100%" h={44} r={22} />
+            <Bone w="100%" h={32} r={16} />
           </View>
         ))}
       </View>

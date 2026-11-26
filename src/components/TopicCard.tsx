@@ -66,7 +66,7 @@ export function TopicCard({
   const styled = !!cardStyle(topic.style);
 
   return (
-    <View style={{ borderRadius: 22, padding: 16, gap: 12, backgroundColor: colors.card, ...cardEdge(colors) }}>
+    <View style={{ borderRadius: 22, padding: 14, gap: 10, backgroundColor: colors.card, ...cardEdge(colors) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable
           accessibilityRole="button"
@@ -76,7 +76,7 @@ export function TopicCard({
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}
         >
           <View>
-            <Avatar name={topic.username} path={topic.avatar_path} plus={topic.is_plus} />
+            <Avatar name={topic.username} path={topic.avatar_path} size={34} plus={topic.is_plus} />
             {topic.open_to_calls ? (
               <View
                 style={{
@@ -108,7 +108,7 @@ export function TopicCard({
       <View
         style={
           styled
-            ? { borderRadius: 18, padding: 18, minHeight: 130, overflow: 'hidden', flexDirection: 'row', alignItems: 'flex-start', gap: 10 }
+            ? { borderRadius: 18, padding: 16, minHeight: 96, overflow: 'hidden', flexDirection: 'row', alignItems: 'flex-start', gap: 10 }
             : { flexDirection: 'row', alignItems: 'flex-start', gap: 10 }
         }
       >
@@ -117,15 +117,15 @@ export function TopicCard({
           style={{
             flex: 1,
             fontFamily: fonts.displaySemi,
-            fontSize: styled ? 23 : 20,
-            lineHeight: styled ? 30 : 26,
+            fontSize: styled ? 21 : 19,
+            lineHeight: styled ? 28 : 25,
             letterSpacing: -0.1,
             color: styled ? '#FFFFFF' : colors.text,
           }}
         >
           {topic.body}
         </Text>
-        {topic.mood ? <Text accessibilityLabel={`Mood ${topic.mood}`} style={{ fontSize: styled ? 34 : 28 }}>{topic.mood}</Text> : null}
+        {topic.mood ? <Text accessibilityLabel={`Mood ${topic.mood}`} style={{ fontSize: styled ? 30 : 26 }}>{topic.mood}</Text> : null}
       </View>
 
       {topic.tags.length ? (
@@ -166,10 +166,10 @@ export function TopicCard({
   );
 }
 
-const pill = { minHeight: 40, paddingHorizontal: 8, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 };
+const pill = { minHeight: 36, paddingHorizontal: 8, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 };
 
 const actionPill = {
-  height: 36, paddingHorizontal: 14, borderRadius: 999,
+  height: 32, paddingHorizontal: 13, borderRadius: 999,
   flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6,
 };
 

@@ -10,7 +10,7 @@ import { useReduceMotion } from '../lib/useReduceMotion';
 import { haptic } from '../lib/haptics';
 import { buyPlan, getPlusPlans, manageSubscription, PURCHASES_AVAILABLE, restorePlus, type PlusPlan } from '../lib/purchases';
 import { fonts } from '../theme/colors';
-import { useTheme } from '../theme/ThemeProvider';
+import { DarkTheme, useTheme } from '../theme/ThemeProvider';
 
 const FEATURES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'phone', title: 'Unlimited calls', body: 'Call as much as you like. No minutes to count, no ads to watch.' },
@@ -53,7 +53,7 @@ function FeatureRow({ feature, index }: { feature: (typeof FEATURES)[number]; in
 
 /** What Nooks Plus, the premium tier, includes. */
 export default function OwlPlus() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { hasPlus, plusUntil, refreshInvite } = useCredits();
   const [plans, setPlans] = useState<PlusPlan[] | null>(null);
   const [chosen, setChosen] = useState<PlusPlan | null>(null);
@@ -112,11 +112,20 @@ export default function OwlPlus() {
         </Pressable>
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 20 }}>
-        <View style={{ alignItems: 'center', gap: 12 }}>
-          <NooksPlusWordmark size={52} animated />
-          <T muted style={{ textAlign: 'center' }}>
-            {hasPlus ? 'Nooks Plus is on. Thanks for supporting Nooks Owl!' : 'More ways to find the right people to talk to.'}
-          </T>
+        {/* In light mode the wordmark sits on a black panel, so the hologram glows like it does in dark mode. */}
+        <View
+          style={
+            isDark
+              ? { alignItems: 'center', gap: 12 }
+              : { alignItems: 'center', gap: 12, backgroundColor: '#000000', borderRadius: 24, paddingVertical: 28, paddingHorizontal: 20 }
+          }
+        >
+          <DarkTheme>
+            <NooksPlusWordmark size={52} animated />
+            <T muted style={{ textAlign: 'center' }}>
+              {hasPlus ? 'Nooks Plus is on. Thanks for supporting Nooks Owl!' : 'More ways to find the right people to talk to.'}
+            </T>
+          </DarkTheme>
         </View>
 
         <View style={{ gap: 10 }}>

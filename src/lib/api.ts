@@ -39,6 +39,13 @@ export async function getProfile(id: string): Promise<Profile | null> {
   return getProfileView(id);
 }
 
+/** Calls they've had (answered, either side) and likes on their topics, shown to visitors. */
+export async function getProfileStats(id: string): Promise<{ calls: number; likes: number } | null> {
+  const rows = check(await supabase.rpc('get_profile_stats', { target: id })) as { calls: number | string; likes: number | string }[];
+  const r = rows[0];
+  return r ? { calls: Number(r.calls), likes: Number(r.likes) } : null;
+}
+
 /** Someone's profile page. `limited` means it's private and you only see the basics. */
 export async function getProfileView(id: string): Promise<ProfileView | null> {
   const rows = check(await supabase.rpc('get_profile_view', { target: id })) as ProfileView[];

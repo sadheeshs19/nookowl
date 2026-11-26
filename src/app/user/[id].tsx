@@ -8,7 +8,7 @@ import { PresenceLine } from '../../components/PresenceLine';
 import { countryLabel } from '../../lib/countries';
 import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Card, Empty, T } from '../../components/ui';
-import { block, getFeed, getOrStartConversation, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
+import { block, getFeed, getOrStartConversation, getProfileStats, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
@@ -23,6 +23,7 @@ export default function UserProfile() {
   const { credits, openSheet, hasPlus } = useCredits();
   const [person, setPerson] = useState<ProfileView | null>(null);
   const [topics, setTopics] = useState<FeedTopic[]>([]);
+  const [stats, setStats] = useState<{ calls: number; likes: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [requested, setRequested] = useState(false);
   // Opening animation: the photo pops in and the rest rises into place.
@@ -40,6 +41,8 @@ export default function UserProfile() {
       setPerson(p);
       // Shows up in their "Profile visitors" list. Best-effort; never blocks the screen.
       if (p) recordProfileVisit(id).catch(() => {});
+      // Calls and likes totals. Best-effort too: if it fails, the numbers just don't show.
+      if (p) getProfileStats(id).then(setStats).catch(() => setStats(null));
       setTopics(p ? await getFeed(undefined, id) : []);
     } catch {
       setPerson(null);
@@ -157,11 +160,11 @@ export default function UserProfile() {
           </Animated.View>
           <Animated.View
             style={{
-              marginTop: -46, marginLeft: 16, alignSelf: 'flex-start', padding: 4, borderRadius: 50, backgroundColor: colors.bg,
+              marginTop: -56, marginLeft: 16, alignSelf: 'flex-start', padding: 4, borderRadius: 60, backgroundColor: colors.bg,
               transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }],
             }}
           >
-            <Avatar name={person.username} path={person.avatar_path} size={88} plus={person.is_plus} />
+            <Avatar name={person.username} path={person.avatar_path} size={108} plus={person.is_plus} />
           </Animated.View>
         </View>
         <Animated.View style={{ gap: 16, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>
@@ -174,6 +177,21 @@ export default function UserProfile() {
           {details ? <T variant="small" muted>{details}</T> : null}
           <PresenceLine person={person} />
         </View>
+
+        {/* Their numbers: calls always, likes only when their topics are visible to you. */}
+        {stats ? (
+          <View style={{ flexDirection: 'row', borderRadius: 20, backgroundColor: colors.card, paddingVertical: 12 }}>
+            {([['Calls', stats.calls], ...(person.limited ? [] : [['Likes', stats.likes]])] as [string, number][]).map(([label, n], i) => (
+              <View
+                key={label}
+                style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 0.5 : 0, borderLeftColor: colors.border }}
+              >
+                <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.text }}>{n}</Text>
+                <T variant="small" muted>{label}</T>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         {person.limited ? (
           <View style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.card }}>
