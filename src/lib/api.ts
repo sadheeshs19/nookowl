@@ -39,11 +39,22 @@ export async function getProfile(id: string): Promise<Profile | null> {
   return getProfileView(id);
 }
 
-/** Calls they've had (answered, either side) and likes on their topics, shown to visitors. */
-export async function getProfileStats(id: string): Promise<{ calls: number; likes: number } | null> {
-  const rows = check(await supabase.rpc('get_profile_stats', { target: id })) as { calls: number | string; likes: number | string }[];
+export type ProfileStats = { calls: number; likes: number; rating: number | null; ratings: number };
+
+/** Ratings below this many show as "New", so no one rating can be worked out from the average. */
+export const MIN_RATINGS = 3;
+
+/** Calls they've had (answered, either side), likes on their topics, and their average call rating. */
+export async function getProfileStats(id: string): Promise<ProfileStats | null> {
+  const rows = check(await supabase.rpc('get_profile_stats', { target: id })) as Record<string, number | string | null>[];
   const r = rows[0];
-  return r ? { calls: Number(r.calls), likes: Number(r.likes) } : null;
+  if (!r) return null;
+  return { calls: Number(r.calls), likes: Number(r.likes), rating: r.rating == null ? null : Number(r.rating), ratings: Number(r.ratings ?? 0) };
+}
+
+/** "4.8 ★", or "New" until there are enough ratings to show. */
+export function ratingText(s: ProfileStats) {
+  return s.rating != null && s.ratings >= MIN_RATINGS ? `${s.rating.toFixed(1)} ★` : 'New';
 }
 
 /** Someone's profile page. `limited` means it's private and you only see the basics. */

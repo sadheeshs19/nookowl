@@ -175,8 +175,10 @@ export default function CallScreen() {
           ) : null}
         </View>
 
+        {/* Ask for a rating after every call that connected. Their average shows on their profile. */}
+        {agora.connectedAt ? (
         <View style={{ gap: 10, alignItems: 'center' }}>
-          <T variant="label" style={{ color: NIGHT.text }}>How was the call?</T>
+          <T variant="label" style={{ color: NIGHT.text }}>{displayName ? `How was your call with ${displayName}?` : 'How was the call?'}</T>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {[1, 2, 3, 4, 5].map((n) => (
               <Pressable
@@ -195,9 +197,10 @@ export default function CallScreen() {
             ))}
           </View>
           <T variant="small" style={{ color: NIGHT.muted, textAlign: 'center' }}>
-            {rating === 5 ? 'Thanks! 5-star calls earn them free minutes.' : 'Rating 5 stars earns them free call minutes.'}
+            {rating ? 'Thanks! Only the average of everyone\u2019s ratings shows on their profile.' : 'Your rating is private. Only an average shows on their profile.'}
           </T>
         </View>
+        ) : null}
 
         <View style={{ gap: 10 }}>
           <T variant="label" style={{ textAlign: 'center', color: NIGHT.text }}>Stay in touch with {displayName}?</T>

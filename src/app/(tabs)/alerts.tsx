@@ -64,7 +64,7 @@ function describe(r: Row) {
       return { title: `Missed call from ${who}`, detail: 'Send a call request or a message to reach them.' };
     case 'five_stars':
       // Who rated stays private.
-      return { title: 'Someone gave your call 5 stars', detail: 'You earned 5 free call minutes. Keep it up!' };
+      return { title: 'Someone gave your call 5 stars', detail: 'Your first 5-star call! Here are 10 free call minutes as a thank-you.' };
   }
 }
 

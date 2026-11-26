@@ -10,8 +10,8 @@ import { GenderAge } from '../../components/GenderAge';
 import { NooksPlusBadge } from '../../components/NooksPlus';
 import { CoverSheet } from '../../components/CoverSheet';
 import { ProfileCover } from '../../components/ProfileCover';
-import { Avatar, Button, Card, Empty, T, Toggle } from '../../components/ui';
-import { deleteTopic, getFeed, isAdmin, listProfileVisitors, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
+import { Avatar, Button, Card, Empty, PlusMark, T, Toggle } from '../../components/ui';
+import { deleteTopic, getFeed, getProfileStats, isAdmin, listProfileVisitors, ratingText, type ProfileStats, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
@@ -28,6 +28,7 @@ export default function ProfileScreen() {
   const { profile, refreshProfile } = useAuth();
   const { credits, openSheet, invite, hasPass, hasPlus } = useCredits();
   const [topics, setTopics] = useState<FeedTopic[]>([]);
+  const [stats, setStats] = useState<ProfileStats | null>(null);
   const [open, setOpen] = useState(profile?.open_to_calls ?? false);
   const [uploading, setUploading] = useState<ProfileImageKind | null>(null);
   const [admin, setAdmin] = useState(false);
@@ -46,6 +47,8 @@ export default function ProfileScreen() {
     if (!profile) return;
     setOpen(profile.open_to_calls);
     isAdmin().then(setAdmin, () => {});
+    // My call rating (until the stats function is set up, it just shows "New").
+    getProfileStats(profile.id).then(setStats, () => {});
     try {
       setTopics(await getFeed(undefined, profile.id));
     } catch {
@@ -162,7 +165,6 @@ export default function ProfileScreen() {
   if (!profile) return null;
 
   const likes = topics.reduce((a, t) => a + Number(t.like_count), 0);
-  const comments = topics.reduce((a, t) => a + Number(t.comment_count), 0);
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -233,7 +235,7 @@ export default function ProfileScreen() {
             style={{ marginTop: -56, marginLeft: 16, alignSelf: 'flex-start' }}
           >
             <View style={{ padding: 4, borderRadius: 60, backgroundColor: colors.bg }}>
-              <Avatar name={profile.username} path={profile.avatar_path} size={108} plus={hasPlus} />
+              <Avatar name={profile.username} path={profile.avatar_path} size={108} />
               {uploading === 'avatar' ? (
                 <View style={{ position: 'absolute', top: 4, left: 4, width: 108, height: 108, borderRadius: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.overlay }}>
                   <ActivityIndicator color="#FFFFFF" />
@@ -250,7 +252,7 @@ export default function ProfileScreen() {
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <T variant="heading">{profile.username}</T>
-              {hasPlus ? <NooksPlusBadge size={18} label="Nooks Plus member" /> : null}
+              {hasPlus ? <PlusMark size={18} style={{ transform: [{ translateY: -8 }] }} /> : null}
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
             </View>
             <T variant="small" muted>
@@ -278,7 +280,7 @@ export default function ProfileScreen() {
           {[
             ['Topics', topics.length],
             ['Likes', likes],
-            ['Comments', comments],
+            ['Rating', stats ? ratingText(stats) : 'New'],
           ].map(([label, n], i) => (
             <View
               key={label}

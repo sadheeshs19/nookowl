@@ -13,10 +13,10 @@ import { activeLabel } from '../../lib/format';
 import { useReduceMotion } from '../../lib/useReduceMotion';
 import { countryLabel } from '../../lib/countries';
 import { ProfileCover } from '../../components/ProfileCover';
-import { Avatar, Button, Empty, Segmented, T, PressableScale, Toggle } from '../../components/ui';
+import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
-import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest, setOpenToCalls } from '../../lib/api';
+import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
@@ -43,24 +43,7 @@ export default function People() {
     if (params.section === 'requests' || params.section === 'discover') setSection(params.section);
   }
   const requests = useCallRequests();
-  const { profile: me, refreshProfile } = useAuth();
-  // Open to calls, switched right from the People tab (updates at once, undone if saving fails).
-  const [openNow, setOpenNow] = useState(me?.open_to_calls ?? false);
-  useEffect(() => {
-    // Keep in step when it's changed in Profile.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOpenNow(me?.open_to_calls ?? false);
-  }, [me?.open_to_calls]);
-  const toggleOpen = async (v: boolean) => {
-    setOpenNow(v);
-    try {
-      await setOpenToCalls(v);
-      await refreshProfile();
-    } catch (e) {
-      setOpenNow(!v);
-      Alert.alert('Could not update', e instanceof Error ? e.message : '');
-    }
-  };
+  const { profile: me } = useAuth();
   const { credits, openSheet, hasPlus } = useCredits();
   const [people, setPeople] = useState<Profile[]>([]);
   const [index, setIndex] = useState(0);
@@ -227,7 +210,7 @@ export default function People() {
             scaleTo={0.96}
             style={{
               flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12,
-              borderRadius: 999, backgroundColor: filtering ? colors.accent : colors.fill, maxWidth: '50%',
+              borderRadius: 999, backgroundColor: filtering ? colors.accent : colors.fill, maxWidth: '75%',
             }}
           >
             <Icon name="filter" size={16} color={filtering ? colors.onAccent : colors.text} />
@@ -244,16 +227,6 @@ export default function People() {
               <T variant="small" style={{ color: colors.accentText }}>Clear</T>
             </Pressable>
           ) : null}
-          {/* Turn yourself on or off for People right here (same switch as in Profile). */}
-          <View
-            style={{
-              marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 36,
-              paddingLeft: 12, borderRadius: 999, backgroundColor: colors.fill,
-            }}
-          >
-            <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text }}>Open to calls</Text>
-            <Toggle accessibilityLabel="Open to calls" value={openNow} onValueChange={toggleOpen} onColor={colors.online} />
-          </View>
         </View>
       ) : null}
       <FilterSheet
@@ -267,7 +240,6 @@ export default function People() {
           router.push('/owl-plus');
         }}
         myLanguages={me?.languages ?? []}
-        matches={shown.length}
       />
     </View>
   );
@@ -309,8 +281,8 @@ export default function People() {
           />
         ) : !current ? (
           <Empty
-            title="That’s everyone for now"
-            body="New people turn on calls all the time. Check back soon, or post a topic."
+            title="Come back later to swipe more"
+            body="You’ve seen everyone for now. New people turn on calls all the time."
             action={<Button title="Refresh" kind="secondary" onPress={load} />}
           />
         ) : (

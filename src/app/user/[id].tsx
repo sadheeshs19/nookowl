@@ -7,8 +7,8 @@ import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
 import { countryLabel } from '../../lib/countries';
 import { ProfileCover } from '../../components/ProfileCover';
-import { Avatar, Button, Card, Empty, T } from '../../components/ui';
-import { block, getFeed, getOrStartConversation, getProfileStats, getProfileView, recordProfileVisit, report, sendCallRequest } from '../../lib/api';
+import { Avatar, Button, Card, Empty, PlusMark, T } from '../../components/ui';
+import { block, getFeed, getOrStartConversation, getProfileStats, getProfileView, ratingText, recordProfileVisit, report, sendCallRequest, type ProfileStats } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
@@ -23,7 +23,7 @@ export default function UserProfile() {
   const { credits, openSheet, hasPlus } = useCredits();
   const [person, setPerson] = useState<ProfileView | null>(null);
   const [topics, setTopics] = useState<FeedTopic[]>([]);
-  const [stats, setStats] = useState<{ calls: number; likes: number } | null>(null);
+  const [stats, setStats] = useState<ProfileStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [requested, setRequested] = useState(false);
   // Opening animation: the photo pops in and the rest rises into place.
@@ -164,7 +164,7 @@ export default function UserProfile() {
               transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }],
             }}
           >
-            <Avatar name={person.username} path={person.avatar_path} size={108} plus={person.is_plus} />
+            <Avatar name={person.username} path={person.avatar_path} size={108} />
           </Animated.View>
         </View>
         <Animated.View style={{ gap: 16, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }}>
@@ -172,16 +172,17 @@ export default function UserProfile() {
         <View style={{ gap: 4, marginTop: -6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <T variant="heading">{person.username}</T>
+            {person.is_plus ? <PlusMark size={18} style={{ transform: [{ translateY: -8 }] }} /> : null}
             <GenderAge gender={person.gender} age={person.age} size="large" />
           </View>
           {details ? <T variant="small" muted>{details}</T> : null}
           <PresenceLine person={person} />
         </View>
 
-        {/* Their numbers: calls always, likes only when their topics are visible to you. */}
+        {/* Their numbers: rating and calls always; topics and likes only when their topics are visible to you. */}
         {stats ? (
           <View style={{ flexDirection: 'row', borderRadius: 20, backgroundColor: colors.card, paddingVertical: 12 }}>
-            {([['Calls', stats.calls], ...(person.limited ? [] : [['Likes', stats.likes]])] as [string, number][]).map(([label, n], i) => (
+            {([['Rating', ratingText(stats)], ['Calls', stats.calls], ...(person.limited ? [] : [['Topics', topics.length], ['Likes', stats.likes]])] as [string, string | number][]).map(([label, n], i) => (
               <View
                 key={label}
                 style={{ flex: 1, alignItems: 'center', gap: 2, borderLeftWidth: i ? 0.5 : 0, borderLeftColor: colors.border }}

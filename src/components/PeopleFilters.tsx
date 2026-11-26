@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Modal, PanResponder, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { haptic } from '../lib/haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from './icons';
 import { NooksPlusBadge } from './NooksPlus';
@@ -14,8 +15,8 @@ import { useTheme } from '../theme/ThemeProvider';
 export type PeopleFilter = {
   language: string | null;
   gender: 'woman' | 'man' | 'nonbinary' | null;
-  /** One of AGE_RANGES' labels. Nooks Plus only. */
-  age: string | null;
+  /** Age range from the slider (max AGE_MAX means "and older"). Nooks Plus only. */
+  age: AgeRange | null;
 };
 
 export const NO_FILTER: PeopleFilter = { language: null, gender: null, age: null };
@@ -25,13 +26,36 @@ const KEY = 'people.filters';
 const OLD_LANG_KEY = 'people.filter.languages';
 const OLD_AGE_KEY = 'people.filter.age';
 
-type AgeRange = { label: string; min: number; max: number };
-export const AGE_RANGES: AgeRange[] = [
+export type AgeRange = { min: number; max: number };
+/** The age slider runs from AGE_MIN to AGE_MAX; the top end means "and older". */
+export const AGE_MIN = 18;
+export const AGE_MAX = 60;
+
+/** "22–35", or "45+" when the range runs to the top of the slider. */
+export function ageLabel(r: AgeRange) {
+  if (r.max >= AGE_MAX) return `${r.min}+`;
+  return r.min === r.max ? `${r.min}` : `${r.min}–${r.max}`;
+}
+
+// Earlier versions picked one of these ranges and saved its label; read them as slider ranges.
+const OLD_AGE_RANGES: (AgeRange & { label: string })[] = [
   { label: '18–24', min: 18, max: 24 },
   { label: '25–34', min: 25, max: 34 },
   { label: '35–44', min: 35, max: 44 },
-  { label: '45+', min: 45, max: 200 },
+  { label: '45+', min: 45, max: AGE_MAX },
 ];
+
+function readAge(v: unknown): AgeRange | null {
+  if (typeof v === 'string') {
+    const r = OLD_AGE_RANGES.find((o) => o.label === v);
+    return r ? { min: r.min, max: r.max } : null;
+  }
+  if (v && typeof v === 'object' && typeof (v as AgeRange).min === 'number' && typeof (v as AgeRange).max === 'number') {
+    const { min, max } = v as AgeRange;
+    return { min: Math.max(AGE_MIN, min), max: Math.min(AGE_MAX, max) };
+  }
+  return null;
+}
 
 const GENDER_OPTIONS: { key: PeopleFilter['gender']; label: string }[] = [
   { key: null, label: 'Anyone' },
@@ -50,13 +74,13 @@ export function usePeopleFilter(hasPass: boolean) {
     (async () => {
       const v = await AsyncStorage.getItem(KEY);
       if (v) {
-        const f = JSON.parse(v) as Partial<PeopleFilter>;
-        setSaved({ language: f.language ?? null, gender: f.gender ?? null, age: f.age ?? null });
+        const f = JSON.parse(v) as Partial<PeopleFilter> & { age?: unknown };
+        setSaved({ language: f.language ?? null, gender: f.gender ?? null, age: readAge(f.age) });
         return;
       }
       const [langs, age] = await Promise.all([AsyncStorage.getItem(OLD_LANG_KEY), AsyncStorage.getItem(OLD_AGE_KEY)]);
       const firstLang = langs ? (JSON.parse(langs) as unknown[]).find((x): x is string => typeof x === 'string') : undefined;
-      setSaved({ language: firstLang ?? null, gender: null, age: AGE_RANGES.some((r) => r.label === age) ? age : null });
+      setSaved({ language: firstLang ?? null, gender: null, age: readAge(age) });
     })().catch(() => {});
   }, []);
   const change = (f: PeopleFilter) => {
@@ -68,9 +92,9 @@ export function usePeopleFilter(hasPass: boolean) {
   return { filter, saved, change };
 }
 
-/** Plain-words summary of a filter, e.g. "English first · Women · 25–34". Empty when nothing is set. */
+/** Plain-words summary of a filter, e.g. "English first · Women · 22–35". Empty when nothing is set. */
 export function describeFilter(f: PeopleFilter) {
-  return [f.language ? `${f.language} first` : null, GENDER_OPTIONS.find((g) => g.key === f.gender && g.key)?.label, f.age].filter(Boolean).join(' · ');
+  return [f.language ? `${f.language} first` : null, GENDER_OPTIONS.find((g) => g.key === f.gender && g.key)?.label, f.age ? ageLabel(f.age) : null].filter(Boolean).join(' · ');
 }
 
 /**
@@ -81,7 +105,7 @@ export function describeFilter(f: PeopleFilter) {
  * age and fall in the range (people who hide their age are left out, so it's never revealed).
  */
 export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) {
-  const range = AGE_RANGES.find((r) => r.label === f.age);
+  const range = f.age;
   const year = new Date().getFullYear();
   let list = people.filter((p) => {
     if (f.gender && p.gender !== f.gender) return false;
@@ -89,7 +113,7 @@ export function applyFilter(people: Profile[], f: PeopleFilter, mine: string[]) 
       // The People list sends `age` only when the person shows it; profiles loaded
       // elsewhere carry birth_year instead.
       const age = p.show_age === false ? null : (p.age ?? (p.birth_year ? year - p.birth_year : null));
-      if (age == null || age < range.min || age > range.max) return false;
+      if (age == null || age < range.min || (range.max < AGE_MAX && age > range.max)) return false;
     }
     return true;
   });
@@ -110,7 +134,6 @@ export function FilterSheet({
   hasPass,
   onGetPlus,
   myLanguages,
-  matches,
 }: {
   visible: boolean;
   value: PeopleFilter;
@@ -120,8 +143,6 @@ export function FilterSheet({
   /** Opens the Nooks Plus screen. */
   onGetPlus: () => void;
   myLanguages: string[];
-  /** How many people the current filter shows. */
-  matches: number;
 }) {
   const { colors } = useTheme();
   const [langOpen, setLangOpen] = useState(false);
@@ -248,12 +269,7 @@ export function FilterSheet({
                   <T variant="label">Age</T>
                   <NooksPlusBadge size={18} />
                 </View>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  <Chip label="Any age" selected={!value.age} onPress={() => onChange({ ...value, age: null })} />
-                  {AGE_RANGES.map((r) => (
-                    <Chip key={r.label} label={r.label} selected={value.age === r.label} onPress={() => onChange({ ...value, age: r.label })} />
-                  ))}
-                </View>
+                <AgeSlider value={value.age} onChange={(age) => onChange({ ...value, age })} />
                 <T variant="small" muted>Only people who show their age on their profile are included.</T>
               </View>
             </>
@@ -276,9 +292,129 @@ export function FilterSheet({
             </Pressable>
           )}
 
-          <Button title={matches === 1 ? 'Show 1 person' : `Show ${matches} people`} onPress={close} />
+          <Button title="Show people" onPress={close} />
         </ScrollView>
       </SafeAreaView>
     </Modal>
+  );
+}
+
+const THUMB = 28;
+
+/**
+ * Age range slider with two handles. Drag either end (or tap the track to move the nearest one).
+ * The whole range means "any age" (saved as null). The filter updates when you let go.
+ */
+function AgeSlider({ value, onChange }: { value: AgeRange | null; onChange: (v: AgeRange | null) => void }) {
+  const { colors } = useTheme();
+  const [lo, setLo] = useState(value?.min ?? AGE_MIN);
+  const [hi, setHi] = useState(value?.max ?? AGE_MAX);
+  const [w, setW] = useState(0);
+  const track = useRef<ComponentRef<typeof View>>(null);
+  const trackLeft = useRef(0);
+
+  // Follow outside changes (Reset).
+  useEffect(() => {
+    setLo(value?.min ?? AGE_MIN);
+    setHi(value?.max ?? AGE_MAX);
+  }, [value?.min, value?.max]);
+
+  // The pan handlers are made once, so they read the latest values from here.
+  const live = useRef({ lo, hi, w, onChange });
+  live.current = { lo, hi, w, onChange };
+  const drag = useRef<{ which: 'lo' | 'hi' | null; startX: number }>({ which: null, startX: 0 });
+
+  const span = AGE_MAX - AGE_MIN;
+  const toX = (age: number) => ((age - AGE_MIN) / span) * w;
+
+  const pan = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => {
+        const { lo: l, hi: h, w: width } = live.current;
+        const x = e.nativeEvent.pageX - trackLeft.current;
+        const dl = Math.abs(x - ((l - AGE_MIN) / span) * width);
+        const dh = Math.abs(x - ((h - AGE_MIN) / span) * width);
+        // Both handles in the same spot: wait for the first move to tell which way.
+        drag.current = { which: l === h ? null : dl <= dh ? 'lo' : 'hi', startX: x };
+      },
+      onPanResponderMove: (e, g) => {
+        const { lo: l, hi: h, w: width } = live.current;
+        if (!width) return;
+        if (!drag.current.which) {
+          if (Math.abs(g.dx) < 2) return;
+          drag.current.which = g.dx < 0 ? 'lo' : 'hi';
+        }
+        const x = drag.current.startX + g.dx;
+        const age = Math.max(AGE_MIN, Math.min(AGE_MAX, Math.round(AGE_MIN + (x / width) * span)));
+        if (drag.current.which === 'lo') {
+          const next = Math.min(age, h);
+          if (next !== l) { setLo(next); haptic.select(); }
+        } else {
+          const next = Math.max(age, l);
+          if (next !== h) { setHi(next); haptic.select(); }
+        }
+      },
+      onPanResponderRelease: () => {
+        const { lo: l, hi: h, onChange: done } = live.current;
+        done(l === AGE_MIN && h === AGE_MAX ? null : { min: l, max: h });
+      },
+    }),
+  ).current;
+
+  const step = (which: 'lo' | 'hi', by: number) => {
+    const l = which === 'lo' ? Math.max(AGE_MIN, Math.min(hi, lo + by)) : lo;
+    const h = which === 'hi' ? Math.min(AGE_MAX, Math.max(lo, hi + by)) : hi;
+    setLo(l);
+    setHi(h);
+    onChange(l === AGE_MIN && h === AGE_MAX ? null : { min: l, max: h });
+  };
+
+  const label = lo === AGE_MIN && hi === AGE_MAX ? 'Any age' : ageLabel({ min: lo, max: hi });
+
+  const thumb = (which: 'lo' | 'hi', age: number) => (
+    <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={which === 'lo' ? 'Youngest age' : 'Oldest age'}
+      accessibilityValue={{ text: which === 'hi' && age >= AGE_MAX ? `${AGE_MAX} and older` : String(age) }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => step(which, e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      pointerEvents="none"
+      style={{
+        // Absolute positions start at the padded box's edge, so the handle's centre lands on the track at toX(age).
+        position: 'absolute', top: (44 - THUMB) / 2, left: toX(age),
+        width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: '#FFFFFF',
+        borderWidth: 2, borderColor: colors.accent,
+        shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3,
+      }}
+    />
+  );
+
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ fontFamily: fonts.displaySemi, fontSize: 20, color: colors.text }}>{label}</Text>
+      {/* The handles' centres run along the inner track (inset by half a handle on each side). */}
+      <View {...pan.panHandlers} style={{ height: 44, justifyContent: 'center', paddingHorizontal: THUMB / 2 }}>
+        <View
+          ref={track}
+          onLayout={(e) => {
+            setW(e.nativeEvent.layout.width);
+            track.current?.measureInWindow((x: number) => { trackLeft.current = x; });
+          }}
+          style={{ height: 6, borderRadius: 3, backgroundColor: colors.fill }}
+        >
+          <View style={{ position: 'absolute', left: toX(lo), width: Math.max(0, toX(hi) - toX(lo)), height: 6, borderRadius: 3, backgroundColor: colors.accent }} />
+        </View>
+        {w ? thumb('lo', lo) : null}
+        {w ? thumb('hi', hi) : null}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <T variant="small" muted>{AGE_MIN}</T>
+        <T variant="small" muted>{AGE_MAX}+</T>
+      </View>
+    </View>
   );
 }

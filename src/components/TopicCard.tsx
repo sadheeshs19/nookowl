@@ -9,7 +9,7 @@ import { cardStyle } from '../lib/cardStyles';
 import type { FeedTopic } from '../lib/types';
 import { timeAgo } from '../lib/format';
 import { Icon } from './icons';
-import { Avatar, T } from './ui';
+import { Avatar, PlusMark, T } from './ui';
 
 const NIGHT_STARS = [
   [0.08, 0.14, 1.1], [0.22, 0.32, 0.8], [0.37, 0.1, 1.3], [0.55, 0.24, 0.9], [0.7, 0.08, 1.2],
@@ -76,7 +76,7 @@ export function TopicCard({
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}
         >
           <View>
-            <Avatar name={topic.username} path={topic.avatar_path} size={34} plus={topic.is_plus} />
+            <Avatar name={topic.username} path={topic.avatar_path} size={34} />
             {topic.open_to_calls ? (
               <View
                 style={{
@@ -86,8 +86,10 @@ export function TopicCard({
               />
             ) : null}
           </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="label">{topic.username}</T>
+          {/* Nooks Plus members get the hologram "+" right after their name. */}
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <T variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>{topic.username}</T>
+            {topic.is_plus ? <PlusMark size={13} style={{ transform: [{ translateY: -5 }] }} /> : null}
           </View>
         </Pressable>
         <T variant="small" muted>{timeAgo(topic.created_at)}</T>
