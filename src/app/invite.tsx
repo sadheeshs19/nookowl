@@ -43,7 +43,7 @@ export default function InviteFriends() {
     await Share.share({
       message:
         `Come talk with me on Nooks Owl 🦉 Post a topic, find people who are free to talk, and call when you’re both ready.\n\n` +
-        `Use my invite code ${invite.code} when you sign up.\n\nAndroid: ${ANDROID_LINK}\niPhone: ${IOS_LINK}`,
+        `After you sign up on Nooks Owl, enter my invite code ${invite.code} in Profile → Invite friends.\n\nAndroid: ${ANDROID_LINK}\niPhone: ${IOS_LINK}`,
     }).catch(() => {});
   };
 

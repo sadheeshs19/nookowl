@@ -27,31 +27,19 @@ type Page = {
 const PAGES: Page[] = [
   {
     eyebrow: 'WELCOME TO NOOKS',
-    title: 'Your privacy is safe with us',
+    title: 'Private, safe and kind',
     points: [
-      { icon: 'lock', tint: '#2F6FB0', text: 'Your email is never shown to anyone' },
+      { icon: 'lock', tint: '#2F6FB0', text: 'Your email is never shown, and we never sell your data' },
       { icon: 'phone', tint: '#3E8E5B', text: 'Calls are never recorded' },
-      { icon: 'shield', tint: '#6B4FA0', text: 'We never sell your data' },
-    ],
-    button: 'Next',
-  },
-  {
-    eyebrow: 'OUR ONE RULE',
-    title: 'Be kind',
-    points: [
-      { icon: 'heart', tint: '#B83A5B', text: 'Treat everyone with respect' },
-      { icon: 'close', tint: '#C2410C', text: 'No harassment or sexual content' },
-      { icon: 'flag', tint: '#45506B', text: 'Report anything that feels wrong' },
+      { icon: 'heart', tint: '#B83A5B', text: 'Be kind. No harassment or sexual content, and report anything that feels wrong' },
     ],
     button: 'I understand',
   },
 ];
 
 /**
- * Shown once, right after someone signs up: two calm pages in one card.
- * Page 1: a welcome over the owl's library and the privacy promise.
- * Page 2: the owl teacher pointing at "Be kind" on a green chalkboard, and the house rules.
- * Both pages share one layout (picture, eyebrow, title, three points, dots, button) so they feel like a set.
+ * Shown once, right after someone signs up: one calm card with the privacy promise and the house rules,
+ * over the owl's library. (It can hold more pages; a second page would show the owl teacher's "Be kind" chalkboard.)
  */
 export function PrivacyPromise({ visible, onContinue }: { visible: boolean; onContinue: () => void }) {
   const [card] = useState(() => new Animated.Value(0));
@@ -166,20 +154,22 @@ export function PrivacyPromise({ visible, onContinue }: { visible: boolean; onCo
           </Animated.View>
 
           <View style={{ paddingHorizontal: 24, paddingTop: 18, paddingBottom: 20, gap: 14 }}>
-            {/* Which page you're on */}
+            {/* Which page you're on (only when there's more than one) */}
+            {PAGES.length > 1 ? (
             <View style={{ flexDirection: 'row', gap: 6, alignSelf: 'center' }} accessibilityElementsHidden>
               {PAGES.map((_, i) => (
                 <View key={i} style={{ width: page === i ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: page === i ? YELLOW : '#E5E2EE' }} />
               ))}
             </View>
+            ) : null}
 
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel={page === 0 ? 'Next' : 'I understand, continue'}
+              accessibilityLabel={page < PAGES.length - 1 ? 'Next' : 'I understand, continue'}
               onPress={() => {
-                if (page === 0) {
+                if (page < PAGES.length - 1) {
                   haptic.select();
-                  goTo(1);
+                  goTo(page + 1);
                   return;
                 }
                 haptic.success();
@@ -190,7 +180,8 @@ export function PrivacyPromise({ visible, onContinue }: { visible: boolean; onCo
               <Text style={{ fontFamily: fonts.bodySemi, fontSize: 17, color: ON_YELLOW }}>{p.button}</Text>
             </PressableScale>
 
-            {/* Step back to page 1 (keeps the layout the same height on both pages) */}
+            {/* Step back to page 1 (keeps the layout the same height on every page) */}
+            {PAGES.length > 1 ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Back"
@@ -201,6 +192,7 @@ export function PrivacyPromise({ visible, onContinue }: { visible: boolean; onCo
             >
               <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: SOFT }}>Back</Text>
             </Pressable>
+            ) : null}
           </View>
         </Animated.View>
       </View>

@@ -32,6 +32,13 @@ export default function SettingsScreen() {
   const changeGender = (g: Gender) => {
     if (!profile || profile.gender === g || (profile.gender_changes ?? 0) >= 1) return;
     const label = GENDERS.find((x) => x.key === g)?.label ?? g;
+    // Sign-up doesn't ask for gender, so the first pick is free and needs no warning.
+    if (!profile.gender) {
+      setGender(g)
+        .then(() => refreshProfile())
+        .catch((e) => Alert.alert('Could not update', e instanceof Error ? e.message : ''));
+      return;
+    }
     Alert.alert(
       `Change to ${label}?`,
       'You can only change your gender once. After this it can’t be changed again in the app.',
@@ -190,7 +197,7 @@ export default function SettingsScreen() {
                       <Chip key={g.key} label={g.label} selected={profile.gender === g.key} onPress={() => changeGender(g.key)} />
                     ))}
                   </View>
-                  <T variant="small" muted>You can change this once.</T>
+                  <T variant="small" muted>{profile.gender ? 'You can change this once.' : 'Pick yours. After that, you can change it once.'}</T>
                 </View>
               )
             }

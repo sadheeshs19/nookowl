@@ -275,6 +275,37 @@ export default function ProfileScreen() {
           onPress={() => router.push('/edit-profile')}
         />
 
+        {/* Sign-up only asks the basics, so nudge people to fill in the rest. Gone once it's all there. */}
+        {(() => {
+          const missing = [
+            !profile.gender ? { key: 'gender', label: 'Your gender', hint: 'Needed to reach people who only take calls from women or men', go: '/settings' as const } : null,
+            !profile.bio ? { key: 'about', label: 'A line about you, country and languages', hint: 'So people know what to talk to you about', go: '/edit-profile' as const } : null,
+          ].filter((m): m is NonNullable<typeof m> => m !== null);
+          if (!missing.length) return null;
+          return (
+            <View style={{ borderRadius: 20, backgroundColor: colors.card, overflow: 'hidden' }}>
+              <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 }}>
+                <T variant="label">Finish your profile</T>
+              </View>
+              {missing.map((m) => (
+                <Pressable
+                  key={m.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Add ${m.label.toLowerCase()}`}
+                  onPress={() => router.push(m.go)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 0.5, borderTopColor: colors.border }}
+                >
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <T style={{ color: colors.accentText }}>+ {m.label}</T>
+                    <T variant="small" muted>{m.hint}</T>
+                  </View>
+                  <Icon name="chevronRight" size={18} color={colors.muted} />
+                </Pressable>
+              ))}
+            </View>
+          );
+        })()}
+
         {/* Your numbers, in one card */}
         <View style={{ flexDirection: 'row', borderRadius: 20, backgroundColor: colors.card, paddingVertical: 12 }}>
           {[
