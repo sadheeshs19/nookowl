@@ -9,6 +9,7 @@ import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
 import { BookShelfStrip } from '../../components/BookShelfStrip';
 import { GlassTopBackground, useTabBarSpace } from '../../components/GlassTabBar';
+import { LiveRoomsStrip } from '../../components/LiveRoomsStrip';
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
 import { NoteSheet } from '../../components/NoteSheet';
@@ -208,6 +209,9 @@ export default function Topics() {
           </View>
         </Pressable>
       )}
+
+      {/* Live voice rooms: a row of what's on now, with See all. Hidden while searching. */}
+      {q ? null : <LiveRoomsStrip />}
 
       {/* Trending tags: one quiet row you can swipe, instead of a block of chips. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 6 }}>

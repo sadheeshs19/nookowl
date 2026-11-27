@@ -20,7 +20,7 @@ Built with Expo (SDK 58) + Expo Router, Supabase (auth, database, realtime, stor
 - **Hoots**: a “free to talk?” nudge between people with an active chat, like a Facebook poke. After you hoot, you wait for them to hoot back. Hoots show at the top of Inbox with Hoot back and Call.
 - **Push notifications**: incoming calls, call requests, accepted requests and messages arrive when the app is closed. Message requests don't show the message text.
 
-Not built yet: voice rooms (planned for version 2), premium subscription.
+Voice rooms (version 1.2): live audio rooms with a small room chat, raised hands, host controls, women-only and invite-only rooms. Free rooms run 30 minutes with up to 50 listeners; Nooks Plus rooms have no time limit. Needs migrations 20261106010000_rooms.sql and 20261128010000_voice_rooms_chat_and_limits.sql and the updated agora-token function.
 
 ## Setup
 

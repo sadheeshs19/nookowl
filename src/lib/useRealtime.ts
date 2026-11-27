@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { supabase } from './supabase';
 
 type Change = {
-  table: 'messages' | 'calls' | 'call_requests' | 'conversations' | 'hoots' | 'notifications' | 'topic_notes';
+  table: 'messages' | 'calls' | 'call_requests' | 'conversations' | 'hoots' | 'notifications' | 'topic_notes' | 'rooms' | 'room_members' | 'room_messages';
   event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
   filter?: string;
 };
