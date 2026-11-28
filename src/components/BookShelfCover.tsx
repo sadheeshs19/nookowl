@@ -3,17 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 // The owl's library: the same book colours as the shelf strip and the logo.
+// Soft Nest: the same books in softer, dustier colours, so the cover stays calm behind the photo.
 const COLS = [
-  '#C2410C',
-  '#2F6FB0',
-  '#3E8E5B',
-  '#B83A5B',
-  '#E0A43A',
-  '#6B4FA0',
-  '#2E7F86',
-  '#D9653B',
-  '#45506B',
-  '#8C5A3C',
+  '#C98A5A',
+  '#6F8FBF',
+  '#7FA88A',
+  '#C7848F',
+  '#E2B868',
+  '#9787C2',
+  '#6FA3A8',
+  '#D9A07A',
+  '#7C86A3',
+  '#A9805F',
 ];
 
 const W = 360;
