@@ -304,7 +304,7 @@ export default function RoomScreen() {
           <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 14, color: NIGHT.text }}>
             Invite code <Text style={{ fontFamily: fonts.bodyBold, letterSpacing: 2 }}>{inviteCode}</Text>
           </Text>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: '#FDBA8C' }}>Share</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: NIGHT.honey }}>Share</Text>
         </Pressable>
       ) : null}
 
@@ -323,8 +323,8 @@ export default function RoomScreen() {
               <View key={m.user_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Avatar name={m.username} path={m.avatar_path} size={34} />
                 <Text style={{ flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: NIGHT.text }} numberOfLines={1}>{m.username}</Text>
-                <PressableScale accessibilityRole="button" feedback="tap" onPress={() => id && act(() => setRoomRole(id, m.user_id, 'speaker'))} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: NIGHT.glassOn }}>
-                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: '#111735' }}>Invite to speak</Text>
+                <PressableScale accessibilityRole="button" feedback="tap" onPress={() => id && act(() => setRoomRole(id, m.user_id, 'speaker'))} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: NIGHT.honey }}>
+                  <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: '#24180A' }}>Invite to speak</Text>
                 </PressableScale>
               </View>
             ))}
@@ -356,11 +356,11 @@ export default function RoomScreen() {
               accessibilityLabel={`${msg.username}: ${msg.body}`}
               onLongPress={() => messageMenu(msg)}
               onPress={() => messageMenu(msg)}
-              style={{ alignSelf: 'flex-start', maxWidth: '86%', flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, backgroundColor: 'rgba(7,10,26,0.62)' }}
+              style={{ alignSelf: 'flex-start', maxWidth: '86%', flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 16, backgroundColor: 'rgba(14,18,38,0.62)' }}
             >
               <Avatar name={msg.username} path={msg.avatar_path} size={22} />
               <Text style={{ flexShrink: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: NIGHT.text }}>
-                <Text style={{ fontFamily: fonts.bodySemi, color: msg.user_id === room?.host_id ? '#FDBA8C' : '#C4B5FD' }}>{msg.username} </Text>
+                <Text style={{ fontFamily: fonts.bodySemi, color: msg.user_id === room?.host_id ? NIGHT.honey : '#B9C4E6' }}>{msg.username} </Text>
                 {msg.body}
               </Text>
             </Pressable>
@@ -368,7 +368,7 @@ export default function RoomScreen() {
         </View>
       ) : null}
       {chatOpen ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: 'rgba(7,10,26,0.92)' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: 'rgba(14,18,38,0.92)' }}>
           <TextInput
             value={draft}
             onChangeText={(v) => setDraft(v.slice(0, 300))}
@@ -379,12 +379,12 @@ export default function RoomScreen() {
             onSubmitEditing={send}
             style={{ flex: 1, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: NIGHT.glass, color: NIGHT.text, fontFamily: fonts.body, fontSize: 15 }}
           />
-          <PressableScale accessibilityRole="button" accessibilityLabel="Send message" feedback="tap" onPress={send} disabled={!draft.trim() || sending} style={{ height: 44, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.trim() ? NIGHT.glassOn : NIGHT.glass }}>
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: draft.trim() ? '#111735' : NIGHT.muted }}>Send</Text>
+          <PressableScale accessibilityRole="button" accessibilityLabel="Send message" feedback="tap" onPress={send} disabled={!draft.trim() || sending} style={{ height: 44, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.trim() ? NIGHT.honey : NIGHT.glass }}>
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: draft.trim() ? '#24180A' : NIGHT.muted }}>Send</Text>
           </PressableScale>
         </View>
       ) : null}
-      <View style={{ paddingHorizontal: 20, paddingBottom: 30, paddingTop: 14, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(7,10,26,0.86)' }}>
+      <View style={{ paddingHorizontal: 20, paddingBottom: 30, paddingTop: 14, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(14,18,38,0.86)' }}>
         <PressableScale accessibilityRole="button" accessibilityLabel={isHost ? 'End room' : 'Leave quietly'} feedback="tap" onPress={leave} style={{ paddingHorizontal: 18, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: NIGHT.glass }}>
           <Text style={{ fontFamily: fonts.bodySemi, fontSize: 15, color: '#FCA5A5' }}>{isHost ? 'End' : 'Leave quietly'}</Text>
         </PressableScale>
@@ -423,7 +423,7 @@ function Seat({ m, big, speaking, isMe, onPress }: { m: RoomMember; big?: boolea
         <Animated.View
           style={{
             position: 'absolute', width: size + 12, height: size + 12, borderRadius: (size + 12) / 2,
-            borderWidth: 3, borderColor: '#A78BFA',
+            borderWidth: 3, borderColor: NIGHT.honey,
             opacity: pulse,
             transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.06] }) }],
           }}
@@ -435,13 +435,13 @@ function Seat({ m, big, speaking, isMe, onPress }: { m: RoomMember; big?: boolea
           </View>
         ) : null}
         {!big && m.hand_raised ? (
-          <View style={{ position: 'absolute', right: -2, top: -2, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBBF24' }}>
+          <View style={{ position: 'absolute', right: -2, top: -2, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: NIGHT.honey }}>
             <Text style={{ fontSize: 13 }}>✋</Text>
           </View>
         ) : null}
       </View>
       <Text numberOfLines={1} style={{ fontFamily: fonts.bodyMedium, fontSize: big ? 13 : 12, color: NIGHT.text, maxWidth: big ? 88 : 66 }}>{m.username}</Text>
-      {label ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: m.role === 'host' ? '#FDBA8C' : NIGHT.muted, marginTop: -4 }}>{label}</Text> : null}
+      {label ? <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11, color: m.role === 'host' ? NIGHT.honey : NIGHT.muted, marginTop: -4 }}>{label}</Text> : null}
     </Pressable>
   );
 }

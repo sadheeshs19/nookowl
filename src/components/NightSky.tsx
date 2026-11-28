@@ -3,18 +3,23 @@ import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-n
 import { useReduceMotion } from '../lib/useReduceMotion';
 import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-/** Night colours used by the call screen and welcome screen (always dark). */
+/**
+ * Night colours used by the call screen, voice rooms and welcome screen (always dark).
+ * Soft Nest: the same deep navy as the app's dark mode, with one soft honey glow.
+ */
 export const NIGHT = {
-  top: '#070A1A',
-  mid: '#111735',
-  bottom: '#231A45',
-  glowA: '#5B4BC4',
-  glowB: '#C2410C',
+  top: '#0E1226',
+  mid: '#151A35',
+  bottom: '#1E2445',
+  glowA: '#3B4A8C',
+  glowB: '#A87A2A',
   moon: '#F6EBD2',
-  text: '#F5F3FF',
-  muted: 'rgba(235,232,255,0.66)',
-  glass: 'rgba(255,255,255,0.14)',
+  text: '#F3F4FA',
+  muted: 'rgba(220,224,240,0.68)',
+  glass: 'rgba(255,255,255,0.10)',
   glassOn: 'rgba(255,255,255,0.92)',
+  /** The honey accent at night: rings, highlights and labels. */
+  honey: '#F5BD4F',
 };
 
 // Fixed star positions (0..1), so the sky looks the same every time.

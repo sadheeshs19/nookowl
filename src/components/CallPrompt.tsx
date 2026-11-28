@@ -73,9 +73,9 @@ export function CallPrompt({ callId }: { callId: string }) {
           haptic.select();
           share(k, 0);
         }}
-        style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: on ? NIGHT.glassOn : 'transparent' }}
+        style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: on ? NIGHT.honey : 'transparent' }}
       >
-        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: on ? '#1C1917' : NIGHT.muted }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: on ? '#24180A' : NIGHT.muted }}>{label}</Text>
       </Pressable>
     );
   };
@@ -100,7 +100,7 @@ export function CallPrompt({ callId }: { callId: string }) {
       </View>
       {kind === 'otd' ? (
         <View style={{ gap: 4 }}>
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: '#FDE68A' }}>{moment.label}</Text>
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: NIGHT.honey }}>{moment.label}</Text>
           <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: NIGHT.text }}>{moment.text}</Text>
         </View>
       ) : (

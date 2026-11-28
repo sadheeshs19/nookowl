@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, View } from 'react-native';
 import { Icon, type IconName } from '../../components/icons';
 import { GlassBackground, TAB_OFF, USE_ISLAND, useIslandStyle } from '../../components/GlassTabBar';
 import { getCallRequests, listConversations, listHootsForMe, unreadNotificationCount, unreadTopicNoteCount } from '../../lib/api';
@@ -88,8 +88,16 @@ export default function TabsLayout() {
   if (ready && session && !profile) return <Redirect href="/onboarding" />;
 
   const icon = (name: IconName) =>
-    function TabIcon({ color }: { color: unknown }) {
-      return <Icon name={name} color={typeof color === 'string' ? color : colors.muted} />;
+    function TabIcon({ color, focused }: { color: unknown; focused: boolean }) {
+      return (
+        <View style={{ alignItems: 'center' }}>
+          {/* A small honey dot marks the tab you're on. */}
+          {focused ? (
+            <View style={{ position: 'absolute', top: -7, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.accent }} />
+          ) : null}
+          <Icon name={name} color={typeof color === 'string' ? color : colors.muted} />
+        </View>
+      );
     };
 
   return (
@@ -101,7 +109,7 @@ export default function TabsLayout() {
         tabBarStyle: island,
         tabBarBackground: USE_ISLAND ? () => <GlassBackground /> : undefined,
         tabBarLabelStyle: { fontFamily: fonts.bodySemi, fontSize: 11 },
-        tabBarBadgeStyle: { backgroundColor: colors.badge, color: '#FFFFFF', fontFamily: fonts.bodyBold, fontSize: 11 },
+        tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onAccent, fontFamily: fonts.bodyBold, fontSize: 11 },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >

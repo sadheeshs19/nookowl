@@ -1,4 +1,3 @@
-import { BlurView } from 'expo-blur';
 import type { ComponentRef, RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,9 +38,9 @@ export function useIslandStyle() {
       height: DOCKED_HEIGHT + insets.bottom,
       paddingTop: 8,
       paddingBottom: Math.max(insets.bottom, 8),
-      // A hairline on the white bar (light mode) so it doesn't melt into the page.
-      borderTopWidth: isDark ? 0 : StyleSheet.hairlineWidth,
-      borderTopColor: colors.border2,
+      // The bar takes the page colour; a faint hairline marks where it starts.
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
       backgroundColor: colors.bar,
       elevation: 0,
       shadowOpacity: 0,
@@ -70,7 +69,7 @@ export function useIslandStyle() {
 }
 
 /** Unselected tabs on the island (the selected one uses the theme's `tabOn`). */
-export const TAB_OFF = 'rgba(255,255,255,0.6)';
+export const TAB_OFF = '#6E7493';
 
 /**
  * The theme's solid bar colour, used behind the logo bar and the tab island.
@@ -82,31 +81,16 @@ export function BarBackground() {
 }
 
 /**
- * Frosted glass behind the logo bar: white glass in light mode, smoky glass in dark mode,
- * with a hairline at the bottom edge. Content scrolling underneath shows through, blurred.
- * On Android, pass `blurTarget` (a ref to the BlurTargetView wrapping the scrolling content),
- * since Android can only blur views inside a BlurTargetView.
+ * The plain bar behind the logo: the page colour with a faint hairline at the bottom edge,
+ * so the top of the screen stays calm. (It used to be frosted glass; `blurTarget` is kept so
+ * screens don't need changing, but nothing is blurred any more.)
  */
-export function GlassTopBackground({ blurTarget }: { blurTarget?: RefObject<ComponentRef<typeof View> | null> }) {
-  const { colors, isDark } = useTheme();
+export function GlassTopBackground(_props: { blurTarget?: RefObject<ComponentRef<typeof View> | null> }) {
+  const { colors } = useTheme();
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <BlurView
-        style={StyleSheet.absoluteFill}
-        tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
-        intensity={isDark ? 70 : 80}
-        blurMethod="dimezisBlurViewSdk31Plus"
-        blurTarget={blurTarget}
-      />
-      {/* A little extra white so it reads as glass even where Android can't blur. */}
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]}>
       <View
-        style={[
-          StyleSheet.absoluteFill,
-          { backgroundColor: isDark ? 'rgba(32,29,26,0.55)' : 'rgba(255,253,249,0.6)' },
-        ]}
-      />
-      <View
-        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.border2 }}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.border }}
       />
     </View>
   );

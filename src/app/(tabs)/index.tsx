@@ -7,7 +7,6 @@ import { TopicSkeletons } from '../../components/Skeleton';
 import { useCollapsingTitle } from '../../components/LargeTitle';
 import { OwlPull } from '../../components/OwlPull';
 import { NestLogo } from '../../components/NestLogo';
-import { BookShelfStrip } from '../../components/BookShelfStrip';
 import { GlassTopBackground, useTabBarSpace } from '../../components/GlassTabBar';
 import { LiveRoomsStrip } from '../../components/LiveRoomsStrip';
 import { Icon } from '../../components/icons';
@@ -24,7 +23,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 const DEFAULT_TAGS = ['LanguageExchange', 'CantSleep', 'Cricket', 'Careers', 'Running', 'JustChat'];
 
 export default function Topics() {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { scrollY, onScroll } = useCollapsingTitle();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace(20);
@@ -154,10 +153,6 @@ export default function Topics() {
 
   const header = (
     <View style={{ gap: 12, paddingBottom: 6 }}>
-      {/* A row of books from the owl's library, tucked under the logo bar. It scrolls away with the feed. */}
-      <View pointerEvents="none" style={{ marginHorizontal: -20, marginTop: -20, marginBottom: 2 }}>
-        <BookShelfStrip />
-      </View>
       {showSearch ? (
         <View style={{ justifyContent: 'center' }}>
           <View style={{ position: 'absolute', left: 14, zIndex: 1 }} pointerEvents="none">
@@ -223,11 +218,11 @@ export default function Topics() {
             onPress={() => setSearchOpen(true)}
             style={{
               flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 6,
-              borderRadius: 999, backgroundColor: isDark ? 'rgba(47,111,176,0.25)' : '#E3EDF8',
+              borderRadius: 999, backgroundColor: colors.fill,
             }}
           >
-            <Icon name="search" size={14} color={isDark ? '#9CC3EA' : '#2F6FB0'} strokeWidth={2.4} />
-            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: isDark ? '#9CC3EA' : '#2F6FB0' }}>Search</Text>
+            <Icon name="search" size={14} color={colors.muted} strokeWidth={2.4} />
+            <Text style={{ fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted }}>Search</Text>
           </Pressable>
         ) : null}
         {tags.map((tag) => {

@@ -66,7 +66,7 @@ export function TopicCard({
   const styled = !!cardStyle(topic.style);
 
   return (
-    <View style={{ borderRadius: 22, padding: 14, gap: 10, backgroundColor: colors.card, ...cardEdge(colors) }}>
+    <View style={{ borderRadius: 26, padding: 14, gap: 10, backgroundColor: colors.card, ...cardEdge(colors) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable
           accessibilityRole="button"
@@ -149,10 +149,10 @@ export function TopicCard({
           accessibilityRole="button"
           accessibilityLabel={`Comments, ${topic.comment_count}`}
           onPress={onComments}
-          style={({ pressed }) => [actionPill, { backgroundColor: colors.fill, opacity: pressed ? 0.7 : 1 }]}
+          style={({ pressed }) => [actionPill, quiet, { opacity: pressed ? 0.7 : 1 }]}
         >
-          <Icon name="comment" color={colors.text} size={18} />
-          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text }}>
+          <Icon name="comment" color={colors.muted} size={18} />
+          <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: colors.muted }}>
             {topic.comment_count > 0 ? topic.comment_count : 'Reply'}
           </Text>
         </Pressable>
@@ -169,6 +169,9 @@ export function TopicCard({
 }
 
 const pill = { minHeight: 36, paddingHorizontal: 8, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 };
+
+/** Like and Reply sit quietly (no grey bubble) until you've used them, so the topic stays the focus. */
+const quiet = { backgroundColor: 'transparent', paddingHorizontal: 6 };
 
 const actionPill = {
   height: 32, paddingHorizontal: 13, borderRadius: 999,
@@ -201,13 +204,14 @@ function LikeButton({ liked, count, onPress }: { liked: boolean; count: number; 
       onPress={press}
       style={({ pressed }) => [
         actionPill,
-        { backgroundColor: liked ? 'rgba(255,48,64,0.12)' : colors.fill, opacity: pressed ? 0.7 : 1 },
+        liked ? { backgroundColor: colors.like + '1F' } : quiet,
+        { opacity: pressed ? 0.7 : 1 },
       ]}
     >
       <Animated.View style={{ transform: [{ scale: pop }] }}>
-        <Icon name="heart" filled={liked} color={liked ? colors.like : colors.text} size={18} />
+        <Icon name="heart" filled={liked} color={liked ? colors.like : colors.muted} size={18} />
       </Animated.View>
-      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: liked ? colors.like : colors.text }}>
+      <Text style={{ fontFamily: fonts.bodySemi, fontSize: 14, color: liked ? colors.like : colors.muted }}>
         {count > 0 ? count : 'Like'}
       </Text>
     </Pressable>

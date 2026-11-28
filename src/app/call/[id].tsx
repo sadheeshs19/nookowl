@@ -165,10 +165,10 @@ export default function CallScreen() {
           <T variant="title" style={{ textAlign: 'center', color: NIGHT.text }}>Call ended</T>
           {agora.connectedAt ? <T style={{ color: NIGHT.muted }}>You talked for {clock((now - agora.connectedAt) / 1000)}</T> : null}
           {isCaller && friendCall ? (
-            <T variant="small" style={{ color: '#FDBA8C' }}>Free call with a friend</T>
+            <T variant="small" style={{ color: NIGHT.honey }}>Free call with a friend</T>
           ) : isCaller && credits ? (
             <Pressable accessibilityRole="button" onPress={() => openSheet()}>
-              <T variant="small" style={{ color: '#FDBA8C' }}>
+              <T variant="small" style={{ color: NIGHT.honey }}>
                 {Math.floor(credits.total_seconds / 60)} call minutes left · Get more
               </T>
             </Pressable>
@@ -192,7 +192,7 @@ export default function CallScreen() {
                 }}
                 style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Text style={{ fontSize: 34, color: n <= rating ? '#FBBF24' : 'rgba(255,255,255,0.22)' }}>★</Text>
+                <Text style={{ fontSize: 34, color: n <= rating ? NIGHT.honey : 'rgba(255,255,255,0.22)' }}>★</Text>
               </Pressable>
             ))}
           </View>
@@ -322,13 +322,13 @@ function SpeakingAvatar({ name, path, level, ringing }: { name: string; path?: s
           key={i}
           style={{
             position: 'absolute', width: 170, height: 170, borderRadius: 85,
-            backgroundColor: i ? 'rgba(194,65,12,0.28)' : 'rgba(167,139,250,0.30)',
+            backgroundColor: i ? 'rgba(245,189,79,0.18)' : 'rgba(245,189,79,0.30)',
             opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [i ? 0.15 : 0.25, i ? 0.7 : 0.9] }),
             transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1.02, i ? 1.38 : 1.2] }) }],
           }}
         />
       ))}
-      <View style={{ padding: 5, borderRadius: 85, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+      <View style={{ padding: 4, borderRadius: 85, backgroundColor: NIGHT.honey }}>
         <Avatar name={name} path={path} size={150} />
       </View>
     </View>
@@ -351,7 +351,7 @@ function CallButton({ label, icon, onPress, on, danger }: { label: string; icon:
           borderRadius: 36,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: danger ? '#FF3B30' : on ? NIGHT.glassOn : NIGHT.glass,
+          backgroundColor: danger ? '#E8475A' : on ? NIGHT.glassOn : NIGHT.glass,
         }}
       >
         <Icon name={icon} size={28} color={danger ? '#FFFFFF' : on ? '#111735' : '#FFFFFF'} />
