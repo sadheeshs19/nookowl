@@ -68,7 +68,7 @@ button { font:inherit; font-weight:600; padding:8px 16px; border-radius:12px; bo
 <header class="bar"><div class="in"><a class="brand" href="index.html"><img src="icon.png" alt="">Nooks Owl</a></div></header>
 <main class="doc"><article id="out"><h1>Admin</h1><p class="muted">Loading…</p></article></main>
 <script>
-// Counts only: sign-ups by date and accounts per country. Open with ?key=YOUR_ADMIN_KEY.
+// Counts only, read-only: reports to review, sign-ups by date, countries, ages and gender. Open with ?key=YOUR_ADMIN_KEY.
 const API = 'https://relxbokefverzzwrflqm.supabase.co/functions/v1/admin-stats';
 const out = document.getElementById('out');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -97,13 +97,27 @@ async function load(key) {
   } catch { return askForKey('Could not reach the server. Try again in a minute.'); }
   if (!res.ok) return askForKey(data && data.error ? data.error : 'Something went wrong.');
   const countryTotal = data.countries.reduce((a, r) => a + r.count, 0);
+  const kinds = { person: 'A person', topic: 'A topic', comment: 'A comment', call: 'A call' };
+  const genders = { woman: 'Women', man: 'Men', nonbinary: 'Non-binary', unspecified: 'Didn’t say' };
+  const ageTotal = (data.ages || []).reduce((a, r) => a + r.count, 0);
+  const genderTotal = (data.genders || []).reduce((a, r) => a + r.count, 0);
+  const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0) + '%';
+  const open = data.reports_open || 0;
   out.innerHTML = `<h1>Admin</h1>
+<h2>Reports to review</h2>
+<p class="muted">${open ? `${open} open ${open === 1 ? 'report' : 'reports'}, the oldest from ${esc(dayLabel(data.reports_oldest))}. Review them in the app: Profile, then Moderation: review reports.` : 'Nothing to review.'} ${data.suspended || 0} ${data.suspended === 1 ? 'account is' : 'accounts are'} suspended.</p>
+${open ? `<table>${rows(data.reports_by_kind || [], (r) => kinds[r.kind] || r.kind)}</table>` : ''}
 <h2>Sign-ups by date</h2>
 <p class="muted">${data.accounts} accounts in all (${data.profiles} finished their profile), newest day first, in your time zone (${esc(data.timezone)}). ${data.push_devices} allow notifications.</p>
 <table>${rows(data.signups, (r) => dayLabel(r.day)) || '<tr><td class="muted">No accounts yet.</td></tr>'}</table>
 <h2>Countries</h2>
 <p class="muted">${countryTotal} accounts, counted from 1 December 2026 as each person opens the app. Only the country is saved, never the IP address. This page sees you in: ${esc(data.seen_in ? nameOf(data.seen_in) : 'unknown')}.</p>
-<table>${rows(data.countries, (r) => nameOf(r.country), (r) => (countryTotal ? Math.round((r.count / countryTotal) * 100) : 0) + '%') || '<tr><td class="muted">No countries saved yet.</td></tr>'}</table>`;
+<table>${rows(data.countries, (r) => nameOf(r.country), (r) => (countryTotal ? Math.round((r.count / countryTotal) * 100) : 0) + '%') || '<tr><td class="muted">No countries saved yet.</td></tr>'}</table>
+<h2>Who uses Nooks Owl</h2>
+<p class="muted">Ages of the ${ageTotal} finished profiles, from the birth year given at sign-up.</p>
+<table>${rows(data.ages || [], (r) => r.band, (r) => pct(r.count, ageTotal)) || '<tr><td class="muted">No profiles yet.</td></tr>'}</table>
+<p class="muted" style="margin-top:16px">Gender, as people chose it on their profile.</p>
+<table>${rows(data.genders || [], (r) => genders[r.gender] || r.gender, (r) => pct(r.count, genderTotal)) || '<tr><td class="muted">No profiles yet.</td></tr>'}</table>`;
 }
 const key = new URLSearchParams(location.search).get('key');
 key ? load(key) : askForKey('Enter the admin key to see the counts.');
