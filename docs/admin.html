@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Admin · Nooks Owl</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root { --bg:#F6F2EC; --card:#FFFDF9; --surface:#F0EBE3; --text:#231E1A; --muted:#6A6159; --accent:#C2410C; --link:#B53D0B;
+  --border:rgba(70,50,30,.12); --bar:#1C1917; --shadow:0 6px 24px rgba(90,58,30,.08); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161412; --card:#201D1A; --surface:#2A2622; --text:#ECE5DC; --muted:#A69C91;
+  --accent:#C2410C; --link:#F0965A; --border:rgba(255,235,210,.09); --bar:#0E0C0B; --shadow:none; color-scheme: dark; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin:0; background:var(--bg); color:var(--text); font:17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:var(--link); }
+.bar { background:var(--bar); color:#fff; }
+.bar .in { max-width:1040px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font:700 21px/1 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing:-.3px; }
+.brand img { width:38px; height:38px; border-radius:10px; }
+nav { margin-left:auto; display:flex; gap:18px; flex-wrap:wrap; }
+nav a { color:rgba(255,255,255,.72); text-decoration:none; font-size:15px; }
+nav a:hover, nav a[aria-current] { color:#FFB067; }
+h1, h2, h3 { font-family:"Bricolage Grotesque", system-ui, sans-serif; letter-spacing:-.4px; }
+h1 { font-size:clamp(34px,6vw,54px); line-height:1.06; margin:0 0 16px; }
+h2 { font-size:24px; line-height:1.2; margin:34px 0 8px; }
+h3 { font-size:19px; margin:0 0 6px; }
+p { margin:0 0 12px; }
+.muted { color:var(--muted); font-size:15px; }
+.doc { max-width:760px; margin:36px auto 0; padding:0 20px; }
+.doc article { background:var(--card); border:1px solid var(--border); border-radius:24px; padding:clamp(22px,4vw,40px); box-shadow:var(--shadow); }
+.doc article h1 { font-size:clamp(30px,5vw,40px); }
+.contact { margin-top:30px; padding:16px 18px; border-radius:16px; background:var(--surface); }
+a.mail { font-weight:600; }
+/* Home */
+.hero { max-width:1040px; margin:0 auto; padding:56px 20px 24px; display:grid; gap:40px; grid-template-columns:1.1fr .9fr; align-items:center; }
+.eyebrow { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--link); margin-bottom:14px; }
+.lead { font-size:19px; color:var(--muted); max-width:30em; }
+.stores { display:flex; gap:10px; flex-wrap:wrap; margin:24px 0 8px; }
+.store { display:inline-flex; flex-direction:column; justify-content:center; min-width:170px; padding:10px 18px; border-radius:14px; background:var(--bar); color:#fff; text-decoration:none; line-height:1.25; }
+.store small { font-size:12px; color:rgba(255,255,255,.7); } .store b { font-size:17px; }
+.phone { justify-self:center; width:min(320px,76vw); height:auto; filter:drop-shadow(0 24px 40px rgba(60,40,20,.25)); }
+.section { max-width:1040px; margin:0 auto; padding:36px 20px 0; }
+.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+.card { background:var(--card); border:1px solid var(--border); border-radius:22px; padding:22px; box-shadow:var(--shadow); }
+.card p { color:var(--muted); font-size:16px; margin:0; }
+.step { display:inline-flex; width:32px; height:32px; border-radius:16px; align-items:center; justify-content:center; background:var(--accent); color:#fff; font-weight:700; font-size:15px; margin-bottom:12px; }
+.note { margin-top:14px; padding:16px 20px; border-radius:18px; background:var(--surface); color:var(--muted); font-size:16px; }
+footer { max-width:1040px; margin:56px auto 0; padding:22px 20px 40px; border-top:1px solid var(--border); color:var(--muted); font-size:14px; display:flex; flex-wrap:wrap; gap:8px 18px; }
+footer a { color:var(--muted); text-decoration:none; } footer a:hover { color:var(--link); }
+footer .copy { width:100%; margin-top:6px; }
+@media (max-width: 760px) { .hero { grid-template-columns:1fr; padding-top:36px; } .phone { order:2; } nav { width:100%; margin-left:0; gap:16px; } }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+td { padding:5px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+td.n { text-align:right; white-space:nowrap; } td.bar { width:55%; }
+.fill { height:10px; border-radius:5px; background:var(--accent); min-width:2px; }
+form { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+input { flex:1; min-width:200px; font:inherit; padding:8px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+button { font:inherit; font-weight:600; padding:8px 16px; border-radius:12px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+<header class="bar"><div class="in"><a class="brand" href="index.html"><img src="icon.png" alt="">Nooks Owl</a></div></header>
+<main class="doc"><article id="out"><h1>Admin</h1><p class="muted">Loading…</p></article></main>
+<script>
+// Counts only: sign-ups by date and accounts per country. Open with ?key=YOUR_ADMIN_KEY.
+const API = 'https://relxbokefverzzwrflqm.supabase.co/functions/v1/admin-stats';
+const out = document.getElementById('out');
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const region = new Intl.DisplayNames(['en'], { type: 'region' });
+const nameOf = (c) => { try { return region.of(c) || c; } catch { return c; } };
+const dayLabel = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const rows = (list, label, extra) => {
+  const top = Math.max(1, ...list.map((r) => r.count));
+  return list.map((r) => `<tr><td>${esc(label(r))}</td><td class="n">${r.count}</td><td class="bar"><div class="fill" style="width:${Math.round((r.count / top) * 100)}%"></div></td>${extra ? `<td class="n">${extra(r)}</td>` : ''}</tr>`).join('');
+};
+function askForKey(message) {
+  out.innerHTML = `<h1>Admin</h1><p class="muted">${esc(message)}</p><form id="f"><input id="k" type="password" autocomplete="current-password" placeholder="Admin key"><button>Open</button></form>`;
+  document.getElementById('f').onsubmit = (e) => {
+    e.preventDefault();
+    const k = document.getElementById('k').value.trim();
+    if (k) { history.replaceState(null, '', '?key=' + encodeURIComponent(k)); load(k); }
+  };
+}
+async function load(key) {
+  out.innerHTML = '<h1>Admin</h1><p class="muted">Loading…</p>';
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  let res, data;
+  try {
+    res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ tz }), cache: 'no-store' });
+    data = await res.json();
+  } catch { return askForKey('Could not reach the server. Try again in a minute.'); }
+  if (!res.ok) return askForKey(data && data.error ? data.error : 'Something went wrong.');
+  const countryTotal = data.countries.reduce((a, r) => a + r.count, 0);
+  out.innerHTML = `<h1>Admin</h1>
+<h2>Sign-ups by date</h2>
+<p class="muted">${data.accounts} accounts in all (${data.profiles} finished their profile), newest day first, in your time zone (${esc(data.timezone)}). ${data.push_devices} allow notifications.</p>
+<table>${rows(data.signups, (r) => dayLabel(r.day)) || '<tr><td class="muted">No accounts yet.</td></tr>'}</table>
+<h2>Countries</h2>
+<p class="muted">${countryTotal} accounts, counted from 1 December 2026 as each person opens the app. Only the country is saved, never the IP address. This page sees you in: ${esc(data.seen_in ? nameOf(data.seen_in) : 'unknown')}.</p>
+<table>${rows(data.countries, (r) => nameOf(r.country), (r) => (countryTotal ? Math.round((r.count / countryTotal) * 100) : 0) + '%') || '<tr><td class="muted">No countries saved yet.</td></tr>'}</table>`;
+}
+const key = new URLSearchParams(location.search).get('key');
+key ? load(key) : askForKey('Enter the admin key to see the counts.');
+</script>
+</body>
+</html>
