@@ -174,12 +174,32 @@ export async function addComment(topicId: string, body: string) {
 }
 
 // ---------------------------------------------------------------- people
-export async function getPeopleOpenToCalls(): Promise<Profile[]> {
+/** How many people one page of the People deck holds. */
+export const PEOPLE_PAGE = 50;
+
+/**
+ * One page of the People deck: people open to calls whose "Who can call me" lets me in,
+ * minus anyone I swiped in the last 3 days, asked to talk (still waiting) or already chat with.
+ * `exclude` = people already in my deck, to get the next page.
+ */
+export async function getPeopleOpenToCalls(exclude: string[] = []): Promise<Profile[]> {
   await me();
-  return check(
-    // Only people open to calls whose "Who can call me" lets me in.
-    await supabase.rpc('get_people_for_me'),
-  ) as Profile[];
+  const res = await supabase.rpc('get_people_page', { exclude, lim: PEOPLE_PAGE });
+  // Server not updated yet: fall back to the old first-page list.
+  if (res.error && /get_people_page/.test(res.error.message)) {
+    return exclude.length ? [] : (check(await supabase.rpc('get_people_for_me')) as Profile[]);
+  }
+  return check(res) as Profile[];
+}
+
+/** Left swipe on People: they stay out of my deck for 3 days. */
+export async function passPerson(id: string) {
+  check(await supabase.rpc('pass_person', { target: id }));
+}
+
+/** Puts the people I passed back in my People deck. Returns how many came back. */
+export async function restorePassedPeople(): Promise<number> {
+  return (check(await supabase.rpc('restore_passed')) as number | null) ?? 0;
 }
 
 // ---------------------------------------------------------------- call requests
