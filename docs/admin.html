@@ -57,10 +57,12 @@ footer .copy { width:100%; margin-top:6px; }
 @media (max-width: 760px) { .hero { grid-template-columns:1fr; padding-top:36px; } .phone { order:2; } nav { width:100%; margin-left:0; gap:16px; } }
 table { width:100%; border-collapse:collapse; font-size:15px; }
 td { padding:5px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
-td.n { text-align:right; white-space:nowrap; } td.bar { width:55%; }
+td.n { text-align:right; white-space:nowrap; } td.bar { width:40%; }
 .fill { height:10px; border-radius:5px; background:var(--accent); min-width:2px; }
 form { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 input { flex:1; min-width:200px; font:inherit; padding:8px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px; } .chips button { background:var(--surface); color:var(--text); border:1px solid var(--border); font-weight:500; padding:6px 14px; } .chips button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+th { text-align:right; font-weight:600; font-size:13px; color:var(--muted); padding:4px 6px; } th:first-child { text-align:left; }
 button { font:inherit; font-weight:600; padding:8px 16px; border-radius:12px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
 </style>
 </head>
@@ -68,7 +70,7 @@ button { font:inherit; font-weight:600; padding:8px 16px; border-radius:12px; bo
 <header class="bar"><div class="in"><a class="brand" href="index.html"><img src="icon.png" alt="">Nooks Owl</a></div></header>
 <main class="doc"><article id="out"><h1>Admin</h1><p class="muted">Loading…</p></article></main>
 <script>
-// Counts only, read-only: reports to review, sign-ups by date, countries, ages and gender. Open with ?key=YOUR_ADMIN_KEY.
+// Counts only, read-only: reports to review, sign-ups by date and store, countries, ages and gender. Open with ?key=YOUR_ADMIN_KEY.
 const API = 'https://relxbokefverzzwrflqm.supabase.co/functions/v1/admin-stats';
 const out = document.getElementById('out');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -79,6 +81,16 @@ const rows = (list, label, extra) => {
   const top = Math.max(1, ...list.map((r) => r.count));
   return list.map((r) => `<tr><td>${esc(label(r))}</td><td class="n">${r.count}</td><td class="bar"><div class="fill" style="width:${Math.round((r.count / top) * 100)}%"></div></td>${extra ? `<td class="n">${extra(r)}</td>` : ''}</tr>`).join('');
 };
+const STORES = [['all', 'All'], ['ios', 'App Store'], ['android', 'Google Play'], ['unknown', 'Unknown']];
+function signupTable(list, store) {
+  const pick = (r) => (store === 'all' ? r.count : r[store] || 0);
+  const shown = list.filter((r) => pick(r) > 0);
+  if (!shown.length) return '<p class="muted">No sign-ups for this store yet.</p>';
+  const top = Math.max(1, ...shown.map(pick));
+  const head = store === 'all' ? '<th></th><th>Sign-ups</th><th></th><th>App Store</th><th>Google Play</th><th>Unknown</th>' : '<th></th><th>Sign-ups</th><th></th>';
+  const body = shown.map((r) => `<tr><td>${esc(dayLabel(r.day))}</td><td class="n">${pick(r)}</td><td class="bar"><div class="fill" style="width:${Math.round((pick(r) / top) * 100)}%"></div></td>${store === 'all' ? `<td class="n">${r.ios || 0}</td><td class="n">${r.android || 0}</td><td class="n">${r.unknown || 0}</td>` : ''}</tr>`).join('');
+  return `<table><tr>${head}</tr>${body}</table>`;
+}
 function askForKey(message) {
   out.innerHTML = `<h1>Admin</h1><p class="muted">${esc(message)}</p><form id="f"><input id="k" type="password" autocomplete="current-password" placeholder="Admin key"><button>Open</button></form>`;
   document.getElementById('f').onsubmit = (e) => {
@@ -109,7 +121,9 @@ async function load(key) {
 ${open ? `<table>${rows(data.reports_by_kind || [], (r) => kinds[r.kind] || r.kind)}</table>` : ''}
 <h2>Sign-ups by date</h2>
 <p class="muted">${data.accounts} accounts in all (${data.profiles} finished their profile), newest day first, in your time zone (${esc(data.timezone)}). ${data.push_devices} allow notifications.</p>
-<table>${rows(data.signups, (r) => dayLabel(r.day)) || '<tr><td class="muted">No accounts yet.</td></tr>'}</table>
+<div class="chips" id="storeChips">${STORES.map(([k, label]) => `<button type="button" data-store="${k}"${k === 'all' ? ' class="on"' : ''}>${label} ${k === 'all' ? data.accounts : (data.stores || {})[k] || 0}</button>`).join('')}</div>
+<div id="signupTable"></div>
+<p class="muted">Store is from the app the account signs in with. Unknown means the account hasn't opened the app since 2 December 2026 and its first sign-in is no longer on record, or it signed in from a test app or a browser.</p>
 <h2>Countries</h2>
 <p class="muted">${countryTotal} accounts, counted from 1 December 2026 as each person opens the app. Only the country is saved, never the IP address. This page sees you in: ${esc(data.seen_in ? nameOf(data.seen_in) : 'unknown')}.</p>
 <table>${rows(data.countries, (r) => nameOf(r.country), (r) => (countryTotal ? Math.round((r.count / countryTotal) * 100) : 0) + '%') || '<tr><td class="muted">No countries saved yet.</td></tr>'}</table>
@@ -118,6 +132,13 @@ ${open ? `<table>${rows(data.reports_by_kind || [], (r) => kinds[r.kind] || r.ki
 <table>${rows(data.ages || [], (r) => r.band, (r) => pct(r.count, ageTotal)) || '<tr><td class="muted">No profiles yet.</td></tr>'}</table>
 <p class="muted" style="margin-top:16px">Gender, as people chose it on their profile.</p>
 <table>${rows(data.genders || [], (r) => genders[r.gender] || r.gender, (r) => pct(r.count, genderTotal)) || '<tr><td class="muted">No profiles yet.</td></tr>'}</table>`;
+  const chips = document.getElementById('storeChips');
+  const draw = (store) => {
+    chips.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.store === store));
+    document.getElementById('signupTable').innerHTML = signupTable(data.signups, store);
+  };
+  chips.onclick = (e) => { const b = e.target.closest('button'); if (b) draw(b.dataset.store); };
+  draw('all');
 }
 const key = new URLSearchParams(location.search).get('key');
 key ? load(key) : askForKey('Enter the admin key to see the counts.');
