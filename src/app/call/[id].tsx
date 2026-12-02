@@ -1,7 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { CallPrompt } from '../../components/CallPrompt';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { interstitialAdUnitId, markFullScreenAdShown, shouldShowAfterCallAd, useInterstitialAd } from '../../lib/ads';
+import {
+  interstitialAdUnitId,
+  markFullScreenAdShown,
+  shouldPreloadAfterCallAd,
+  shouldShowAfterCallAd,
+  useInterstitialAd,
+} from '../../lib/ads';
 import { Alert, Animated, Easing, Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NightSky, NIGHT } from '../../components/NightSky';
@@ -124,7 +130,16 @@ export default function CallScreen() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (phase === 'after' && adEligible === null) setAdEligible(!hasPlus && shouldShowAfterCallAd(talkedSeconds));
   }, [phase, adEligible, talkedSeconds, hasPlus]);
-  const afterAd = useInterstitialAd({ adUnitId: interstitialAdUnitId(), autoLoad: phase === 'after' && adEligible === true });
+  // Load the ad during the call (after a minute of talking), so it's ready the moment the call ends.
+  const [preloadAd, setPreloadAd] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!preloadAd && phase === 'live' && !hasPlus && shouldPreloadAfterCallAd(talkedSeconds)) setPreloadAd(true);
+  }, [preloadAd, phase, hasPlus, talkedSeconds]);
+  const afterAd = useInterstitialAd({
+    adUnitId: interstitialAdUnitId(),
+    autoLoad: preloadAd || (phase === 'after' && adEligible === true),
+  });
   const pendingLeave = useRef<null | (() => void)>(null);
   useEffect(() => {
     if (!pendingLeave.current) return;

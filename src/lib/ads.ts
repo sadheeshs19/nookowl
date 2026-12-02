@@ -111,6 +111,14 @@ export function markFullScreenAdShown() {
   lastFullScreenAdAt = Date.now();
 }
 
+// Start loading the after-call ad this far into a call, so it's ready when the call ends.
+const AFTER_CALL_PRELOAD_SECONDS = 60;
+
 export function shouldShowAfterCallAd(talkedSeconds: number): boolean {
   return talkedSeconds >= AFTER_CALL_MIN_SECONDS && Date.now() - lastFullScreenAdAt >= AD_GAP_MS;
+}
+
+/** Whether to start loading the after-call ad now, while the call is still going. */
+export function shouldPreloadAfterCallAd(talkedSeconds: number): boolean {
+  return talkedSeconds >= AFTER_CALL_PRELOAD_SECONDS && Date.now() - lastFullScreenAdAt >= AD_GAP_MS;
 }
