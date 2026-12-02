@@ -16,7 +16,7 @@ import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Empty, Segmented, T, PressableScale } from '../../components/ui';
 import { applyFilter, describeFilter, FilterSheet, NO_FILTER, usePeopleFilter } from '../../components/PeopleFilters';
 import { CallRequestsList, useCallRequests } from '../../components/CallRequestsList';
-import { getOrStartConversation, getPeopleOpenToCalls, sendCallRequest } from '../../lib/api';
+import { getOrStartConversation, getPeopleOpenToCalls, passPerson, PEOPLE_PAGE, restorePassedPeople, sendCallRequest } from '../../lib/api';
 import { CreditsPill } from '../../components/CreditsSheet';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
@@ -26,6 +26,10 @@ import { DarkTheme, useTheme } from '../../theme/ThemeProvider';
 import { haptic } from '../../lib/haptics';
 
 const SWIPE_AT = 110;
+// Coming back to the tab keeps your place in the deck; it's only reloaded after this long.
+const STALE_MS = 10 * 60 * 1000;
+// Fetch the next page when this few cards are left.
+const MORE_AT = 5;
 
 type Section = 'discover' | 'requests';
 
@@ -45,43 +49,83 @@ export default function People() {
   const requests = useCallRequests();
   const { profile: me } = useAuth();
   const { credits, openSheet, hasPlus } = useCredits();
+  // The deck: swiped people leave it, so the top card is always shown[0].
   const [people, setPeople] = useState<Profile[]>([]);
-  const [index, setIndex] = useState(0);
+  // Everyone swiped in this visit (pass or talk), so a reload never brings them back
+  // even before the server has saved the swipe. The server keeps them out for 3 days.
+  const swiped = useRef(new Map<string, 'pass' | 'talk'>());
+  const loadedAt = useRef(0);
+  const deckSize = useRef(0);
+  const hasMore = useRef(false);
+  const loadingMore = useRef(false);
   // Filters for Discover (language, gender, and age for Nooks Plus), remembered between visits.
   const { filter, saved, change: saveFilter } = usePeopleFilter(hasPlus);
   const [filterOpen, setFilterOpen] = useState(false);
   const changeFilter = (f: typeof saved) => {
     saveFilter(f);
-    setIndex(0);
   };
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [x] = useState(() => new Animated.Value(0));
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  /** Loads the first page of people I haven't swiped. Returns how many are in the deck, or null on error. */
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
     try {
-      setPeople(await getPeopleOpenToCalls());
-      setIndex(0);
+      const page = await getPeopleOpenToCalls();
+      const fresh = page.filter((p) => !swiped.current.has(p.id));
+      hasMore.current = page.length >= PEOPLE_PAGE;
+      loadedAt.current = Date.now();
+      deckSize.current = fresh.length;
+      setPeople(fresh);
+      return fresh.length;
     } catch (e) {
-      Alert.alert('Could not load people', e instanceof Error ? e.message : '');
+      if (!quiet) Alert.alert('Could not load people', e instanceof Error ? e.message : '');
+      return null;
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, []);
 
+  useEffect(() => {
+    deckSize.current = people.length;
+  }, [people.length]);
+
+  // First visit loads the deck. Coming back keeps your place; the deck is only refreshed
+  // (quietly) when it ran out or is getting old, and swiped people never come back.
   useFocusEffect(
     useCallback(() => {
-      load();
+      if (!loadedAt.current) load();
+      else if (deckSize.current === 0 || Date.now() - loadedAt.current > STALE_MS) load(true);
     }, [load]),
   );
 
   const shown = useMemo(() => applyFilter(people, filter, me?.languages ?? []), [people, filter, me?.languages]);
   const summary = describeFilter(filter);
   const filtering = !!summary;
-  const current = shown[index];
-  const next = shown[index + 1];
+  const current = shown[0];
+  const next = shown[1];
+
+  // More than one page of people: fetch the next page before the deck runs low.
+  useEffect(() => {
+    if (loading || !hasMore.current || loadingMore.current || shown.length > MORE_AT) return;
+    loadingMore.current = true;
+    getPeopleOpenToCalls([...people.map((p) => p.id), ...swiped.current.keys()])
+      .then((page) => {
+        hasMore.current = page.length >= PEOPLE_PAGE;
+        setPeople((prev) => {
+          const have = new Set(prev.map((p) => p.id));
+          return [...prev, ...page.filter((p) => !have.has(p.id) && !swiped.current.has(p.id))];
+        });
+      })
+      .catch(() => {
+        hasMore.current = false;
+      })
+      .finally(() => {
+        loadingMore.current = false;
+      });
+  }, [loading, people, shown.length]);
 
   const showToast = (text: string) => {
     setToast(text);
@@ -91,7 +135,9 @@ export default function People() {
 
   const advance = useCallback(
     (dir: 1 | -1) => {
-      const person = shown[index];
+      const person = shown[0];
+      // A second tap while the card is still flying away does nothing.
+      if (person && swiped.current.has(person.id)) return;
       // Out of call minutes: you can't swipe right. The card springs back (so you don't lose this person)
       // and the minutes sheet opens. Nooks Plus has unlimited calls, so it's never blocked.
       if (dir === 1 && person && !hasPlus && credits && credits.total_seconds < 60) {
@@ -101,10 +147,14 @@ export default function People() {
         return;
       }
       haptic.swipe();
+      if (person) swiped.current.set(person.id, dir === 1 ? 'talk' : 'pass');
       Animated.spring(x, { toValue: dir * 560, useNativeDriver: true, speed: 18, bounciness: 0, restDisplacementThreshold: 20, restSpeedThreshold: 20 }).start(() => {
         x.setValue(0);
-        setIndex((i) => i + 1);
+        if (person) setPeople((prev) => prev.filter((p) => p.id !== person.id));
       });
+      // Remember the pass on the server so they stay out of the deck for 3 days.
+      // (A call request is remembered by the server itself.)
+      if (dir === -1 && person) passPerson(person.id).catch(() => {});
       if (dir === 1 && person) {
         sendCallRequest(person.id)
           .then(() => {
@@ -124,7 +174,7 @@ export default function People() {
           });
       }
     },
-    [credits, hasPlus, index, openSheet, shown, x],
+    [credits, hasPlus, openSheet, shown, x],
   );
 
   // The gesture handler is created once; it calls the latest `advance` through a ref.
@@ -146,6 +196,24 @@ export default function People() {
       onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: true }).start(),
     }),
   );
+
+  // Refresh shows only people you haven't swiped yet.
+  const refresh = async () => {
+    const n = await load();
+    if (n === 0) showToast('No one new yet. Check back a little later.');
+  };
+
+  // Out of cards: bring back the people you passed (not the ones you asked to talk).
+  const seePassed = async () => {
+    try {
+      await restorePassedPeople();
+      for (const [id, kind] of swiped.current) if (kind === 'pass') swiped.current.delete(id);
+      const n = await load();
+      if (n === 0) showToast('No one to bring back right now.');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Could not bring them back.');
+    }
+  };
 
   // Strangers connect by calling. Messaging first is a Nooks Plus perk; everyone else sees the offer.
   const chat = async () => {
@@ -283,7 +351,12 @@ export default function People() {
           <Empty
             title="Come back later to swipe more"
             body="You’ve seen everyone for now. New people turn on calls all the time."
-            action={<Button title="Refresh" kind="secondary" onPress={load} />}
+            action={
+              <View style={{ alignItems: 'center', gap: 4 }}>
+                <Button title="Refresh" kind="secondary" onPress={refresh} />
+                <Button title="See people you passed" kind="ghost" onPress={seePassed} />
+              </View>
+            }
           />
         ) : (
           <>
