@@ -173,7 +173,7 @@ export default function Onboarding() {
             />
             <Field
               label="Birth year"
-              hint="Used to check you’re 18 or over. Your birth year is never shown."
+              hint="Used to check you’re 18 or over, and only counted in totals. Your birth year is never shown."
               value={birthYear}
               onChangeText={(v) => setBirthYear(v.replace(/[^0-9]/g, '').slice(0, 4))}
               placeholder="1998"
