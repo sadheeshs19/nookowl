@@ -15,6 +15,7 @@ import { haptic } from '../../lib/haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../../components/icons';
 import { Avatar, Button, PressableScale, T } from '../../components/ui';
+import { track } from '../../lib/analytics';
 import { activateConversationWith, getCall, getProfile, isFriend, rateCall, report, setCallStatus } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { clock } from '../../lib/format';
@@ -93,6 +94,25 @@ export default function CallScreen() {
     if (agora.state === 'connected') playSound('connect');
   }, [agora.state]);
 
+  // Analytics: once when the voices connect, once when the call ends (only seconds, no names or ids).
+  const role = isCaller ? 'caller' : 'callee';
+  const sentConnected = useRef(false);
+  useEffect(() => {
+    if (agora.state !== 'connected' || sentConnected.current) return;
+    sentConnected.current = true;
+    track('call_connected', { role });
+  }, [agora.state, role]);
+  const sentEnded = useRef(false);
+  useEffect(() => {
+    if (phase !== 'after' || sentEnded.current) return;
+    sentEnded.current = true;
+    track('call_ended', {
+      role,
+      connected: !!agora.connectedAt,
+      seconds: agora.connectedAt ? Math.round((Date.now() - agora.connectedAt) / 1000) : 0,
+    });
+  }, [phase, role, agora.connectedAt]);
+
   // Show the updated balance after the call.
   useEffect(() => {
     if (phase === 'after') refreshCredits();
@@ -102,10 +122,11 @@ export default function CallScreen() {
   useEffect(() => {
     if (!call || phase !== 'live') return;
     if (call.status === 'declined' || call.status === 'missed') {
+      track('call_unanswered', { role: call.caller_id === me ? 'caller' : 'callee', outcome: call.status });
       Alert.alert(call.status === 'declined' ? 'Call declined' : 'No answer', `${other?.username ?? name ?? 'They'} couldn’t talk right now.`);
       router.back();
     }
-  }, [call, phase, other, name]);
+  }, [call, phase, other, name, me]);
 
   // Stop ringing after a while if nobody answers.
   useEffect(() => {
@@ -203,6 +224,7 @@ export default function CallScreen() {
                 onPress={() => {
                   haptic.select();
                   setRating(n);
+                  track('call_rated', { stars: n });
                   if (call) rateCall(call, n).catch(() => {});
                 }}
                 style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}

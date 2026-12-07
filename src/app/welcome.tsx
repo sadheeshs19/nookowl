@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChalkboardOwl } from '../components/ChalkboardOwl';
 import { Button, Field, PressableScale, T } from '../components/ui';
+import { track } from '../lib/analytics';
 import { useAuth } from '../lib/auth';
 import { authRedirectUrl } from '../lib/magicLink';
 import { appleAvailable, googleAvailable, signInWithApple, signInWithGoogle } from '../lib/socialAuth';
@@ -44,12 +45,14 @@ export default function Welcome() {
       return;
     }
     setBusy(true);
+    track('sign_in_started', { method: 'email_link' });
     const { error: e } = await supabase.auth.signInWithOtp({
       email: value,
       options: { shouldCreateUser: true, emailRedirectTo: authRedirectUrl() },
     });
     setBusy(false);
     if (e) {
+      track('sign_in_failed', { method: 'email_link' });
       setError(
         /rate|limit|seconds/i.test(e.message)
           ? 'Too many emails sent. Wait a minute, then try again.'
@@ -59,6 +62,7 @@ export default function Welcome() {
       );
       return;
     }
+    track('email_link_sent');
     setSentTo(value);
     setCooldown(RESEND_SECONDS);
   };
@@ -72,8 +76,10 @@ export default function Welcome() {
       return;
     }
     setBusy(true);
+    track('sign_in_started', { method: 'password' });
     const { error: e } = await supabase.auth.signInWithPassword({ email: value, password });
     setBusy(false);
+    track(e ? 'sign_in_failed' : 'sign_in_completed', { method: 'password' });
     if (e) setError(/invalid/i.test(e.message) ? 'That email and password don’t match.' : e.message);
   };
 
@@ -81,9 +87,12 @@ export default function Welcome() {
     setError(null);
     clearLinkError();
     setBusy(true);
+    track('sign_in_started', { method: which });
     try {
-      await (which === 'apple' ? signInWithApple() : signInWithGoogle());
+      const done = await (which === 'apple' ? signInWithApple() : signInWithGoogle());
+      if (done) track('sign_in_completed', { method: which });
     } catch (e) {
+      track('sign_in_failed', { method: which });
       setError(e instanceof Error ? e.message : 'Couldn’t sign you in. Please try again.');
     } finally {
       setBusy(false);

@@ -1,5 +1,6 @@
 import { Linking, NativeModules, Platform, TurboModuleRegistry } from 'react-native';
 import Purchases, { type PurchasesPackage } from 'react-native-purchases';
+import { track } from './analytics';
 import { supabase } from './supabase';
 
 /** RevenueCat public SDK keys (Project settings > API keys). Safe to ship in the app. */
@@ -101,20 +102,30 @@ export async function syncOwlPlus() {
 
 /** Buys a plan. Resolves false if the person backed out of the store sheet. */
 export async function buyPlan(plan: PlusPlan): Promise<boolean> {
+  const trial = !!plan.trialDays;
+  track('purchase_started', { plan: plan.kind, trial });
   try {
     await Purchases.purchasePackage(plan.pkg);
   } catch (e) {
-    if ((e as { userCancelled?: boolean }).userCancelled) return false;
+    if ((e as { userCancelled?: boolean }).userCancelled) {
+      track('purchase_cancelled', { plan: plan.kind });
+      return false;
+    }
+    track('purchase_failed', { plan: plan.kind });
     throw e;
   }
+  // Counted once the store has taken the purchase, even if our server is slow to switch Plus on.
+  track(trial ? 'trial_started' : 'subscription_purchased', { plan: plan.kind });
   await syncOwlPlus();
   return true;
 }
 
 /** Restores Nooks Plus bought earlier on this store account. */
 export async function restorePlus() {
+  track('restore_pressed');
   await Purchases.restorePurchases();
   await syncOwlPlus();
+  track('restore_done');
 }
 
 /** Opens the store's subscription page, where people change or cancel. */

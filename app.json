@@ -3,7 +3,7 @@
     "name": "Nooks Owl",
     "slug": "nooksowl",
     "scheme": "nooksowl",
-    "version": "1.1.4",
+    "version": "1.1.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -170,7 +170,10 @@
       },
       "eas": {
         "projectId": "3d0d4b43-38e1-4420-a073-456e7c35d246"
-      }
+      },
+      "posthogProjectToken": "phc_D2bGjHE6azJTkbsNyAjpooRMoyTsdQM7Ye2RkpQ9jj3d",
+      "posthogHost": "https://us.i.posthog.com",
+      "posthogInternalUserIds": []
     },
     "owner": "vishhhhhh8"
   }

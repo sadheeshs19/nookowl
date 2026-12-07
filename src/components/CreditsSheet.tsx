@@ -123,7 +123,7 @@ export function CreditsSheet({
           accessibilityRole="button"
           onPress={() => {
             onClose();
-            router.push('/owl-plus');
+            router.push({ pathname: '/owl-plus', params: { from: 'call_minutes' } });
           }}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.surface }}
         >

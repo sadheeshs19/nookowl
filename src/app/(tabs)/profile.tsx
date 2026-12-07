@@ -69,7 +69,7 @@ export default function ProfileScreen() {
   const incognito = hasPlus && incognitoOn;
   const toggleIncognito = async (v: boolean) => {
     if (!hasPlus) {
-      router.push('/owl-plus');
+      router.push({ pathname: '/owl-plus', params: { from: 'incognito' } });
       return;
     }
     setIncognitoOn(v);
@@ -398,7 +398,7 @@ export default function ProfileScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={hasPlus ? 'Nooks Plus is on' : 'Get Nooks Plus'}
-            onPress={() => router.push('/owl-plus')}
+            onPress={() => router.push({ pathname: '/owl-plus', params: { from: 'profile_row' } })}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 60, opacity: pressed ? 0.7 : 1 })}
           >
             <View style={{ width: 20, alignItems: 'center' }}>
@@ -472,7 +472,7 @@ export default function ProfileScreen() {
         onClose={() => setCoverSheet(false)}
         hasPlus={hasPlus}
         onPreset={chooseCoverPreset}
-        onGetPlus={() => router.push('/owl-plus')}
+        onGetPlus={() => router.push({ pathname: '/owl-plus', params: { from: 'cover' } })}
       />
     </SafeAreaView>
   );

@@ -79,7 +79,7 @@ export default function UserProfile() {
     if (!person) return;
     // No chat yet: messaging before a call is a Nooks Plus perk.
     if (!person.conversation_id && !hasPlus) {
-      router.push('/owl-plus');
+      router.push({ pathname: '/owl-plus', params: { from: 'profile_chat' } });
       return;
     }
     try {
