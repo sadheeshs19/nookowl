@@ -86,7 +86,7 @@ export default function Visitors() {
                 <T variant="small" style={{ color: colors.noticeFg }}>
                   See who they are with Nooks Plus.
                 </T>
-                <Button title="See who visited" onPress={() => router.push('/owl-plus')} />
+                <Button title="See who visited" onPress={() => router.push({ pathname: '/owl-plus', params: { from: 'visitors' } })} />
               </View>
             ) : null}
           </View>
@@ -100,7 +100,7 @@ export default function Visitors() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Someone visited ${timeAgo(item.visited_at)}. Get Nooks Plus to see who.`}
-                onPress={() => router.push('/owl-plus')}
+                onPress={() => router.push({ pathname: '/owl-plus', params: { from: 'visitors' } })}
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16,
                   backgroundColor: isNew ? colors.noticeBg : colors.card, borderWidth: 0.5, borderColor: colors.border,

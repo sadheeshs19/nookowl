@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { identifyUser, track } from './analytics';
 import { getProfile } from './api';
 import { signInFromUrl } from './magicLink';
 import { isConfigured, supabase } from './supabase';
@@ -76,7 +77,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const handleUrl = async (url: string | null) => {
       const res = await signInFromUrl(url);
-      if (res.handled) setLinkError(res.error);
+      if (res.handled) {
+        setLinkError(res.error);
+        track(res.error ? 'sign_in_failed' : 'sign_in_completed', { method: 'email_link' });
+      }
     };
 
     // App opened by tapping the email link while it was closed…
@@ -98,6 +102,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       linkSub.remove();
     };
   }, [loadProfile]);
+
+  // Analytics follow the account (by its random id only), and start fresh after sign-out.
+  const userId = session?.user.id ?? null;
+  useEffect(() => {
+    if (ready) identifyUser(userId);
+  }, [ready, userId]);
 
   const value: AuthState = {
     ready,

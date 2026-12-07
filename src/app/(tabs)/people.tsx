@@ -219,7 +219,7 @@ export default function People() {
   const chat = async () => {
     if (!current) return;
     if (!hasPlus) {
-      router.push('/owl-plus');
+      router.push({ pathname: '/owl-plus', params: { from: 'people_chat' } });
       return;
     }
     try {
@@ -305,7 +305,7 @@ export default function People() {
         hasPass={hasPlus}
         onGetPlus={() => {
           setFilterOpen(false);
-          router.push('/owl-plus');
+          router.push({ pathname: '/owl-plus', params: { from: 'people_filter' } });
         }}
         myLanguages={me?.languages ?? []}
       />

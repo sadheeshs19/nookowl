@@ -1,3 +1,4 @@
+import { track } from './analytics';
 import { pickChatPhoto } from './images';
 import { supabase } from './supabase';
 import type {
@@ -137,6 +138,7 @@ export async function getTrendingTags(): Promise<string[]> {
 export async function postTopic(body: string, tags: string[], style: string = 'plain', mood: string | null = null, allowNotes = false) {
   const user_id = await me();
   check(await supabase.from('topics').insert({ user_id, body: body.trim(), tags, style, mood, allow_notes: allowNotes }));
+  track('topic_posted', { tags: tags.length, notes_allowed: allowNotes });
 }
 
 export async function deleteTopic(id: string) {
@@ -206,6 +208,7 @@ export async function restorePassedPeople(): Promise<number> {
 export async function sendCallRequest(toId: string, note?: string) {
   const from_id = await me();
   check(await supabase.from('call_requests').insert({ from_id, to_id: toId, note: note?.trim() || null }));
+  track('call_request_sent');
 }
 
 export async function getCallRequests(): Promise<{ received: CallRequest[]; sent: CallRequest[] }> {
@@ -229,6 +232,7 @@ export async function getCallRequests(): Promise<{ received: CallRequest[]; sent
 
 export async function declineCallRequest(id: string) {
   check(await supabase.from('call_requests').update({ status: 'declined' }).eq('id', id));
+  track('call_request_declined');
 }
 
 export async function cancelCallRequest(id: string) {
@@ -239,7 +243,7 @@ export async function cancelCallRequest(id: string) {
 export async function acceptCallRequest(req: CallRequest): Promise<Call> {
   const id = await me();
   check(await supabase.from('call_requests').update({ status: 'accepted' }).eq('id', req.id));
-  return check(
+  const call = check(
     await supabase
       .from('calls')
       // Rings the person who sent the request; their minutes start when they pick up.
@@ -247,14 +251,18 @@ export async function acceptCallRequest(req: CallRequest): Promise<Call> {
       .select('*')
       .single(),
   ) as Call;
+  track('call_request_accepted');
+  return call;
 }
 
 // ---------------------------------------------------------------- calls
 export async function startCall(calleeId: string): Promise<Call> {
   const caller_id = await me();
-  return check(
+  const call = check(
     await supabase.from('calls').insert({ caller_id, callee_id: calleeId }).select('*').single(),
   ) as Call;
+  track('call_started');
+  return call;
 }
 
 export async function getCall(id: string): Promise<Call | null> {
@@ -300,7 +308,9 @@ export async function getMyInvite(): Promise<Invite> {
 
 /** Uses a friend's invite code. Returns the friend's nickname. */
 export async function redeemInvite(code: string): Promise<string> {
-  return check(await supabase.rpc('redeem_invite', { p_code: code.trim().toUpperCase() })) as string;
+  const friend = check(await supabase.rpc('redeem_invite', { p_code: code.trim().toUpperCase() })) as string;
+  track('invite_code_used');
+  return friend;
 }
 
 export async function claimAdReward(): Promise<Credits> {

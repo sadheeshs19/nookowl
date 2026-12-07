@@ -6,7 +6,7 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter';
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
@@ -16,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CallWatcher } from '../components/CallWatcher';
 import { BookOwlSplash } from '../components/BookOwlSplash';
 import { prepareAds } from '../lib/ads';
+import { getPostHog, trackScreen } from '../lib/analytics';
 import { AuthProvider } from '../lib/auth';
 import { CreditsProvider } from '../lib/credits';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
@@ -26,6 +27,13 @@ function AppShell() {
   const { colors, isDark } = useTheme();
   const [showOwl, setShowOwl] = useState(true);
   const done = useCallback(() => setShowOwl(false), []);
+
+  // One screen view per page, by its route pattern (like /user/[id]), so no ids are sent.
+  const segments = useSegments();
+  const route = '/' + segments.filter((s) => !s.startsWith('(')).join('/');
+  useEffect(() => {
+    trackScreen(route);
+  }, [route]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -64,6 +72,8 @@ export default function RootLayout() {
   useEffect(() => {
     // Ask for ad consent where needed, then start ads early so "watch an ad" is instant.
     prepareAds();
+    // Start analytics early so "Application Opened" is counted (does nothing until the key is set).
+    getPostHog();
   }, []);
 
   if (!loaded) return null;

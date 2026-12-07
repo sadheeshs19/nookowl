@@ -1,10 +1,11 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Easing, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../components/icons';
 import { NooksPlusWordmark } from '../components/NooksPlus';
 import { Button, T } from '../components/ui';
+import { track } from '../lib/analytics';
 import { useCredits } from '../lib/credits';
 import { useReduceMotion } from '../lib/useReduceMotion';
 import { haptic } from '../lib/haptics';
@@ -58,6 +59,14 @@ export default function OwlPlus() {
   const [plans, setPlans] = useState<PlusPlan[] | null>(null);
   const [chosen, setChosen] = useState<PlusPlan | null>(null);
   const [busy, setBusy] = useState(false);
+  // Where the person came from (a fixed label like "people_chat"), for analytics.
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const sentShown = useRef(false);
+  useEffect(() => {
+    if (hasPlus || sentShown.current) return;
+    sentShown.current = true;
+    track('paywall_shown', { from: from ?? 'other' });
+  }, [hasPlus, from]);
 
   const loadPlans = useCallback(async () => {
     setPlans(null);
@@ -168,7 +177,10 @@ export default function OwlPlus() {
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
                   accessibilityLabel={`${plan.kind === 'yearly' ? 'Yearly' : 'Monthly'}, ${plan.trialDays ? `${plan.trialDays} days free, then ` : ''}${plan.price}${saving ? `, save ${saving}%` : ''}`}
-                  onPress={() => setChosen(plan)}
+                  onPress={() => {
+                    if (chosen?.kind !== plan.kind) track('plan_selected', { plan: plan.kind });
+                    setChosen(plan);
+                  }}
                   style={{
                     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18,
                     backgroundColor: colors.card, borderWidth: selected ? 2 : 0.5, borderColor: selected ? colors.accent : colors.border,

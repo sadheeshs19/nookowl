@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HashtagPicker } from '../components/HashtagPicker';
 import { Icon } from '../components/icons';
 import { PrivacyPromise } from '../components/PrivacyPromise';
 import { Avatar, Button, Field, T } from '../components/ui';
+import { track } from '../lib/analytics';
 import { isUsernameTaken, saveProfile, setProfileImage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { deleteProfileImage, pickAndUploadProfileImage } from '../lib/images';
@@ -36,6 +37,10 @@ export default function Onboarding() {
 
   const thisYear = new Date().getFullYear();
 
+  useEffect(() => {
+    track('signup_started');
+  }, []);
+
   const choosePhoto = async () => {
     if (!session || uploading) return;
     const old = avatarPath;
@@ -58,18 +63,22 @@ export default function Onboarding() {
     const year = Number(birthYear);
     if (!/^[A-Za-z0-9._]{3,24}$/.test(name)) {
       setError('Nicknames are 3–24 letters, numbers, dots or underscores.');
+      track('signup_details_error', { reason: 'nickname_format' });
       return;
     }
     if (!Number.isInteger(year) || year < 1900 || year > thisYear) {
       setError('Enter the year you were born, like 1998.');
+      track('signup_details_error', { reason: 'birth_year' });
       return;
     }
     if (year > thisYear - 18) {
       setError('Sorry, Nooks Owl is only for people aged 18 and over.');
+      track('signup_details_error', { reason: 'under_18' });
       return;
     }
     if (!agreed) {
       setError('Please agree to the Terms of Use to continue.');
+      track('signup_details_error', { reason: 'terms' });
       return;
     }
     if (!session) return;
@@ -77,8 +86,10 @@ export default function Onboarding() {
     try {
       if (await isUsernameTaken(name, session.user.id)) {
         setError('That nickname is taken. Try another.');
+        track('signup_details_error', { reason: 'nickname_taken' });
         return;
       }
+      track('signup_details_done', { has_photo: !!avatarPath });
       setStep('interests');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
@@ -112,6 +123,7 @@ export default function Onboarding() {
         // The profile is saved either way; a photo that fails to attach can be added again from Profile.
         await setProfileImage('avatar', avatarPath).catch(() => {});
       }
+      track('signup_completed', { has_photo: !!avatarPath, interests: tags.length });
       await refreshProfile();
       router.replace('/(tabs)');
     } catch (e) {
@@ -130,7 +142,13 @@ export default function Onboarding() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <PrivacyPromise visible={!promised} onContinue={() => setPromised(true)} />
+      <PrivacyPromise
+        visible={!promised}
+        onContinue={() => {
+          track('signup_privacy_continued');
+          setPromised(true);
+        }}
+      />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {step === 'details' ? (
           <ScrollView contentContainerStyle={{ padding: 24, gap: 20 }} keyboardShouldPersistTaps="handled">
