@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { HashtagPicker } from '../components/HashtagPicker';
 import { Icon } from '../components/icons';
 import { PrivacyPromise } from '../components/PrivacyPromise';
+import { markFirstVisit } from '../components/FirstVisitCard';
 import { Avatar, Button, Field, T } from '../components/ui';
 import { track } from '../lib/analytics';
 import { isUsernameTaken, saveProfile, setProfileImage } from '../lib/api';
@@ -115,7 +116,9 @@ export default function Onboarding() {
         gender: null,
         interests: [],
         hashtags: tags,
-        open_to_calls: false,
+        // On from the start, so new people show up in People and others can ask them to talk.
+        // The welcome card on Topics and Profile both have the switch to turn it off.
+        open_to_calls: true,
         allow_card_chats: true,
         show_age: true,
       });
@@ -124,6 +127,7 @@ export default function Onboarding() {
         await setProfileImage('avatar', avatarPath).catch(() => {});
       }
       track('signup_completed', { has_photo: !!avatarPath, interests: tags.length });
+      await markFirstVisit();
       await refreshProfile();
       router.replace('/(tabs)');
     } catch (e) {

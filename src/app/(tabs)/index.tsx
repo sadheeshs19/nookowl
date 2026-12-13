@@ -12,6 +12,7 @@ import { GlassTopBackground, useTabBarSpace } from '../../components/GlassTabBar
 import { Icon } from '../../components/icons';
 import { TopicCard } from '../../components/TopicCard';
 import { NoteSheet } from '../../components/NoteSheet';
+import { FirstVisitCard } from '../../components/FirstVisitCard';
 import { Avatar, Button, Empty, T } from '../../components/ui';
 import { block, getFeed, getTrendingTags, report, setLiked } from '../../lib/api';
 import { applyFeedPrefs, markInterested, markNotInterested } from '../../lib/feedPrefs';
@@ -157,6 +158,8 @@ export default function Topics() {
       <View pointerEvents="none" style={{ marginHorizontal: -20, marginTop: -20, marginBottom: 2 }}>
         <BookShelfStrip />
       </View>
+      {/* Only for people who have just signed up: how a call happens, and one button to People. */}
+      {!showSearch ? <FirstVisitCard /> : null}
       {showSearch ? (
         <View style={{ justifyContent: 'center' }}>
           <View style={{ position: 'absolute', left: 14, zIndex: 1 }} pointerEvents="none">

@@ -87,9 +87,15 @@ export function TopicCard({
             ) : null}
           </View>
           {/* Nooks Plus members get the hologram "+" right after their name. */}
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <T variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>{topic.username}</T>
-            {topic.is_plus ? <PlusMark size={13} style={{ transform: [{ translateY: -5 }] }} /> : null}
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <T variant="label" numberOfLines={1} style={{ flexShrink: 1 }}>{topic.username}</T>
+              {topic.is_plus ? <PlusMark size={13} style={{ transform: [{ translateY: -5 }] }} /> : null}
+            </View>
+            {/* Says what the green dot means: tap their name to ask them to talk. */}
+            {topic.open_to_calls && !isMine ? (
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 12, color: colors.online, marginTop: -1 }}>Open to talk</Text>
+            ) : null}
           </View>
         </Pressable>
         <T variant="small" muted>{timeAgo(topic.created_at)}</T>
