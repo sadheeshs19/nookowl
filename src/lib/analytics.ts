@@ -60,7 +60,13 @@ export type AnalyticsEvent =
   | 'restore_done'
   // Other actions
   | 'topic_posted'
-  | 'invite_code_used';
+  | 'invite_code_used'
+  // Gifts
+  | 'gift_sheet_opened' // { from }
+  | 'gift_sent' // { gift, paid }
+  | 'gift_purchase_cancelled' // { gift }
+  | 'gift_purchase_failed' // { gift }
+  | 'title_earned'; // { title }
 
 type Props = Record<string, string | number | boolean | null>;
 

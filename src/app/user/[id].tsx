@@ -8,6 +8,8 @@ import { PresenceLine } from '../../components/PresenceLine';
 import { countryLabel } from '../../lib/countries';
 import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Card, Empty, PlusMark, T } from '../../components/ui';
+import { GiftSheet, GiftShelf, SendGiftButton, TitleChip } from '../../components/Gifts';
+import { getGiftShelf, getTitles, type ShelfItem, type TitleId } from '../../lib/gifts';
 import { block, getFeed, getOrStartConversation, getProfileStats, getProfileView, ratingText, recordProfileVisit, report, sendCallRequest, type ProfileStats } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
@@ -26,6 +28,9 @@ export default function UserProfile() {
   const [stats, setStats] = useState<ProfileStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [requested, setRequested] = useState(false);
+  const [shelf, setShelf] = useState<ShelfItem[]>([]);
+  const [title, setTitle] = useState<TitleId | null>(null);
+  const [giftOpen, setGiftOpen] = useState(false);
   // Opening animation: the photo pops in and the rest rises into place.
   const [enter] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -43,6 +48,9 @@ export default function UserProfile() {
       if (p) recordProfileVisit(id).catch(() => {});
       // Calls and likes totals. Best-effort too: if it fails, the numbers just don't show.
       if (p) getProfileStats(id).then(setStats).catch(() => setStats(null));
+      // Gifts and the title they show. Best-effort: nothing shows if gifts aren't set up yet.
+      if (p) getGiftShelf(id).then(setShelf, () => setShelf([]));
+      if (p) getTitles(id).then((ts) => setTitle(ts.find((t) => t.shown)?.title ?? null), () => setTitle(null));
       setTopics(p ? await getFeed(undefined, id) : []);
     } catch {
       setPerson(null);
@@ -175,6 +183,7 @@ export default function UserProfile() {
             {person.is_plus ? <PlusMark size={18} style={{ transform: [{ translateY: -8 }] }} /> : null}
             <GenderAge gender={person.gender} age={person.age} size="large" />
           </View>
+          {title ? <TitleChip title={title} /> : null}
           {details ? <T variant="small" muted>{details}</T> : null}
           <PresenceLine person={person} />
         </View>
@@ -234,8 +243,11 @@ export default function UserProfile() {
               style={{ flex: 1 }}
             />
           ) : null}
+          <SendGiftButton onPress={() => setGiftOpen(true)} />
         </View>
         {requested ? <T variant="small" muted>Call request sent. We’ll ring you if they accept.</T> : null}
+
+        <GiftShelf items={shelf} onSend={() => setGiftOpen(true)} />
 
         <View style={{ gap: 10 }}>
           <T variant="label">Topics</T>
@@ -256,6 +268,13 @@ export default function UserProfile() {
         </View>
         </Animated.View>
       </ScrollView>
+      <GiftSheet
+        visible={giftOpen}
+        to={person.id}
+        toName={person.username}
+        onClose={() => setGiftOpen(false)}
+        onSent={() => getGiftShelf(person.id).then(setShelf, () => {})}
+      />
     </SafeAreaView>
   );
 }

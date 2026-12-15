@@ -88,6 +88,8 @@ export function CallWatcher() {
       router.push({ pathname: '/chat/[id]', params: { id: data.conversationId } });
     } else if (data?.type === 'report') {
       router.push('/admin');
+    } else if (data?.type === 'gift') {
+      router.push('/gifts');
     } else if (data?.type === 'request') {
       router.navigate({ pathname: '/(tabs)/people', params: { section: 'requests' } });
     } else if (data?.type === 'call' && data.callId) {

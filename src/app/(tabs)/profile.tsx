@@ -9,11 +9,13 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NooksPlusBadge } from '../../components/NooksPlus';
 import { CoverSheet } from '../../components/CoverSheet';
+import { GiftShelf, NewTitleModal, TitleChip } from '../../components/Gifts';
 import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Card, Empty, PlusMark, T, Toggle } from '../../components/ui';
 import { deleteTopic, getFeed, getProfileStats, isAdmin, listProfileVisitors, ratingText, type ProfileStats, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
+import { checkMyTitles, deliverPendingGifts, getGiftShelf, getTitles, setShownTitle, type ShelfItem, type TitleId } from '../../lib/gifts';
 import { timeAgo } from '../../lib/format';
 import { deleteProfileImage, pickAndUploadProfileImage, presetCoverPath, type CoverPreset, type ProfileImageKind } from '../../lib/images';
 import type { FeedTopic } from '../../lib/types';
@@ -32,6 +34,9 @@ export default function ProfileScreen() {
   const [open, setOpen] = useState(profile?.open_to_calls ?? false);
   const [uploading, setUploading] = useState<ProfileImageKind | null>(null);
   const [admin, setAdmin] = useState(false);
+  const [shelf, setShelf] = useState<ShelfItem[]>([]);
+  const [title, setTitle] = useState<TitleId | null>(null);
+  const [newTitle, setNewTitle] = useState<TitleId | null>(null);
   // Profile visitors in the last 30 days, and how many are new since I last looked.
   const [visitors, setVisitors] = useState<{ total: number; fresh: number } | null>(null);
   const loadVisitors = useCallback(async () => {
@@ -49,6 +54,15 @@ export default function ProfileScreen() {
     isAdmin().then(setAdmin, () => {});
     // My call rating (until the stats function is set up, it just shows "New").
     getProfileStats(profile.id).then(setStats, () => {});
+    // Gifts and titles (best-effort: nothing shows until they're set up on the server).
+    deliverPendingGifts().catch(() => {});
+    getGiftShelf(profile.id).then(setShelf, () => {});
+    checkMyTitles()
+      .then((fresh) => {
+        if (fresh.length) setNewTitle(fresh[fresh.length - 1]);
+        return getTitles(profile.id);
+      })
+      .then((ts) => setTitle(ts.find((t) => t.shown)?.title ?? null), () => {});
     try {
       setTopics(await getFeed(undefined, profile.id));
     } catch {
@@ -255,6 +269,7 @@ export default function ProfileScreen() {
               {hasPlus ? <PlusMark size={18} style={{ transform: [{ translateY: -8 }] }} /> : null}
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
             </View>
+            {title ? <TitleChip title={title} onPress={() => router.push('/gifts')} /> : null}
             <T variant="small" muted>
               {[countryLabel(profile.country), profile.city, profile.languages.length ? `Speaks ${profile.languages.join(', ')}` : null].filter(Boolean).join(' · ')}
             </T>
@@ -359,6 +374,10 @@ export default function ProfileScreen() {
             </T>
           ) : null}
         </View>
+
+        <Pressable accessibilityRole="button" accessibilityLabel="Gifts and titles" onPress={() => router.push('/gifts')}>
+          <GiftShelf items={shelf} mine />
+        </Pressable>
 
         {/* Calls: minutes, free calls from friends, and Nooks Plus */}
         <View style={{ borderRadius: 20, backgroundColor: colors.card, overflow: 'hidden' }}>
@@ -473,6 +492,15 @@ export default function ProfileScreen() {
         hasPlus={hasPlus}
         onPreset={chooseCoverPreset}
         onGetPlus={() => router.push({ pathname: '/owl-plus', params: { from: 'cover' } })}
+      />
+      <NewTitleModal
+        title={newTitle}
+        onClose={() => setNewTitle(null)}
+        onShow={(t) => {
+          setNewTitle(null);
+          setTitle(t);
+          setShownTitle(t).catch(() => {});
+        }}
       />
     </SafeAreaView>
   );
