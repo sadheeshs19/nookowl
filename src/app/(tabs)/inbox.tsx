@@ -116,8 +116,10 @@ export default function Inbox() {
   };
 
   // A "request" is a conversation someone else started that I haven't accepted yet.
-  const requests = items.filter((c) => c.status === 'request' && c.created_by !== me);
-  const chats = items.filter((c) => !(c.status === 'request' && c.created_by !== me) && (c.last || c.status === 'active'));
+  // Never draw a row without the other person (a missing profile used to close the app).
+  const shown = items.filter((c) => c.other);
+  const requests = shown.filter((c) => c.status === 'request' && c.created_by !== me);
+  const chats = shown.filter((c) => !(c.status === 'request' && c.created_by !== me) && (c.last || c.status === 'active'));
   const list = tab === 'chats' ? chats : requests;
 
   // Swipe left (or long-press) a chat to delete it for yourself.
