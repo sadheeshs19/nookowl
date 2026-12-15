@@ -401,22 +401,25 @@ export async function listConversations(): Promise<ConversationListItem[]> {
       .order('created_at', { referencedTable: 'messages', ascending: false })
       .limit(1, { referencedTable: 'messages' }),
   ) as (Conversation & {
-    a: { id: string; username: string; avatar_path: string | null };
-    b: { id: string; username: string; avatar_path: string | null };
-    messages: Message[];
+    // Null when that profile is hidden from me: after either of us blocks the other,
+    // the chat row is still mine but their profile isn't readable any more.
+    a: { id: string; username: string; avatar_path: string | null } | null;
+    b: { id: string; username: string; avatar_path: string | null } | null;
+    messages: Message[] | null;
   })[];
   // Chats I deleted stay hidden until a newer message arrives.
   const clears = await myConversationClears();
-  return rows
-    .filter((c) => {
-      const cleared = clears.get(c.id);
-      return !cleared || new Date(c.last_message_at).getTime() > new Date(cleared).getTime();
-    })
-    .map(({ a, b, messages, ...c }) => ({
-      ...c,
-      other: a.id === id ? b : a,
-      last: messages[0] ?? null,
-    }));
+  const list: ConversationListItem[] = [];
+  for (const { a, b, messages, ...c } of rows) {
+    const cleared = clears.get(c.id);
+    if (cleared && new Date(c.last_message_at).getTime() <= new Date(cleared).getTime()) continue;
+    const other = c.user_a === id ? b : a;
+    // Leave out chats with someone I blocked or who blocked me (their profile comes back null).
+    // Showing them crashed the Inbox.
+    if (!other) continue;
+    list.push({ ...c, other, last: messages?.[0] ?? null });
+  }
+  return list;
 }
 
 /** When I deleted each chat (conversation id → time). Empty before the migration is run. */
