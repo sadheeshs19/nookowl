@@ -10,6 +10,7 @@ export type PushData =
   | { type: 'request'; requestId: string }
   | { type: 'message'; conversationId: string }
   | { type: 'hoot'; conversationId: string }
+  | { type: 'gift'; giftId: string }
   | { type: 'report' };
 
 // While the app is open, calls are shown by the in-app incoming-call screen,

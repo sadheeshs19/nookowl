@@ -10,6 +10,7 @@ import { Avatar, Empty, T } from '../../components/ui';
 import { listNotifications, markNotificationsRead, type AppNotification } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { timeAgo } from '../../lib/format';
+import { giftType } from '../../lib/gifts';
 import { useRealtime } from '../../lib/useRealtime';
 import { useTheme } from '../../theme/ThemeProvider';
 
@@ -48,6 +49,7 @@ const LOOK: Record<AppNotification['kind'], { icon: IconName; tint: string }> = 
   request_accepted: { icon: 'check', tint: '#15803D' },
   missed_call: { icon: 'phoneMissed', tint: '#B45309' },
   five_stars: { icon: 'phone', tint: '#D97706' },
+  gift: { icon: 'medal', tint: '#A16207' },
 };
 
 function describe(r: Row) {
@@ -62,6 +64,8 @@ function describe(r: Row) {
       return { title: `${who} accepted your call request`, detail: null };
     case 'missed_call':
       return { title: `Missed call from ${who}`, detail: 'Send a call request or a message to reach them.' };
+    case 'gift':
+      return { title: `${who} gave you a gift`, detail: giftType(n.preview)?.name ?? null };
     case 'five_stars':
       // Who rated stays private.
       return { title: 'Someone gave your call 5 stars', detail: 'Your first 5-star call! Here are 10 free call minutes as a thank-you.' };
@@ -111,6 +115,10 @@ export default function Alerts() {
 
   const open = (n: AppNotification) => {
     if (n.kind === 'five_stars') return;
+    if (n.kind === 'gift') {
+      if (n.gift_id) router.push({ pathname: '/gift/[id]', params: { id: n.gift_id } });
+      return;
+    }
     if ((n.kind === 'like' || n.kind === 'comment') && n.topic_id) {
       router.push({ pathname: '/topic/[id]', params: { id: n.topic_id } });
     } else {
@@ -141,7 +149,7 @@ export default function Alerts() {
           <View style={{ gap: 8, marginBottom: 4 }}>
             <T variant="title">Notifications</T>
             <T variant="small" muted>
-              Likes and comments on your topics, call requests people accepted, calls you missed, and 5-star calls.
+              Likes and comments on your topics, call requests people accepted, calls you missed, gifts, and 5-star calls.
             </T>
           </View>
         }

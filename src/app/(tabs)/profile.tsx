@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Animated, ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { Animated, ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompactTitleBar, useCollapsingTitle } from '../../components/LargeTitle';
 import { useTabBarSpace } from '../../components/GlassTabBar';
@@ -9,12 +9,14 @@ import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { NooksPlusBadge } from '../../components/NooksPlus';
 import { CoverSheet } from '../../components/CoverSheet';
+import { GiftShelf, WornGift } from '../../components/GiftShelf';
 import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Card, Empty, PlusMark, T, Toggle } from '../../components/ui';
 import { deleteTopic, getFeed, getProfileStats, isAdmin, listProfileVisitors, ratingText, type ProfileStats, setIncognito, setOpenToCalls, setProfileImage, VISITORS_SEEN_KEY } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
+import { giftType, listGifts, type Gift } from '../../lib/gifts';
 import { deleteProfileImage, pickAndUploadProfileImage, presetCoverPath, type CoverPreset, type ProfileImageKind } from '../../lib/images';
 import type { FeedTopic } from '../../lib/types';
 import { fonts } from '../../theme/colors';
@@ -29,6 +31,7 @@ export default function ProfileScreen() {
   const { credits, openSheet, invite, hasPass, hasPlus } = useCredits();
   const [topics, setTopics] = useState<FeedTopic[]>([]);
   const [stats, setStats] = useState<ProfileStats | null>(null);
+  const [gifts, setGifts] = useState<Gift[]>([]);
   const [open, setOpen] = useState(profile?.open_to_calls ?? false);
   const [uploading, setUploading] = useState<ProfileImageKind | null>(null);
   const [admin, setAdmin] = useState(false);
@@ -49,6 +52,7 @@ export default function ProfileScreen() {
     isAdmin().then(setAdmin, () => {});
     // My call rating (until the stats function is set up, it just shows "New").
     getProfileStats(profile.id).then(setStats, () => {});
+    listGifts(profile.id).then(setGifts, () => {});
     try {
       setTopics(await getFeed(undefined, profile.id));
     } catch {
@@ -164,6 +168,11 @@ export default function ProfileScreen() {
 
   if (!profile) return null;
 
+  const openGift = (id: string) => router.push({ pathname: '/gift/[id]', params: { id } });
+  const shelf = gifts.filter((g) => g.status === 'shown');
+  // New ones first, then the ones kept private.
+  const offShelf = [...gifts.filter((g) => g.status === 'new'), ...gifts.filter((g) => g.status === 'private')];
+
   const likes = topics.reduce((a, t) => a + Number(t.like_count), 0);
 
   return (
@@ -254,6 +263,7 @@ export default function ProfileScreen() {
               <T variant="heading">{profile.username}</T>
               {hasPlus ? <PlusMark size={18} style={{ transform: [{ translateY: -8 }] }} /> : null}
               <GenderAge gender={profile.gender} age={profile.show_age === false ? null : new Date().getFullYear() - profile.birth_year} size="large" />
+              <WornGift gifts={gifts} />
             </View>
             <T variant="small" muted>
               {[countryLabel(profile.country), profile.city, profile.languages.length ? `Speaks ${profile.languages.join(', ')}` : null].filter(Boolean).join(' · ')}
@@ -322,6 +332,39 @@ export default function ProfileScreen() {
             </View>
           ))}
         </View>
+
+        {/* Gifts people gave me: the shelf everyone sees, then the ones only I see */}
+        {gifts.length ? (
+          <View style={{ gap: 10 }}>
+            <T variant="caps" muted>Your gifts</T>
+            <GiftShelf gifts={shelf} onOpen={openGift} />
+            {offShelf.length ? (
+              <View style={{ borderRadius: 20, backgroundColor: colors.card, paddingVertical: 14, gap: 10 }}>
+                <T variant="small" muted style={{ paddingHorizontal: 16 }}>Only you see these. Tap one to put it on your profile.</T>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingHorizontal: 16 }}>
+                  {offShelf.map((g) => {
+                    const type = giftType(g.gift);
+                    return type ? (
+                      <Pressable
+                        key={g.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${type.name} from ${g.username ?? 'a friend'}${g.status === 'new' ? ', new' : ', private'}`}
+                        onPress={() => openGift(g.id)}
+                        style={({ pressed }) => ({ width: 78, alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}
+                      >
+                        <Image source={type.image} resizeMode="contain" accessible={false} style={{ width: 72, height: 72 }} />
+                        {g.status === 'new' ? (
+                          <View style={{ position: 'absolute', top: 0, right: 2, width: 12, height: 12, borderRadius: 6, backgroundColor: colors.badge, borderWidth: 2, borderColor: colors.card }} />
+                        ) : null}
+                        <T variant="small" muted numberOfLines={1}>{g.username ?? 'A friend'}</T>
+                      </Pressable>
+                    ) : null;
+                  })}
+                </ScrollView>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
 
         {/* Status: who can find you */}
         <View style={{ borderRadius: 20, backgroundColor: colors.card, overflow: 'hidden' }}>

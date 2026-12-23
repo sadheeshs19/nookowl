@@ -394,7 +394,7 @@ export async function listConversations(): Promise<ConversationListItem[]> {
     await supabase
       .from('conversations')
       .select(
-        '*, a:profiles!conversations_user_a_fkey(id, username, avatar_path), b:profiles!conversations_user_b_fkey(id, username, avatar_path), messages(id, conversation_id, sender_id, body, audio_path, audio_ms, image_path, created_at)',
+        '*, a:profiles!conversations_user_a_fkey(id, username, avatar_path), b:profiles!conversations_user_b_fkey(id, username, avatar_path), messages(id, conversation_id, sender_id, body, audio_path, audio_ms, image_path, gift, created_at)',
       )
       .neq('status', 'ignored')
       .order('last_message_at', { ascending: false })
@@ -528,7 +528,7 @@ export async function listHootsForMe(): Promise<HootForMe[]> {
 // ---------------------------------------------------------------- notifications
 export type AppNotification = {
   id: string;
-  kind: 'like' | 'comment' | 'request_accepted' | 'missed_call' | 'five_stars';
+  kind: 'like' | 'comment' | 'request_accepted' | 'missed_call' | 'five_stars' | 'gift';
   created_at: string;
   read_at: string | null;
   actor_id: string;
@@ -536,17 +536,19 @@ export type AppNotification = {
   avatar_path: string | null;
   topic_id: string | null;
   topic_body: string | null;
+  /** The start of the comment, or which gift it was. */
   preview: string | null;
+  gift_id: string | null;
 };
 
-/** My notifications for the Alerts tab, newest first (likes, comments, accepted requests, missed calls). */
+/** My notifications for the Alerts tab, newest first (likes, comments, accepted requests, missed calls, gifts). */
 export async function listNotifications(): Promise<AppNotification[]> {
-  return check(await supabase.rpc('list_notifications')) as AppNotification[];
+  return check(await supabase.rpc('list_notifications_v2')) as AppNotification[];
 }
 
 /** How many notifications I haven't seen yet. */
 export async function unreadNotificationCount(): Promise<number> {
-  return (check(await supabase.rpc('unread_notification_count')) as number) ?? 0;
+  return (check(await supabase.rpc('unread_notification_count_v2')) as number) ?? 0;
 }
 
 /** Marks all my notifications as seen. */

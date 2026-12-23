@@ -12,6 +12,7 @@ import { clearConversation, listConversations, listHootsForMe, listTopicNotes, m
 import { NotesList } from '../../components/NotesList';
 import { useAuth } from '../../lib/auth';
 import { timeAgo } from '../../lib/format';
+import { giftType } from '../../lib/gifts';
 import { useCredits } from '../../lib/credits';
 import type { ConversationListItem, HootForMe } from '../../lib/types';
 import { useRealtime } from '../../lib/useRealtime';
@@ -234,7 +235,9 @@ export default function Inbox() {
         contentContainerStyle={{ paddingBottom: tabSpace }}
         renderItem={({ item }) => {
           const preview = item.last
-            ? item.last.image_path
+            ? item.last.gift
+              ? `🎁 ${giftType(item.last.gift)?.name ?? 'A gift'}`
+              : item.last.image_path
               ? '📷 Photo'
               : item.last.audio_path
               ? `Voice note · 0:${String(Math.round((item.last.audio_ms ?? 0) / 1000)).padStart(2, '0')}`

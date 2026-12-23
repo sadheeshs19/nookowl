@@ -154,6 +154,10 @@ export type Message = {
   image_path?: string | null;
   image_w?: number | null;
   image_h?: number | null;
+  /** A gift given in this chat (its id in the owner's gifts, which gift, and the note with it). */
+  gift_id?: string | null;
+  gift?: string | null;
+  gift_note?: string | null;
   created_at: string;
 };
 

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { PresenceLine } from '../../components/PresenceLine';
+import { GiftShelf, WornGift } from '../../components/GiftShelf';
 import { countryLabel } from '../../lib/countries';
 import { ProfileCover } from '../../components/ProfileCover';
 import { Avatar, Button, Card, Empty, PlusMark, T } from '../../components/ui';
@@ -12,6 +13,7 @@ import { block, getFeed, getOrStartConversation, getProfileStats, getProfileView
 import { useAuth } from '../../lib/auth';
 import { useCredits } from '../../lib/credits';
 import { timeAgo } from '../../lib/format';
+import { listGifts, type Gift } from '../../lib/gifts';
 import type { FeedTopic, ProfileView } from '../../lib/types';
 import { fonts } from '../../theme/colors';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -24,6 +26,7 @@ export default function UserProfile() {
   const [person, setPerson] = useState<ProfileView | null>(null);
   const [topics, setTopics] = useState<FeedTopic[]>([]);
   const [stats, setStats] = useState<ProfileStats | null>(null);
+  const [gifts, setGifts] = useState<Gift[]>([]);
   const [loading, setLoading] = useState(true);
   const [requested, setRequested] = useState(false);
   // Opening animation: the photo pops in and the rest rises into place.
@@ -43,6 +46,7 @@ export default function UserProfile() {
       if (p) recordProfileVisit(id).catch(() => {});
       // Calls and likes totals. Best-effort too: if it fails, the numbers just don't show.
       if (p) getProfileStats(id).then(setStats).catch(() => setStats(null));
+      if (p) listGifts(id).then(setGifts, () => setGifts([]));
       setTopics(p ? await getFeed(undefined, id) : []);
     } catch {
       setPerson(null);
@@ -174,6 +178,7 @@ export default function UserProfile() {
             <T variant="heading">{person.username}</T>
             {person.is_plus ? <PlusMark size={18} style={{ transform: [{ translateY: -8 }] }} /> : null}
             <GenderAge gender={person.gender} age={person.age} size="large" />
+            <WornGift gifts={gifts} />
           </View>
           {details ? <T variant="small" muted>{details}</T> : null}
           <PresenceLine person={person} />
@@ -235,7 +240,24 @@ export default function UserProfile() {
             />
           ) : null}
         </View>
+        <Button
+          kind="secondary"
+          title="Give a gift"
+          icon={<Icon name="medal" size={19} color={colors.accentText} />}
+          onPress={() => router.push({ pathname: '/gift/send', params: { to: person.id, name: person.username } })}
+          style={{ marginTop: -6 }}
+        />
         {requested ? <T variant="small" muted>Call request sent. We’ll ring you if they accept.</T> : null}
+
+        {gifts.length ? (
+          <View style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+              <T variant="label">Gifts</T>
+              <T variant="small" muted>{gifts.length === 1 ? '1 gift' : `${gifts.length} gifts`}</T>
+            </View>
+            <GiftShelf gifts={gifts} stack />
+          </View>
+        ) : null}
 
         <View style={{ gap: 10 }}>
           <T variant="label">Topics</T>

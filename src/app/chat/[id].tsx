@@ -14,6 +14,7 @@ import { HootButton } from '../../components/HootButton';
 import { Icon } from '../../components/icons';
 import { GenderAge } from '../../components/GenderAge';
 import { ChatPhoto } from '../../components/ChatPhoto';
+import { GiftBubble } from '../../components/GiftBubble';
 import { VoiceNote } from '../../components/VoiceNote';
 import { Avatar, Button, T } from '../../components/ui';
 import {
@@ -253,6 +254,7 @@ export default function Chat() {
           contentContainerStyle={{ padding: 16, gap: 10 }}
           renderItem={({ item }) => {
             const mine = item.sender_id === me;
+            if (item.gift) return <GiftBubble message={item} mine={mine} otherName={other?.username ?? 'them'} />;
             return (
               <View
                 style={{
@@ -333,6 +335,17 @@ export default function Chat() {
                   style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center', opacity: sendingPhoto ? 0.4 : 1 }}
                 >
                   {sendingPhoto ? <ActivityIndicator color={colors.muted} /> : <Icon name="camera" size={22} color={colors.text} />}
+                </Pressable>
+              ) : null}
+              {!rec.isRecording && canCall && other ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Give ${other.username} a gift`}
+                  onPress={() => router.push({ pathname: '/gift/send', params: { to: other.id, name: other.username } })}
+                  hitSlop={4}
+                  style={{ width: 34, height: 44, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Icon name="medal" size={23} color={colors.accentText} />
                 </Pressable>
               ) : null}
               {!rec.isRecording ? (

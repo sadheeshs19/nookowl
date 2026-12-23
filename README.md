@@ -18,6 +18,7 @@ Built with Expo (SDK 58) + Expo Router, Supabase (auth, database, realtime, stor
 - **Safety**: 18+ check in the database, report and block, row level security on every table, calls only allowed when the other person opted in.
 - **Call minutes**: 15 free minutes every day (India time). Watch a rewarded ad for +5 minutes (up to 10 a day; ad minutes never expire). Only the caller spends minutes; answering is free. Calls end when the caller's minutes run out (enforced by the call token, not just the app). After calls of 2 minutes or more, a full-screen ad may show as the person leaves the after-call screen (at most once every 15 minutes).
 - **Hoots**: a “free to talk?” nudge between people with an active chat, like a Facebook poke. After you hoot, you wait for them to hoot back. Hoots show at the top of Inbox with Hoot back and Call.
+- **Gifts**: stickers, bookmarks, medals and a trophy that people give each other from a chat or a profile. Gold Star and Bookmark are free (one free gift a day); the others are bought one at a time as consumables (`gift_…` products, no coins). They arrive in the chat and in Notifications, and can go on the wooden shelf on your profile or be worn beside your name. The note only goes with a gift between people who already chat.
 - **Push notifications**: incoming calls, call requests, accepted requests and messages arrive when the app is closed. Message requests don't show the message text.
 
 Not built yet: voice rooms (planned for version 2), premium subscription.
@@ -101,6 +102,14 @@ Nooks Plus (unlimited calls, see who visited, incognito, gender and age filters,
 **Prices (decided 20 Nov 2026):** India ₹399/month and ₹1,999/year (about ₹167/month, 58% off); elsewhere a base of $7.99/month and $39.99/year, converted by the stores. Offer a 3-day free trial on the yearly plan. The app shows whatever the stores charge, in local currency, and works out the yearly saving itself.
 
 To give someone Nooks Plus by hand (testing, support): `update credits set plus_until = now() + interval '30 days' where user_id = '<id>';`
+
+### 8. Gifts
+
+1. Run `20261224010000_gifts.sql`.
+2. Create the ten `gift_…` consumables (see `gift_types` in that file) in App Store Connect and Play Console, and add them to RevenueCat.
+3. `supabase functions deploy send-gift --no-verify-jwt`. It uses the same `REVENUECAT_SECRET_KEY` as `owl-plus` and checks every purchase before the gift is created.
+
+To add a gift: a row in `gift_types`, an entry in `src/lib/gifts.ts`, a picture in `assets/gifts` (`scripts/make-gifts.py`) and a store product.
 
 ## Store review essentials
 

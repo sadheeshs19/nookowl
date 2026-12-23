@@ -47,6 +47,8 @@ function AppShell() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="topic/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="topic/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="gift/send" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="gift/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="call/[id]" options={{ gestureEnabled: false, animation: 'fade' }} />
       </Stack>
       <CallWatcher />
