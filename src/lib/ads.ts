@@ -1,5 +1,7 @@
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Platform, TurboModuleRegistry } from 'react-native';
 import type * as GoogleAds from 'react-native-google-mobile-ads';
+import { afterCallAdAllowed, afterCallPreloadAllowed, consentBlocksAds, SHOW_TIMEOUT_MS } from './adRules';
 
 /**
  * Whether this build of the app includes Google's ads native code. A development build
@@ -24,6 +26,7 @@ const NO_AD = {
   load: () => {},
   show: () => {},
   retry: () => {},
+  destroy: () => {},
 } as unknown as RewardedAd & InterstitialAd;
 
 /** Google's rewarded-ad hook, or a stand-in that never loads when ads aren't in this build. */
@@ -63,21 +66,111 @@ export function rewardedAdUnitId(): string {
 }
 
 /**
+ * Whether ads may be requested yet.
+ * - pending: still asking for consent / starting Google's ads code
+ * - ready: ads can be loaded
+ * - blocked: the law here needs an answer to the consent message first, or this build has no ads
+ */
+export type AdsState = 'pending' | 'ready' | 'blocked';
+let adsState: AdsState = ads ? 'pending' : 'blocked';
+const adsStateListeners = new Set<() => void>();
+
+function setAdsState(next: AdsState) {
+  if (adsState === next) return;
+  adsState = next;
+  adsStateListeners.forEach((l) => l());
+}
+
+function subscribeAdsState(listener: () => void) {
+  adsStateListeners.add(listener);
+  return () => {
+    adsStateListeners.delete(listener);
+  };
+}
+
+/** Load ads only once this is 'ready', so no request goes out before consent is settled. */
+export function useAdsState(): AdsState {
+  return useSyncExternalStore(subscribeAdsState, () => adsState, () => adsState);
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function startAdsIfAllowed() {
+  if (!ads) return;
+  const info = await ads.AdsConsent.getConsentInfo().catch(() => null);
+  if (consentBlocksAds(info)) {
+    setAdsState('blocked');
+    return;
+  }
+  // Starting can be slow on a bad connection; ads still load if it hasn't finished.
+  await Promise.race([
+    ads
+      .default()
+      .initialize()
+      .catch(() => {}),
+    wait(10000),
+  ]);
+  setAdsState('ready');
+}
+
+let preparing: Promise<void> | null = null;
+
+/**
  * Asks for ad consent where the law needs it (Google's message in the EU/UK, and the
  * iPhone "Allow tracking?" prompt when it's set up in AdMob), then starts ads.
- * Ads still work without consent; they're just not personalised.
+ * Ads still work when people say no; they're just not personalised.
+ * Safe to call again, for example when the first try was offline.
  */
-export async function prepareAds() {
-  if (!ads) return;
-  try {
-    await ads.AdsConsent.gatherConsent();
-  } catch {
-    // No consent message configured, offline, etc. Carry on.
-  }
-  await ads
-    .default()
-    .initialize()
-    .catch(() => {});
+export function prepareAds(): Promise<void> {
+  if (!ads) return Promise.resolve();
+  const { AdsConsent } = ads;
+  preparing ??= (async () => {
+    // Fails when no consent message is configured, offline, etc. Then carry on.
+    const consent = AdsConsent.gatherConsent().then(
+      () => {},
+      () => {},
+    );
+    // Don't let a slow consent check keep ads off for the whole visit.
+    await Promise.race([consent, wait(20000)]);
+    await startAdsIfAllowed();
+    if (adsState === 'blocked') {
+      // The message may still be on screen: start ads once it's answered.
+      await consent;
+      await startAdsIfAllowed();
+    }
+  })().finally(() => {
+    preparing = null;
+  });
+  return preparing;
+}
+
+/**
+ * The ads library ignores a show that never starts (no error, no event), which would leave
+ * the screen waiting forever. Call the returned function together with `show()`: if the ad
+ * hasn't opened shortly after, `onStuck` runs.
+ */
+export function useShowWatchdog(status: string, onStuck: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stuck = useRef(onStuck);
+  useEffect(() => {
+    stuck.current = onStuck;
+  });
+  const clear = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  // Opened, closed or failed: the ad answered.
+  useEffect(() => {
+    if (status !== 'loaded') clear();
+  }, [status, clear]);
+  useEffect(() => clear, [clear]);
+  return useCallback(() => {
+    clear();
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      stuck.current();
+    }, SHOW_TIMEOUT_MS);
+  }, [clear]);
 }
 
 /** Lets people change their ad choices later (shown in Profile). */
@@ -85,6 +178,7 @@ export async function showAdPrivacyOptions(): Promise<boolean> {
   if (!ads) return false;
   try {
     await ads.AdsConsent.showPrivacyOptionsForm();
+    prepareAds();
     return true;
   } catch {
     return false;
@@ -101,24 +195,17 @@ export function interstitialAdUnitId(): string {
   return own;
 }
 
-// Keep after-call ads rare: only after real conversations, at most every 15 minutes,
-// and never right after someone watched an ad for minutes.
-const AFTER_CALL_MIN_SECONDS = 120;
-const AD_GAP_MS = 15 * 60 * 1000;
 let lastFullScreenAdAt = 0;
 
 export function markFullScreenAdShown() {
   lastFullScreenAdAt = Date.now();
 }
 
-// Start loading the after-call ad this far into a call, so it's ready when the call ends.
-const AFTER_CALL_PRELOAD_SECONDS = 60;
-
 export function shouldShowAfterCallAd(talkedSeconds: number): boolean {
-  return talkedSeconds >= AFTER_CALL_MIN_SECONDS && Date.now() - lastFullScreenAdAt >= AD_GAP_MS;
+  return afterCallAdAllowed(talkedSeconds, Date.now() - lastFullScreenAdAt);
 }
 
 /** Whether to start loading the after-call ad now, while the call is still going. */
 export function shouldPreloadAfterCallAd(talkedSeconds: number): boolean {
-  return talkedSeconds >= AFTER_CALL_PRELOAD_SECONDS && Date.now() - lastFullScreenAdAt >= AD_GAP_MS;
+  return afterCallPreloadAllowed(talkedSeconds, Date.now() - lastFullScreenAdAt);
 }

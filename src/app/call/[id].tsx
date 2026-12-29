@@ -6,7 +6,9 @@ import {
   markFullScreenAdShown,
   shouldPreloadAfterCallAd,
   shouldShowAfterCallAd,
+  useAdsState,
   useInterstitialAd,
+  useShowWatchdog,
 } from '../../lib/ads';
 import { Alert, Animated, Easing, Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -147,34 +149,57 @@ export default function CallScreen() {
   const talkedSeconds = agora.connectedAt ? (now - agora.connectedAt) / 1000 : 0;
   const [adEligible, setAdEligible] = useState<boolean | null>(null);
   useEffect(() => {
-    // Decided once, when the call ends.
+    if (phase !== 'after' || adEligible !== null) return;
+    // Decided once, when the call ends. The ticking clock stops while the screen is off or the
+    // app is in the background, so read the real time instead of trusting the last tick.
+    const end = Date.now();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (phase === 'after' && adEligible === null) setAdEligible(!hasPlus && shouldShowAfterCallAd(talkedSeconds));
-  }, [phase, adEligible, talkedSeconds, hasPlus]);
+    setNow(end);
+    setAdEligible(!hasPlus && shouldShowAfterCallAd(agora.connectedAt ? (end - agora.connectedAt) / 1000 : 0));
+  }, [phase, adEligible, agora.connectedAt, hasPlus]);
   // Load the ad during the call (after a minute of talking), so it's ready the moment the call ends.
   const [preloadAd, setPreloadAd] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!preloadAd && phase === 'live' && !hasPlus && shouldPreloadAfterCallAd(talkedSeconds)) setPreloadAd(true);
   }, [preloadAd, phase, hasPlus, talkedSeconds]);
+  const adsReady = useAdsState() === 'ready';
   const afterAd = useInterstitialAd({
     adUnitId: interstitialAdUnitId(),
-    autoLoad: preloadAd || (phase === 'after' && adEligible === true),
+    autoLoad: adsReady && (preloadAd || (phase === 'after' && adEligible === true)),
   });
-  const pendingLeave = useRef<null | (() => void)>(null);
+  const { status: adStatus, load: loadAd, show: showAd } = afterAd;
+  const adLoadFailed = adStatus === 'no-fill' || (adStatus === 'error' && afterAd.error?.phase !== 'show');
+  // If loading failed during the call, try once more now that it's over.
+  const retriedAd = useRef(false);
   useEffect(() => {
-    if (!pendingLeave.current) return;
-    if (afterAd.status === 'closed' || afterAd.status === 'error' || afterAd.status === 'no-fill') {
-      const go = pendingLeave.current;
-      pendingLeave.current = null;
-      go();
-    }
-  }, [afterAd.status]);
+    if (!adsReady || !adEligible || !adLoadFailed || retriedAd.current) return;
+    retriedAd.current = true;
+    loadAd();
+  }, [adsReady, adEligible, adLoadFailed, loadAd]);
+  useEffect(() => {
+    if (adStatus === 'showing') markFullScreenAdShown();
+  }, [adStatus]);
+  const pendingLeave = useRef<null | (() => void)>(null);
+  const continueLeaving = useCallback(() => {
+    const go = pendingLeave.current;
+    pendingLeave.current = null;
+    go?.();
+  }, []);
+  useEffect(() => {
+    if (adStatus === 'closed' || adStatus === 'error' || adStatus === 'no-fill') continueLeaving();
+  }, [adStatus, continueLeaving]);
+  // Never keep someone on this screen because an ad didn't open.
+  const watchForStuckShow = useShowWatchdog(adStatus, continueLeaving);
   const leave = (go: () => void) => {
-    if (adEligible && afterAd.status === 'loaded') {
+    // A second tap while the ad is opening.
+    if (pendingLeave.current && adStatus === 'loaded') return;
+    pendingLeave.current = null;
+    // Checked again here: they may have just watched an ad for minutes on this screen.
+    if (adEligible && adStatus === 'loaded' && shouldShowAfterCallAd(talkedSeconds)) {
       pendingLeave.current = go;
-      markFullScreenAdShown();
-      afterAd.show();
+      showAd();
+      watchForStuckShow();
     } else {
       go();
     }
