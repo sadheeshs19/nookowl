@@ -103,7 +103,14 @@ export function CreditsProvider({ children }: { children: ReactNode }) {
     setupPurchases(userId).catch(() => {});
   }, [userId]);
 
-  const openSheet = useCallback((reason?: string) => setSheet({ open: true, reason }), []);
+  const openSheet = useCallback(
+    (reason?: string) => {
+      setSheet({ open: true, reason });
+      // How many ads are left decides whether one can be watched, so make sure it's current.
+      refresh();
+    },
+    [refresh],
+  );
 
   const ensureCanCall = useCallback(async (otherUserId?: string) => {
     const c = (await refresh()) ?? credits;

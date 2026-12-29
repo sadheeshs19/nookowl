@@ -1,8 +1,16 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { markFullScreenAdShown, rewardedAdUnitId, useRewardedAd } from '../lib/ads';
+import { adIsStale } from '../lib/adRules';
+import {
+  markFullScreenAdShown,
+  prepareAds,
+  rewardedAdUnitId,
+  useAdsState,
+  useRewardedAd,
+  useShowWatchdog,
+} from '../lib/ads';
 import { claimAdReward } from '../lib/api';
 import type { Credits } from '../lib/types';
 import { fonts } from '../theme/colors';
@@ -10,6 +18,8 @@ import { useTheme } from '../theme/ThemeProvider';
 import { Icon } from './icons';
 import { NooksPlusBadge } from './NooksPlus';
 import { Button, T } from './ui';
+
+const SHOW_FAILED = 'That ad couldn’t open. Getting another one…';
 
 export function CreditsSheet({
   visible,
@@ -25,7 +35,14 @@ export function CreditsSheet({
   onClose: () => void;
 }) {
   const { colors } = useTheme();
-  const ad = useRewardedAd({ adUnitId: rewardedAdUnitId(), autoLoad: true });
+  const adsState = useAdsState();
+  const adsLeft = credits?.ads_left ?? 0;
+  // This sheet is always mounted, so only load an ad while it's open and can be watched.
+  // Loading at every app start fetched ads nobody saw, and they were too old by the time
+  // someone wanted one.
+  const wantAd = visible && adsLeft > 0 && adsState === 'ready';
+  const ad = useRewardedAd({ adUnitId: rewardedAdUnitId(), autoLoad: wantAd });
+  const { status, error, load, show, destroy } = ad;
   const [message, setMessage] = useState<string | null>(null);
   const claimedForShow = useRef(false);
 
@@ -42,26 +59,69 @@ export function CreditsSheet({
       .catch((e) => setMessage(e instanceof Error ? e.message : 'Could not add minutes.'));
   }, [ad.earnedReward, onCredits]);
 
+  const loadedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (status === 'loaded') loadedAt.current = Date.now();
+  }, [status]);
+
+  const replaceAd = useCallback(() => {
+    destroy();
+    load();
+  }, [destroy, load]);
+
   // Get the next ad ready after one is closed.
   useEffect(() => {
-    if (ad.status === 'closed') ad.load();
-  }, [ad, ad.status]);
+    if (status === 'closed' && wantAd) load();
+  }, [status, wantAd, load]);
+
+  // Each time the sheet opens: try again after an earlier failure, and swap an ad that's too old.
+  const latestStatus = useRef(status);
+  useEffect(() => {
+    latestStatus.current = status;
+  }, [status]);
+  useEffect(() => {
+    if (!wantAd) return;
+    if (latestStatus.current === 'error' || latestStatus.current === 'no-fill') load();
+    else if (latestStatus.current === 'loaded' && adIsStale(loadedAt.current, Date.now())) replaceAd();
+  }, [wantAd, load, replaceAd]);
+  useEffect(() => {
+    if (visible && adsState === 'blocked') prepareAds();
+  }, [visible, adsState]);
+
+  // The ad was ready but couldn't open: say so and get another one.
+  const showFailed = status === 'error' && error?.phase === 'show';
+  useEffect(() => {
+    if (!showFailed) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMessage(SHOW_FAILED);
+    load();
+  }, [showFailed, load]);
+  const watchForStuckShow = useShowWatchdog(status, () => {
+    setMessage(SHOW_FAILED);
+    replaceAd();
+  });
 
   const watch = () => {
     setMessage(null);
     claimedForShow.current = false;
-    if (ad.status === 'loaded') ad.show();
-    else if (ad.status === 'no-fill' || ad.status === 'error') {
+    if (status === 'loaded') {
+      if (adIsStale(loadedAt.current, Date.now())) {
+        replaceAd();
+        return;
+      }
+      show();
+      watchForStuckShow();
+    } else if (status === 'no-fill' || status === 'error' || adsState === 'blocked') {
       setMessage('No ad is available right now. Try again in a minute.');
-      ad.retry();
+      if (adsState === 'blocked') prepareAds();
+      else load();
     }
   };
 
   const total = credits?.total_seconds ?? 0;
   const minutes = Math.floor(total / 60);
   const adMinutes = Math.round((credits?.ad_seconds ?? 300) / 60);
-  const adsLeft = credits?.ads_left ?? 0;
-  const loading = ad.status === 'loading' || ad.status === 'idle' || ad.status === 'showing';
+  const loading = adsState !== 'blocked' && (status === 'loading' || status === 'idle' || status === 'showing');
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>

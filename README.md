@@ -66,6 +66,8 @@ The app uses Google's **test ads** until you add your own:
 3. Put the two **rewarded ad unit IDs** (`ca-app-pub-…/…`) in `.env` as `EXPO_PUBLIC_ADMOB_REWARDED_ANDROID` and `EXPO_PUBLIC_ADMOB_REWARDED_IOS`, and add them to EAS environment variables for store builds.
 4. Rebuild the app. Development builds always use test ads.
 
+No ad is requested until the consent step has finished. The rewarded ad loads when the call minutes sheet opens; the after-call ad loads after a minute of talking. The rules are in `src/lib/adRules.ts` (`npm test`).
+
 ### 5. Push notifications
 
 - **iOS**: nothing extra. EAS sets up the push key when it builds with your Apple account.
